@@ -1,18 +1,50 @@
-name: check
+name: Checks
 
 on:
   push:
     branches: [main, dev]
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Install Lua and zsh
         run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh
 
       - name: Verify Python, Lua, zsh, bash, JSON and TOML syntax
         run: ./setup check
+
+      - name: Build and verify the installer
+        run: |
+          ./packaging/build.sh
+          bash dist/cajlatland.run --check
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            offset=$(awk '/^__CAJLATLAND_ARCHIVE__$/ {print NR + 1; exit}' dist/cajlatland.run)
+            version=$(tail -n +"$offset" dist/cajlatland.run | tar -xOzf - .cajlatland-version)
+            test "$version" = "$GITHUB_REF_NAME"
+          fi
+          cd dist
+          sha256sum cajlatland.run > cajlatland.run.sha256
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: github.ref_type == 'tag'
+        with:
+          name: cajlatland-installer
+          path: |
+            dist/cajlatland.run
+            dist/cajlatland.run.sha256
+          if-no-files-found: error

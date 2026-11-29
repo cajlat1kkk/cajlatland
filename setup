@@ -666,7 +666,17 @@ reboot_notice() {
 # The version this checkout is: a release tag, or the tag and the commits
 # since it (with -dirty when the working tree has edits).
 version() {
-    git -C "$REPO" describe --tags --always --dirty 2>/dev/null || echo unknown
+    local packaged
+    if [[ -e $REPO/.git ]] && git -C "$REPO" describe --tags --always --dirty 2>/dev/null; then
+        return 0
+    fi
+    if [[ -r $REPO/.cajlatland-version ]] \
+        && IFS= read -r packaged < "$REPO/.cajlatland-version" \
+        && [[ $packaged =~ ^[a-zA-Z0-9._+-]+$ ]]; then
+        printf '%s\n' "$packaged"
+    else
+        printf 'unknown\n'
+    fi
 }
 
 # The tree of the checkout as a sync copies it, edits included: what a later
@@ -1776,7 +1786,9 @@ verb_check() {
     say 'syntax ok'
 
     section bash
-    bash -n setup
+    for f in setup install.sh packaging/build.sh packaging/launcher.sh; do
+        if [[ -f $f ]]; then bash -n "$f"; fi
+    done
     say 'syntax ok'
 
     # Plain JSON only (the one .jsonc file is fastfetch's). A typo in the

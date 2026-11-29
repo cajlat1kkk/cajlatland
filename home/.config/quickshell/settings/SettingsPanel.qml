@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 import "../services"
@@ -244,8 +245,8 @@ Item {
 
     readonly property var shown: root.sections.filter(entry => root.matches(entry))
 
-    // Flattened: a heading per non-empty group followed by its sections, so a
-    // single ListView and scroll position covers the whole sidebar.
+    // Section selection only changes the visibility of the existing tab rows.
+    // Rebuilding the sidebar on navigation would reset its scroll position.
     readonly property var sidebar: {
         const rows = []
         for (const group of root.categories) {
@@ -256,11 +257,9 @@ Item {
             for (const entry of members) {
                 rows.push({heading: false, label: entry.label, icon: entry.icon,
                            id: entry.id, tab: "", child: false})
-                if (entry.id === root.section || root.filter !== "") {
-                    for (const part of entry.tabs)
-                        rows.push({heading: false, label: part.label, icon: "",
-                                   id: entry.id, tab: part.id, child: true})
-                }
+                for (const part of entry.tabs)
+                    rows.push({heading: false, label: part.label, icon: "",
+                               id: entry.id, tab: part.id, child: true})
             }
         }
         return rows
@@ -407,15 +406,30 @@ Item {
                     }
                 }
 
-                ListView {
+                Flickable {
+                    id: sidebarView
+                    objectName: "settingsSidebar"
+
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: 1
-                    model: root.sidebar
+                    contentWidth: width
+                    contentHeight: sidebarRows.implicitHeight
                     boundsBehavior: Flickable.StopAtBounds
 
-                    delegate: Item {
+                    Column {
+                        id: sidebarRows
+
+                        width: sidebarView.width
+                        spacing: 1
+
+                        Repeater {
+                            model: root.sidebar
+                            delegate: sidebarView.rowDelegate
+                        }
+                    }
+
+                    readonly property Component rowDelegate: Item {
                         id: entry
 
                         required property var modelData
@@ -425,7 +439,9 @@ Item {
                             && entry.modelData.id === root.section
                             && (entry.modelData.tab === root.tab || !entry.modelData.child)
 
-                        width: ListView.view.width
+                        visible: !entry.modelData.child || entry.modelData.id === root.section
+                            || root.filter !== ""
+                        width: sidebarView.width
                         height: entry.modelData.heading ? 26 : (entry.modelData.child ? 36 : 48)
 
                         // Group heading; not clickable.
