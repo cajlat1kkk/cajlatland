@@ -42,6 +42,19 @@ After cloning, you can customize the configuration before installing:
 
 Validate your edits with `./setup check`, then install from this directory with `./install.sh`. To package a standalone installer bundle for another machine, run `./packaging/build.sh` — the resulting file is written to `dist/cajlatland.run` and can be verified with `bash dist/cajlatland.run --check`.
 
+## Diagnose or recover the panel
+
+Open **Settings → System → Diagnostics** to check QuickShell, Switcher, the screen sharing portal, audio, Wi-Fi and Bluetooth. The copied report contains versions and service states. It excludes logs and personal paths.
+
+If the panel is unavailable, run these commands from a terminal as your regular user:
+
+```bash
+cajlatland doctor
+cajlatland doctor --repair-panel
+```
+
+Recovery restores missing shell files only when their checksums match the installed copy. It can start QuickShell from a terminal while Hyprland is running, and show a panel hidden in settings.
+
 <h2 id="switcher">Cajlatland Switcher</h2>
 
 Switcher automatically fixes wrong-layout typing and typos in compatible Wayland text fields — for example, typing `ghbdtn` followed by Space turns into **привет**. All processing runs locally on your machine, and closing its settings window keeps the background service active.

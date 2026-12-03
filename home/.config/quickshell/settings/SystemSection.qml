@@ -285,6 +285,13 @@ SettingsSection {
         }
     }
 
+    Loader {
+        Layout.fillWidth: true
+        active: root.tab === "diagnostics"
+        visible: active
+        sourceComponent: Component { DiagnosticsSection {} }
+    }
+
     // ── UPDATES ─────────────────────────────────────────────────────────────
 
     ColumnLayout {

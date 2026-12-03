@@ -28,6 +28,9 @@ jobs:
       - name: Verify Python, Lua, zsh, bash, JSON and TOML syntax
         run: ./setup check
 
+      - name: Verify the diagnostics and panel recovery
+        run: python3 -m unittest discover -s tests -p test_doctor.py
+
       - name: Build and verify the installer
         run: |
           ./packaging/build.sh

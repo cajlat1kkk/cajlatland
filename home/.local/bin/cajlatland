@@ -19,6 +19,7 @@ go on. The commands are calls to the running shell over Quickshell's IPC
 
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -136,6 +137,7 @@ LOCAL = {
     "capture region|window": "the capture surface, to pick one by hand",
     "watch [--interval s]": "a line of JSON for each change: a timer ending, a track, a machine…",
     "version": "cajlatland's version, as ./setup last installed it",
+    "doctor [--json | --repair-panel]": "check the desktop or recover the panel",
 }
 
 STATES = ["todo", "doing", "done"]
@@ -276,6 +278,13 @@ def version():
             "branch": (lines[1] if len(lines) > 1 else "").strip()})
 
 
+def doctor(arguments):
+    script = Path(__file__).resolve().parent.parent / "share/cajlatland/doctor.py"
+    if not script.is_file():
+        answer({"error": "diagnostics are missing from this installation"}, True)
+    os.execv(sys.executable, [sys.executable, str(script), *arguments])
+
+
 def capture_script():
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     # QS_CONFIG_NAME is what `qs -c` reads, so `qs ipc call` already reaches a
@@ -406,9 +415,11 @@ def complete(words):
 
     choices = []
     if not words:
-        choices = list(COMMANDS) + ["capture", "watch", "version", "help"]
+        choices = list(COMMANDS) + ["capture", "watch", "version", "doctor", "help"]
     elif words[0] == "capture" and len(words) == 1:
         choices = ["screen", "text", "region", "window"]
+    elif words[0] == "doctor":
+        choices = ["--json", "--repair-panel", "--language"]
     elif words[0] == "watch":
         choices = ["--interval"]
     elif words[0] == "help" and len(words) == 1:
@@ -451,7 +462,7 @@ def main():
     if not arguments or arguments[0] in ("help", "-h", "--help"):
         print(usage(arguments[1] if len(arguments) > 1 else None))
         return
-    local = {"version": lambda: version(), "capture": lambda: capture(arguments[1:]),
+    local = {"doctor": lambda: doctor(arguments[1:]), "version": lambda: version(), "capture": lambda: capture(arguments[1:]),
              "watch": lambda: watch(arguments[1:]), "complete": lambda: complete(arguments[1:])}
     if arguments[0] in local:
         local[arguments[0]]()

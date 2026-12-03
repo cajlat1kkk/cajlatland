@@ -431,6 +431,19 @@ Scope {
     IpcHandler {
         target: "bar"
 
+        function state(): string {
+            return root.ok({ ready: SettingsService.arrived, hidden: SettingsService.barHidden,
+                             outputs: Quickshell.screens.length })
+        }
+
+        function show(): string {
+            if (!SettingsService.arrived)
+                return root.fail("settings are still loading")
+            if (SettingsService.barHidden)
+                SettingsService.set("barHidden", false)
+            return root.ok()
+        }
+
         function toggle(): void {
             SettingsService.set("barHidden", !SettingsService.barHidden)
         }

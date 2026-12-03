@@ -4,6 +4,16 @@ import "settings"
 import "services"
 
 ShellRoot {
+    FloatingWindow {
+        visible: true
+        implicitWidth: 720
+        implicitHeight: 560
+        DiagnosticsSection {
+            id: diagnostics
+            anchors.fill: parent
+        }
+    }
+
     SettingsWindow {
         id: settings
         Component.onCompleted: openKeys()
@@ -14,7 +24,8 @@ ShellRoot {
         running: true
         repeat: true
         onTriggered: {
-            if (!settings.visible || !SettingsService.arrived || !ShortcutService.canChooseApplications)
+            if (!settings.visible || !SettingsService.arrived || !ShortcutService.canChooseApplications
+                    || diagnostics.report?.checks.length !== 10 || diagnostics.failed)
                 return
             const browser = ShortcutService.launchRoles.find(role => role.id === "browser")
             const browsers = ShortcutService.applicationChoices(browser)
