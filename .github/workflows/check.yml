@@ -48,3 +48,23 @@ jobs:
             dist/cajlatland.run
             dist/cajlatland.run.sha256
           if-no-files-found: error
+
+  arch-installer:
+    name: Install, update and uninstall on Arch
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:latest
+    timeout-minutes: 18
+    steps:
+      - name: Install test dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git base-devel rust python zsh \
+            xdg-user-dirs xdg-utils hyprland quickshell dbus gtk4
+          useradd --create-home --shell /bin/bash cajlatland-test
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the installer lifecycle as a regular user
+        run: runuser -u cajlatland-test -- bash tests/installer-lifecycle.sh
