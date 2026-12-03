@@ -78,9 +78,47 @@ hl.config({
 
 -- ── APPLICATIONS ────────────────────────────────────────────────────────────
 
-bind(mainMod .. " + Return", hl.dsp.exec_cmd(apps.terminal),     { description = "Applications · Open a terminal" })
-bind(mainMod .. " + E",      hl.dsp.exec_cmd(apps.file_manager), { description = "Applications · Open the file manager" })
-bind(mainMod .. " + B",      hl.dsp.exec_cmd(apps.browser),      { description = "Applications · Open the browser" })
+-- Keep the description stable for profiles and let Settings read the actual
+-- launch command separately. The same value is passed to the dispatcher.
+local function preferred_apps()
+    local home = os.getenv("HOME") or ""
+    local state = os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")
+    local file = io.open(state .. "/quickshell/shortcut-apps.tsv")
+    local chosen = {}
+    if not file then
+        return chosen
+    end
+    local data_home = os.getenv("XDG_DATA_HOME") or (home .. "/.local/share")
+    local data_dirs = os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    local search = table.concat({data_home, data_dirs}, ":")
+    for line in file:lines() do
+        local role, id = line:match("^([%l_]+)\t([%w][%w._-]*)$")
+        if role and apps[role] then
+            for directory in search:gmatch("[^:]+") do
+                local entry = io.open(directory .. "/applications/" .. id .. ".desktop")
+                if entry then
+                    entry:close()
+                    chosen[role] = "gtk-launch " .. id .. ".desktop"
+                    break
+                end
+            end
+        end
+    end
+    file:close()
+    return chosen
+end
+
+local preferred = preferred_apps()
+local app_commands = {}
+local function app_bind(key, description, role)
+    local command = preferred[role] or apps[role]
+    app_commands[description] = command
+    bind(mainMod .. " + " .. key, hl.dsp.exec_cmd(command), { description = description })
+end
+
+app_bind("Return", "Applications · Open a terminal", "terminal")
+app_bind("E", "Applications · Open the file manager", "file_manager")
+app_bind("B", "Applications · Open the browser", "browser")
 
 
 -- ── WINDOWS ─────────────────────────────────────────────────────────────────
@@ -502,8 +540,10 @@ do
             local name, combination, label, command = line:match("^([^#\t][^\t]*)\t([^\t]*)\t([^\t]*)\t?(.*)$")
             if name and combination ~= "" then
                 hl.unbind(combination)
+                local description = "Workspaces · Scratchpad " .. (label ~= "" and label or name)
                 hl.bind(combination, function() toggle_scratchpad(name, command) end,
-                        { description = "Workspaces · Scratchpad " .. (label ~= "" and label or name) })
+                        { description = description })
+                app_commands[description] = command
             end
         end
         file:close()
@@ -522,5 +562,29 @@ hl.bind("switch:on:Lid Switch",  hl.dsp.global("quickshell:lidClosed"),
         { locked = true, description = "Session · The laptop lid was closed" })
 hl.bind("switch:off:Lid Switch", hl.dsp.global("quickshell:lidOpened"),
         { locked = true, description = "Session · The laptop lid was opened" })
+
+-- Store the names and commands only for this Hyprland instance. Settings
+-- reads them as text. It never evaluates or runs the recorded commands.
+do
+    local runtime = os.getenv("XDG_RUNTIME_DIR")
+    local instance = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
+    if runtime and instance then
+        local path = runtime .. "/cajlatland-app-bindings-" .. instance .. ".tsv"
+        local temporary = path .. ".tmp"
+        local file = io.open(temporary, "w")
+        if file then
+            local lines = {}
+            for description, command in pairs(app_commands) do
+                lines[#lines + 1] = description:gsub("[\t\r\n]", " ") .. "\t"
+                    .. command:gsub("[\t\r\n]", " ") .. "\n"
+            end
+            local written = file:write(table.concat(lines))
+            local closed = file:close()
+            if not (written and closed and os.rename(temporary, path)) then
+                os.remove(temporary)
+            end
+        end
+    end
+end
 
 return bind

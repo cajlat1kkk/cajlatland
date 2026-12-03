@@ -112,6 +112,220 @@ Singleton {
         return rows
     }
 
+    readonly property var launchRoles: [
+        {id: "browser", label: "Web browser", category: "WebBrowser",
+         description: "Applications · Open the browser", automatic: "Use the system browser"},
+        {id: "file_manager", label: "File manager", category: "FileManager",
+         description: "Applications · Open the file manager", automatic: "Automatic selection"},
+        {id: "terminal", label: "Terminal", category: "TerminalEmulator",
+         description: "Applications · Open a terminal", automatic: "Automatic selection"}
+    ]
+
+    property var preferredApplications: ({})
+    property var pendingApplications: null
+    property bool applicationSaveFailed: false
+    readonly property bool canChooseApplications:
+        SettingsService.arrived && root.applicationPreferences.ready && !root.pendingApplications
+
+    readonly property FileView applicationPreferences: FileView {
+        property bool ready: false
+        path: `${SettingsService.stateDirectory}/shortcut-apps.tsv`
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const values = ({})
+            for (const line of text().split("\n")) {
+                const [role, id] = line.split("\t")
+                if (id && /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(id)
+                        && root.launchRoles.some(entry => entry.id === role))
+                    values[role] = id
+            }
+            root.preferredApplications = values
+            ready = true
+        }
+        onLoadFailed: error => {
+            ready = error === FileViewError.FileNotFound
+            root.applicationSaveFailed = !ready
+            if (ready && !root.pendingApplications)
+                root.preferredApplications = ({})
+        }
+        onSaved: {
+            if (root.pendingApplications) {
+                root.preferredApplications = root.pendingApplications
+                root.pendingApplications = null
+            }
+            root.reloadApplicationBindings.restart()
+        }
+        onSaveFailed: error => {
+            root.pendingApplications = null
+            root.applicationSaveFailed = true
+            console.warn("Could not save the shortcut applications:", error)
+        }
+    }
+
+    // Defer a reload when a simultaneous key change is already reloading
+    // Hyprland. The next reload must pick up the newer application file.
+    readonly property Timer reloadApplicationBindings: Timer {
+        interval: 120
+        onTriggered: {
+            if (root.reloader.running)
+                restart()
+            else
+                root.reloader.running = true
+        }
+    }
+
+    function applicationChoices(role: var): var {
+        const options = [{id: "", label: Tr.t(role.automatic)}]
+        const seen = new Map()
+        const entries = DesktopEntries.applications.values
+            .filter(entry => (entry.categories ?? []).includes(role.category))
+            .map(entry => entry.id.replace(/\.desktop$/, ""))
+            .filter(id => id !== "kitty-open" && !id.startsWith("webcatalog-")
+                && !/^(?:chrome|chromium|msedge)-[a-p]{32}-/.test(id))
+            .map(id => ({id: id, label: root.desktopAppName(id)}))
+            .sort((a, b) => a.label.localeCompare(b.label))
+        const preferred = root.preferredApplications[role.id] ?? ""
+        for (const entry of entries) {
+            const name = entry.label.toLowerCase()
+            if (!seen.has(name)) {
+                seen.set(name, options.length)
+                options.push(entry)
+            } else if (entry.id === preferred) {
+                options[seen.get(name)] = entry
+            }
+        }
+        if (preferred && !options.some(entry => entry.id === preferred))
+            options.push({id: preferred, label: root.desktopAppName(preferred)})
+        return options
+    }
+
+    function chooseApplication(roleId: string, desktopId: string): void {
+        const role = root.launchRoles.find(entry => entry.id === roleId)
+        if (!role || !root.canChooseApplications || (root.preferredApplications[roleId] ?? "") === desktopId)
+            return
+        if (desktopId && (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(desktopId)
+                || !root.applicationChoices(role).some(entry => entry.id === desktopId)))
+            return
+        const next = Object.assign({}, root.preferredApplications)
+        if (desktopId)
+            next[roleId] = desktopId
+        else
+            delete next[roleId]
+        root.applicationSaveFailed = false
+        root.pendingApplications = next
+        const lines = root.launchRoles.filter(entry => next[entry.id])
+            .map(entry => `${entry.id}\t${next[entry.id]}\n`)
+        root.applicationPreferences.setText(lines.join(""))
+    }
+
+    readonly property string defaultBrowserCommand: 'gtk-launch "$(xdg-settings get default-web-browser)"'
+    property string defaultBrowserDesktopId: ""
+
+    readonly property FileView appBindingsFile: FileView {
+        path: {
+            const runtime = Quickshell.env("XDG_RUNTIME_DIR")
+            const instance = Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+            return runtime && instance ? `${runtime}/cajlatland-app-bindings-${instance}.tsv` : ""
+        }
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    readonly property var appCommands: {
+        const commands = Object.create(null)
+        for (const line of appBindingsFile.text().split("\n")) {
+            const separator = line.indexOf("\t")
+            if (separator > 0)
+                commands[line.slice(0, separator)] = line.slice(separator + 1)
+        }
+        return commands
+    }
+
+    onAppCommandsChanged: refreshLaunchApplications()
+
+    function refreshLaunchApplications(): void {
+        if (Object.values(root.appCommands).includes(root.defaultBrowserCommand))
+            root.defaultBrowserLookup.running = true
+    }
+
+    readonly property Process defaultBrowserLookup: Process {
+        command: ["xdg-settings", "get", "default-web-browser"]
+        stdout: StdioCollector {
+            onStreamFinished: root.defaultBrowserDesktopId = text.trim()
+        }
+    }
+
+    function desktopAppName(desktopId: string): string {
+        if (!desktopId)
+            return ""
+        const id = desktopId.replace(/\.desktop$/, "")
+        if (id === "yandex-browser" || id === "ru.yandex.desktop.browser")
+            return Tr.t("Yandex Browser")
+        const names = {"org.gnome.Nautilus": "Nautilus", kitty: "Kitty", yazi: "Yazi"}
+        return names[id] || DesktopEntries.byId(id)?.name || id
+    }
+
+    function applicationFor(description: string): string {
+        const command = root.appCommands[description] ?? ""
+        if (!command)
+            return ""
+        if (command === root.defaultBrowserCommand)
+            return root.desktopAppName(root.defaultBrowserDesktopId) || Tr.t("Default browser")
+        const desktop = command.match(/^gtk-launch\s+["']?([\w.-]+)["']?(?:\s|$)/)
+        if (desktop)
+            return root.desktopAppName(desktop[1])
+        if (command === "kitty -1 yazi")
+            return "Yazi"
+        const executable = (command.match(/^([\w./-]+)(?:\s|$)/)?.[1] ?? "").split("/").pop()
+        const names = {kitty: "Kitty", nautilus: "Nautilus", "pcmanfm-qt": "PCManFM-Qt",
+                       pcmanfm: "PCManFM", dolphin: "Dolphin", nemo: "Nemo"}
+        return names[executable] || DesktopEntries.byId(executable)?.name || command
+    }
+
+    // Inventory keeps each compositor record, including repeated descriptions,
+    // aliases and bindings using physical keycodes.
+    readonly property var liveRows: HyprlandService.binds.map(bind => {
+        const description = bind.description ?? ""
+        const parts = root.sheetParts(description)
+        const combination = HyprlandService.spell(bind)
+        const details = []
+        if (bind.release)
+            details.push(Tr.t("On key release"))
+        if (bind.longPress)
+            details.push(Tr.t("On hold"))
+        if (bind.submap)
+            details.push(bind.submap)
+        const knownDispatcher = (bind.dispatcher ?? "").match(/^HL\.Dispatcher\(([^)]+)\)$/)
+        let action = parts.action
+        if (!action) {
+            const dispatcher = knownDispatcher?.[1] ?? bind.dispatcher ?? ""
+            action = dispatcher && !dispatcher.startsWith("function:") && dispatcher !== "__lua"
+                ? dispatcher : "Unnamed binding"
+        }
+        return {
+            description: description,
+            action: action,
+            application: root.applicationFor(description),
+            category: parts.category,
+            combination: combination,
+            details: details.join(" · "),
+            shell: parts.category === "Shell" || root.catalogue.some(item => item.description === description),
+            readOnly: !description || !!bind.submap || !!bind.mouse || !!bind.catch_all
+                || combination.includes("mouse") || combination.startsWith("switch:")
+                || parts.category === "Switcher" || !combination
+        }
+    })
+
+    readonly property var descriptionCounts: {
+        const counts = Object.create(null)
+        for (const row of root.liveRows)
+            counts[row.description] = (counts[row.description] ?? 0) + 1
+        return counts
+    }
+
     readonly property var index: {
         const out = ({})
         for (const row of root.table)
@@ -124,16 +338,39 @@ Singleton {
         return root.index[description]?.combination ?? ""
     }
 
-    // Mouse binds are shown but not editable; the editor records key presses.
+    function prettyCombination(combination: string): string {
+        const special = {
+            "code:50": "Left Shift", "code:62": "Right Shift",
+            "SHIFT + Shift_L": "Left Shift", "SHIFT + Shift_R": "Right Shift",
+            "SUPER + SUPER_L": "Left Win", "SUPER + SUPER_R": "Right Win",
+            "switch:on:Lid Switch": "Close the laptop lid", "switch:off:Lid Switch": "Open the laptop lid"
+        }
+        if (special[combination])
+            return Tr.t(special[combination])
+        const keyNames = { SUPER_L: "Left Win", SUPER_R: "Right Win",
+                           Shift_L: "Left Shift", Shift_R: "Right Shift",
+                           up: "↑", down: "↓", left: "←", right: "→",
+                           Return: "Enter", TAB: "Tab", space: "Space", comma: ",", period: ".",
+                           "mouse:272": "Left button", "mouse:273": "Right button",
+                           mouse_up: "Wheel up", mouse_down: "Wheel down" }
+        return combination.split(" + ").map(
+            key => key === "SUPER" ? "Win" : keyNames[key] ? Tr.t(keyNames[key]) : key
+        ).join(" + ")
+    }
+
+    // Some actions share one description or are dispatched by a separate service.
     function fixed(description: string): bool {
-        return root.current(description).includes("mouse")
+        return root.descriptionCounts[description] > 1
+            || root.liveRows.some(row => row.description === description && row.readOnly)
     }
 
     // Hyprland accepts duplicate binds (both fire), so check beforehand.
     function clash(combination: string, exclude: string): string {
         const wanted = combination.toUpperCase()
-        const other = root.table.find(row => row.description !== exclude
+        const other = root.liveRows.find(row => row.description !== exclude
             && row.combination !== "" && row.combination.toUpperCase() === wanted)
+            ?? root.table.find(row => row.description !== exclude
+                && row.combination !== "" && row.combination.toUpperCase() === wanted)
         if (!other)
             return ""
         const split = other.description.indexOf(" · ")
@@ -143,13 +380,16 @@ Singleton {
     // Writes the whole table, since a profile built from defaults has no keys
     // stored yet. Refused until the bind list has been read.
     function rebind(description: string, combination: string): void {
-        if (combination === "" || !root.index[description]
-                || HyprlandService.binds.length === 0)
+        if (combination === "" || !root.index[description] || root.fixed(description)
+                || HyprlandService.bindStatus !== "ready" || HyprlandService.binds.length === 0)
             return
-        const next = ({})
-        for (const row of root.table)
-            next[row.description] = row.description === description
-                ? combination : row.combination
+        const next = Object.assign({}, root.keys)
+        for (const row of root.table) {
+            if ((root.descriptionCounts[row.description] ?? 0) <= 1
+                    && !row.description.startsWith("Switcher · "))
+                next[row.description] = row.combination
+        }
+        next[description] = combination
         SettingsService.set("keys", next)
     }
 

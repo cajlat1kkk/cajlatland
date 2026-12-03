@@ -39,7 +39,7 @@ FloatingWindow {
         open()
         root.showRequestedPage()
     }
-    function openKeys(): void { root.openPage("keys", "shell") }
+    function openKeys(): void { root.openPage("keys", "all") }
     function open(): void { root.shown = true }
     function close(): void { root.shown = false }
     function toggle(): void { root.shown = !root.shown }

@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 
 import "../theme"
 import "../services"
@@ -25,27 +26,15 @@ SettingsSection {
     id: root
 
     // The visible part; set by `SettingsPanel`.
-    property string tab: ""
+    property string tab: "all"
 
-    Component.onCompleted: HyprlandService.loadBinds()
-
-    // Whether a description belongs to one of the shell's own binds.
-    function mine(description: string): bool {
-        return ShortcutService.catalogue.some(entry => entry.description === description)
+    Component.onCompleted: {
+        HyprlandService.loadBinds()
+        ShortcutService.refreshLaunchApplications()
     }
 
-    // Shared by the search field on both parts.
+    // The filter stays in place when switching tabs.
     property string filter: ""
-
-    // The shell's own binds matching the filter, by name or combination.
-    readonly property var own: ShortcutService.catalogue.filter(entry => {
-        const term = root.filter.trim().toLowerCase()
-        if (term === "")
-            return true
-        return Tr.t(entry.label).toLowerCase().includes(term)
-            || entry.label.toLowerCase().includes(term)
-            || ShortcutService.current(entry.description).toLowerCase().includes(term)
-    })
 
     // ── SEARCH ──────────────────────────────────────────────────────────────
     //
@@ -143,115 +132,198 @@ SettingsSection {
         color: Theme.textMuted
     }
 
-    function matches(combination: string, action: string, category: string): bool {
-        const term = root.filter.trim().toLowerCase()
-        if (term === "")
-            return true
-        // Matches the combination as well as the description.
-        return Tr.t(action).toLowerCase().includes(term)
-            || Tr.t(category).toLowerCase().includes(term)
-            || action.toLowerCase().includes(term)
-            || category.toLowerCase().includes(term)
-            || combination.toLowerCase().includes(term)
+    function matches(row: var): bool {
+        const terms = root.filter.toLowerCase().split(/[\s+]+/).filter(Boolean)
+        const label = `${row.action} ${Tr.t(row.action)} ${row.category} ${Tr.t(row.category)} ${row.details} ${row.application ?? ""}`
+        const keys = row.combination.replace(/\bSUPER\b/gi, "SUPER Win")
+        const haystack = `${label} ${keys} ${ShortcutService.prettyCombination(row.combination)}`.toLowerCase()
+        return terms.every(term => haystack.includes(term))
     }
 
-    // Built from `ShortcutService.table` rather than the compositor's list, so
-    // a bind the profile leaves unbound still has a row. Descriptions are
-    // "Category · Action".
+    readonly property var layoutRows: {
+        const options = HyprlandService.keyboardOptions.split(",").map(value => value.trim())
+        const rows = []
+        if (options.includes("grp:alt_shift_toggle"))
+            rows.push({description: "", action: "Switch keyboard layout", category: "Keyboard",
+                       combination: "Alt + Shift", details: "", shell: false, readOnly: true})
+        return rows
+    }
+
     readonly property var groups: {
-        const order = []
-        const buckets = ({})
-        for (const row of ShortcutService.table) {
-            const text = row.description
-            const split = text.indexOf(" · ")
-            const category = split < 0 ? "Other" : text.slice(0, split)
-            const action = split < 0 ? (text || "—") : text.slice(split + 3)
-            if (root.mine(text))
-                continue
-            if (!root.matches(row.combination, action, category))
-                continue
-            if (!buckets[category]) {
-                buckets[category] = []
-                order.push(category)
-            }
-            buckets[category].push({ description: text, action: action })
+        const actual = ShortcutService.liveRows.concat(root.layoutRows)
+        const assigned = new Set(ShortcutService.liveRows.map(row => row.description))
+        const catalogue = new Map(ShortcutService.catalogue.map(item => [item.description, item]))
+        const buckets = new Map()
+        const append = (row, group) => {
+            if (!root.matches(row))
+                return
+            if (!buckets.has(group))
+                buckets.set(group, [])
+            buckets.get(group).push(row)
         }
-        return order.map(name => ({ name: name, items: buckets[name] }))
+        for (const row of actual) {
+            if (root.tab === "shell" && !row.shell || root.tab === "compositor" && row.shell)
+                continue
+            append(row, row.category)
+        }
+        for (const row of ShortcutService.table) {
+            if (assigned.has(row.description))
+                continue
+            const entry = catalogue.get(row.description)
+            const parts = ShortcutService.sheetParts(row.description)
+            const shell = !!entry || parts.category === "Shell"
+            if (root.tab === "shell" && !shell || root.tab === "compositor" && shell)
+                continue
+            append({description: row.description, action: entry?.label ?? parts.action,
+                    category: "Unassigned shortcuts", combination: row.combination,
+                    details: "", readOnly: false}, "Unassigned shortcuts")
+        }
+        return Array.from(buckets, ([name, items]) => ({name: name, items: items}))
     }
 
+    SettingGroup {
+        visible: root.tab === "applications"
+        title: Tr.t("Default applications")
+        note: Tr.t("Choose which apps open from Cajlatland’s shortcuts.")
 
-    // ── THE SHELL'S OWN ─────────────────────────────────────────────────────
+        Repeater {
+            model: ShortcutService.launchRoles
+            SettingRow {
+                id: appRow
+                required property var modelData
+                label: Tr.t(modelData.label)
+                reading: [ShortcutService.prettyCombination(ShortcutService.current(modelData.description)),
+                          ShortcutService.applicationFor(modelData.description)].filter(Boolean).join(" · ")
+                locked: !ShortcutService.canChooseApplications
 
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: root.tab === "shell"
-        spacing: root.spacing
+                Controls.ComboBox {
+                    id: chooser
+                    width: 240
+                    height: 36
+                    model: ShortcutService.applicationChoices(appRow.modelData)
+                    textRole: "label"
+                    valueRole: "id"
+                    currentIndex: model.findIndex(option => option.id ===
+                        (ShortcutService.preferredApplications[appRow.modelData.id] ?? ""))
+                    onActivated: index => ShortcutService.chooseApplication(appRow.modelData.id, valueAt(index))
 
-        PartHead {
-            title: Tr.t("The shell's own")
-            note: Tr.t("Click a combination to change it. Every key here belongs to the profile in use.")
-            hint: Tr.t("Each profile has its own complete set of keys. A combination already in use is allowed, since Hyprland fires both binds, but the row warns you before you apply it.")
-        }
+                    background: Rectangle {
+                        radius: Theme.radiusSmall
+                        color: chooser.hovered ? Theme.islandSurfaceHover : Theme.island
+                        border.color: chooser.activeFocus ? Theme.accent : Theme.islandBorder
+                        border.width: 1
+                    }
 
-        SettingGroup {
-            visible: root.own.length > 0
+                    delegate: Controls.ItemDelegate {
+                        required property int index
+                        required property var modelData
+                        width: chooser.width - 10
+                        highlighted: chooser.highlightedIndex === index
+                        contentItem: Text {
+                            text: modelData.label
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeSmall
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+                        background: Rectangle {
+                            radius: Theme.radiusSmall
+                            color: parent.highlighted || parent.hovered ? Theme.islandSurfaceHover : "transparent"
+                        }
+                    }
 
-            Repeater {
-                model: root.own
+                    popup: Controls.Popup {
+                        y: chooser.height + 4
+                        width: chooser.width
+                        padding: 5
+                        background: Rectangle {
+                            radius: Theme.radiusSmall
+                            color: Theme.island
+                            border.color: Theme.islandBorder
+                        }
+                        contentItem: ListView {
+                            implicitHeight: Math.min(contentHeight, 260)
+                            clip: true
+                            model: chooser.popup.visible ? chooser.delegateModel : null
+                            currentIndex: chooser.highlightedIndex
+                        }
+                    }
 
-                ShortcutRow {
-                    required property var modelData
-
-                    description: modelData.description
-                    label: modelData.label
+                    contentItem: Text {
+                        text: chooser.displayText
+                        textFormat: Text.PlainText
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeSmall
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 11
+                        rightPadding: 24
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
 
-        NoMatch {
-            visible: root.own.length === 0
+        Text {
+            visible: ShortcutService.applicationSaveFailed
+            text: Tr.t("Could not save the application choice.")
+            color: Theme.yellow
+            font.pixelSize: Theme.fontSizeSmall
+            Layout.fillWidth: true
+            Layout.margins: 12
+            wrapMode: Text.WordWrap
         }
     }
 
+    PartHead {
+        visible: root.tab !== "applications"
+        title: Tr.t("Keyboard shortcuts")
+        note: root.tab === "shell" ? Tr.t("The shell's own") : root.tab === "compositor"
+            ? Tr.t("Hyprland and system") : Tr.t("Active bindings in Hyprland")
+        hint: Tr.t("Click an editable combination to change it for the current profile.")
+    }
 
-    // ── THE COMPOSITOR'S ────────────────────────────────────────────────────
-
-    ColumnLayout {
+    Text {
         Layout.fillWidth: true
-        visible: root.tab === "compositor"
-        spacing: root.spacing
+        visible: root.tab !== "applications" && HyprlandService.bindStatus !== "ready"
+        text: HyprlandService.bindStatus === "loading" ? Tr.t("Reading Hyprland shortcuts…")
+            : Tr.t("Could not read Hyprland shortcuts.")
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSizeSmall
+        color: Theme.textMuted
+    }
 
-        PartHead {
-            title: Tr.t("The compositor's")
-            note: Tr.t("Windows, workspaces, the media keys, the screen off — changed the same way, and kept in the same profile.")
-            hint: Tr.t("The shell writes these to a file keybinds.lua reads, so applying a change reloads Hyprland. Mouse bindings are shown but cannot be rebound here.")
-        }
+    PillButton {
+        visible: root.tab !== "applications" && HyprlandService.bindStatus === "error"
+        text: Tr.t("Reload shortcuts")
+        onClicked: HyprlandService.loadBinds()
+    }
 
-        NoMatch {
-            visible: root.groups.length === 0
-        }
+    NoMatch {
+        visible: root.tab !== "applications" && HyprlandService.bindStatus === "ready" && root.groups.length === 0
+    }
 
-        // A Repeater, not a ListView: the page already scrolls, and a nested
-        // viewport would compete for the wheel.
-        Repeater {
-            model: root.groups
+    Repeater {
+        model: root.tab === "applications" ? [] : root.groups
 
-            SettingGroup {
-                id: group
+        SettingGroup {
+            id: group
+            required property var modelData
+            title: Tr.t(group.modelData.name)
 
-                required property var modelData
+            Repeater {
+                model: group.modelData.items
 
-                title: Tr.t(group.modelData.name)
-
-                Repeater {
-                    model: group.modelData.items
-
-                    ShortcutRow {
-                        required property var modelData
-
-                        description: modelData.description
-                        label: modelData.action
-                    }
+                ShortcutRow {
+                    required property var modelData
+                    description: modelData.description
+                    label: modelData.action
+                    activeCombination: modelData.combination
+                    readOnly: modelData.readOnly
+                    detail: modelData.details
+                    application: modelData.application ?? ""
                 }
             }
         }

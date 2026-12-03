@@ -32,10 +32,18 @@ Item {
     property string description: ""
     property string label: ""
 
-    readonly property string current: ShortcutService.current(root.description)
+    property string activeCombination: ""
+    property bool readOnly: false
+    property string detail: ""
+    property string application: ""
 
-    // A mouse button: shown, and not opened.
-    readonly property bool fixed: ShortcutService.fixed(root.description)
+    readonly property string current: root.activeCombination !== ""
+        ? root.activeCombination : ShortcutService.current(root.description)
+    readonly property string displayCombination: ShortcutService.prettyCombination(root.current)
+
+    // Physical events and ambiguous actions are displayed without an editor.
+    readonly property bool fixed: root.readOnly || HyprlandService.bindStatus !== "ready"
+        || HyprlandService.binds.length === 0 || ShortcutService.fixed(root.description)
 
     property bool editing: false
 
@@ -87,14 +95,30 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: Tr.t(root.label)
-                elide: Text.ElideRight
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: Theme.text
+                spacing: 3
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Tr.t(root.label) + (root.detail ? " · " + root.detail : "")
+                    elide: Text.ElideRight
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.text
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: root.application !== ""
+                    text: root.application
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeLabel
+                    color: Theme.textMuted
+                }
             }
 
             // The combination doubles as the edit button.
@@ -118,7 +142,7 @@ Item {
                     id: shown
 
                     anchors.centerIn: parent
-                    text: root.current !== "" ? root.current : Tr.t("unbound")
+                    text: root.current !== "" ? root.displayCombination : Tr.t("unbound")
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
                     color: root.current !== "" ? Theme.text : Theme.textMuted
@@ -161,7 +185,7 @@ Item {
                         required property var modelData
                         readonly property bool on: root.mods.indexOf(chip.modelData.name) >= 0
 
-                        implicitWidth: 64
+                        implicitWidth: 52
                         implicitHeight: 28
                         radius: Theme.radiusSmall
                         color: chip.on ? Theme.accent

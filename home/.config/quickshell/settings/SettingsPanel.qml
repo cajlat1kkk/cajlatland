@@ -132,9 +132,11 @@ Item {
 
         { id: "keys", category: "desk", icon: "󰌌", label: Tr.t("Keys"),
           blurb: Tr.t("Every keybinding, the shell's and Hyprland's."),
-          tabs: [{ id: "shell", label: Tr.t("The shell's own") },
-                 { id: "compositor", label: Tr.t("The compositor's") }],
-          keywords: "keys shortcut shortcuts binding hotkey super rebind zen hide widgets",
+          tabs: [{ id: "all", label: Tr.t("All shortcuts") },
+                 { id: "shell", label: Tr.t("The shell's own") },
+                 { id: "compositor", label: Tr.t("Hyprland and system") },
+                 { id: "applications", label: Tr.t("Default applications") }],
+          keywords: "keys shortcut shortcuts binding hotkey super win клавиши бинды горячие сочетания раскладка",
           page: keysPage },
 
         { id: "session", category: "session", icon: "󰌾", label: Tr.t("Session"),

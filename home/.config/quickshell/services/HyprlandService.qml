@@ -331,6 +331,8 @@ QtObject {
 
     property var monitors: []
     property var binds: []
+    property string bindStatus: "loading"
+    property string keyboardOptions: ""
 
     readonly property Process monitorsProcess: Process {
         command: ["hyprctl", "monitors", "-j"]
@@ -347,12 +349,30 @@ QtObject {
     }
 
     readonly property Process bindsProcess: Process {
-        command: ["hyprctl", "binds", "-j"]
+        command: ["hyprctl", "-j", "binds"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const list = root.parseJson(text)
-                if (Array.isArray(list))
+                if (Array.isArray(list)) {
                     root.binds = list
+                    root.bindStatus = "ready"
+                } else {
+                    root.bindStatus = "error"
+                }
+            }
+        }
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0)
+                root.bindStatus = "error"
+        }
+    }
+
+    readonly property Process keyboardOptionsProcess: Process {
+        command: ["hyprctl", "-j", "getoption", "input:kb_options"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const option = root.parseJson(text)
+                root.keyboardOptions = option?.str ?? ""
             }
         }
     }
@@ -551,7 +571,9 @@ QtObject {
         { bit: 64, name: "SUPER" },
         { bit: 4,  name: "CTRL" },
         { bit: 8,  name: "ALT" },
-        { bit: 1,  name: "SHIFT" }
+        { bit: 1,  name: "SHIFT" },
+        { bit: 32, name: "MOD3" },
+        { bit: 128, name: "MOD5" }
     ]
 
     function spell(bind: var): string {
@@ -560,7 +582,12 @@ QtObject {
             if (bind.modmask & modifier.bit)
                 parts.push(modifier.name)
         }
-        parts.push(bind.key || `code ${bind.keycode}`)
+        if (bind.key)
+            parts.push(bind.key)
+        else if (bind.keycode)
+            parts.push(`code:${bind.keycode}`)
+        else if (bind.catch_all)
+            parts.push("catchall")
         return parts.join(" + ")
     }
 
@@ -575,7 +602,13 @@ QtObject {
         const number = parseInt(name, 10)
         return isNaN(number) ? 0 : number
     }
-    function loadBinds(): void { root.bindsProcess.running = true }
+    function loadBinds(): void {
+        if (!root.bindsProcess.running) {
+            root.bindStatus = "loading"
+            root.bindsProcess.running = true
+        }
+        root.keyboardOptionsProcess.running = true
+    }
 
     // One read at start, for the workspace every screen is showing. After it
     // the events keep the map, and the settings window asks again when it
