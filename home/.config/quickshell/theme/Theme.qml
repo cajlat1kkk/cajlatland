@@ -3,7 +3,7 @@
 // │   T H E M E                                                              │
 // │   design tokens · consumed by every component                            │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -351,10 +351,13 @@ QtObject {
     readonly property int detailGap: 14
     readonly property int detailLabel: 128
 
+    function detailRowsHeight(rows: int): int {
+        return rows * root.detailRow + Math.max(0, rows - 1) * root.detailRowGap
+    }
+
     // The height of a titled section of `rows` rows, with its gap above.
     function detailSection(rows: int): int {
-        return root.detailGap + root.detailTitle
-            + rows * root.detailRow + Math.max(0, rows - 1) * root.detailRowGap
+        return root.detailGap + root.detailTitle + root.detailRowsHeight(rows)
     }
 
     // ── MODULE CARDS ────────────────────────────────────────────────────────

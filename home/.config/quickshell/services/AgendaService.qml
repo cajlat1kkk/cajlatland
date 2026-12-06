@@ -3,7 +3,7 @@
 // │   A G E N D A   S E R V I C E                                            │
 // │   the calendar's events from khal, by day                                │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   B   O   A   R   D                                                      │
 // │   singleton · the palette board, and where its paint sits                │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 -- │   I N I T                                                                │
 -- │   entry point · loads the modules                                        │
 -- │                                                                          │
--- │   github.com/andreumassanet/impasto                                      │
+-- │   github.com/cajlat1kkk/cajlatland                                       │
 -- │                                                                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 

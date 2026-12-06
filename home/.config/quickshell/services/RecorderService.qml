@@ -3,7 +3,7 @@
 // │   R E C O R D E R   S E R V I C E                                        │
 // │   screen recording state and elapsed time                                │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

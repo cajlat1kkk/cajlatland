@@ -3,7 +3,7 @@
 // │   B A T T E R Y   M O D U L E                                            │
 // │   battery · charge ring, time remaining when open                        │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -13,6 +13,7 @@ import QtQuick.Layouts
 import "../../theme"
 import "../../services"
 import "../../components"
+import "../island"
 import "../widgets"
 
 // The ring shows the charge; the detail adds what UPower reports beyond it:
@@ -86,15 +87,22 @@ Item {
             }
 
             // Only where power-profiles-daemon answers.
-            SegmentedControl {
+            Column {
                 visible: SystemService.powerAvailable
                 Layout.fillWidth: true
-                stretch: true
-                labelled: true
-                options: SystemService.powerProfiles.map(profile =>
-                    ({ id: profile.id, label: Tr.t(profile.label), icon: profile.icon }))
-                current: SystemService.powerProfile
-                onSelected: id => SystemService.setPowerProfile(id)
+                spacing: Theme.detailRowGap
+
+                Repeater {
+                    model: SystemService.powerProfiles
+
+                    DetailChoice {
+                        required property var modelData
+
+                        text: `${modelData.icon}   ${Tr.t(modelData.label)}`
+                        chosen: SystemService.powerProfile === modelData.id
+                        onPicked: SystemService.setPowerProfile(modelData.id)
+                    }
+                }
             }
         }
     }

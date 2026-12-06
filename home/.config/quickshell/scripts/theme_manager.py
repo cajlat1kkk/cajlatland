@@ -5,7 +5,7 @@
 # │   T H E M E   M A N A G E R                                              │
 # │   wallpapers and adaptive palette · quickshell backend                   │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -3849,7 +3849,7 @@ def build_zen_css(colors):
 def build_zen_prefs():
     """user.js, written whole: Firefox never writes to it."""
     lines = [
-        "// Written by cajlatland. github.com/andreumassanet/cajlatland",
+        "// Written by cajlatland. github.com/cajlat1kkk/cajlatland",
         "// Read at startup and never written back, which is why it is here",
         "// and not in prefs.js.",
         "",

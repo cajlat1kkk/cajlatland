@@ -3,7 +3,7 @@
 // │   D   I   A   L                                                          │
 // │   analogue clock dial                                                    │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

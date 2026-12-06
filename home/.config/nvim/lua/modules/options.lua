@@ -3,7 +3,7 @@
 -- │   O P T I O N S                                                          │
 -- │   editor options                                                         │
 -- │                                                                          │
--- │   github.com/andreumassanet/impasto                                      │
+-- │   github.com/cajlat1kkk/cajlatland                                       │
 -- │                                                                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 

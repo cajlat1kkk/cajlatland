@@ -5,7 +5,7 @@
 # │   A G E N D A                                                            │
 # │   the calendar's events, from links and from khal, as JSON               │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

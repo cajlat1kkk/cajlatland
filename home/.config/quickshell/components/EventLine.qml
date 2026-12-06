@@ -3,7 +3,7 @@
 // │   E V E N T   L I N E                                                    │
 // │   one calendar event as a line, its time and its title                   │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

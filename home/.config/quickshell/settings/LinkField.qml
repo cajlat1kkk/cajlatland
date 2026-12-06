@@ -3,7 +3,7 @@
 // │   L I N K   F I E L D                                                    │
 // │   a text box for a calendar's name or link                               │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   M O T I O N                                                            │
 // │   singleton · how the compositor moves, described once                   │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

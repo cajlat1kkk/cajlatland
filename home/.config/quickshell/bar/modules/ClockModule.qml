@@ -3,7 +3,7 @@
 // │   C L O C K   M O D U L E                                                │
 // │   clock · the island's resting face                                      │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

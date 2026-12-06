@@ -3,7 +3,7 @@
 -- │   H Y P R L A N D                                                        │
 -- │   wayland compositor · entry point                                       │
 -- │                                                                          │
--- │   github.com/andreumassanet/impasto                                      │
+-- │   github.com/cajlat1kkk/cajlatland                                       │
 -- │                                                                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 

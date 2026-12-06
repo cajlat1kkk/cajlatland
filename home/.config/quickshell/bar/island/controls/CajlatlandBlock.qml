@@ -1,9 +1,9 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
-// │   C A J L A T L A N D   B L O C K                                              │
+// │   C A J L A T L A N D   B L O C K                                        │
 // │   signature block · palette board and machine summary                    │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

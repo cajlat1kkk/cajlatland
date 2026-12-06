@@ -3,7 +3,7 @@
 // │   D E V I C E S   F A C E                                                │
 // │   the batteries of connected devices, the same in every theme            │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

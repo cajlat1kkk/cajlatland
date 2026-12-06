@@ -3,7 +3,7 @@
 // │   T A R G E T                                                            │
 // │   one target at a time · it shrinks, and the bullseye is worth three     │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

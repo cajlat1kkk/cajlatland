@@ -3,7 +3,7 @@
 // │   C L O C K                                                              │
 // │   the date, then hours over minutes                                      │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

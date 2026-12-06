@@ -3,7 +3,7 @@
 # │   Z S H R C                                                              │
 # │   interactive shell · plugins, path, prompt and tools                    │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

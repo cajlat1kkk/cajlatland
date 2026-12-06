@@ -4,7 +4,7 @@
 # │   V M S                                                                  │
 # │   virtual machines · quickemu and quickget                               │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

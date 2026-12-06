@@ -3,7 +3,7 @@
 // │   D E C K                                                                │
 // │   notes on the screen edges · tabs that peek and drag                    │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

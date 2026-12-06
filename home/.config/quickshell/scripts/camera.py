@@ -4,7 +4,7 @@
 # │   C A M E R A . P Y                                                      │
 # │   camera effects · the webcam, filtered, into a virtual camera           │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

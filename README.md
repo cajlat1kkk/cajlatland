@@ -97,7 +97,7 @@ To customize any binding, press **Super**, open **cajlatland Settings**, and go 
 
 ## About
 
-cajlatland is an open-source Hyprland desktop configuration maintained by **cajlat1kk**, bringing together [M4OS](https://github.com/mylinuxforwork/dotfiles) and [Impasto](https://github.com/andreumassanet/impasto). Licensed under GPL-3.0.
+cajlatland is an open-source Hyprland desktop configuration maintained by **cajlat1kk**, with contributions drawn from [M4OS](https://github.com/mylinuxforwork/dotfiles) and work by Andreu Massanet. Licensed under GPL-3.0.
 
 [GitHub](https://github.com/cajlat1kkk) · [VK](https://vk.ru/ilyshalaev) · [Telegram](https://t.me/IlyShalaev)
 

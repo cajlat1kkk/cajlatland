@@ -3,7 +3,7 @@
 // │   B A R   Z O N E                                                        │
 // │   one side of the bar · its capsules in layout order                     │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

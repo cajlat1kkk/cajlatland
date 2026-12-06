@@ -3,7 +3,7 @@
 // │   S E S S I O N   P I C K E R                                            │
 // │   session picker · unfolds upward                                        │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   P O W E R   R O W                                                      │
 // │   reboot and shut down buttons                                           │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

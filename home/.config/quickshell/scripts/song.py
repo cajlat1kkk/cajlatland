@@ -4,7 +4,7 @@
 # │   S O N G                                                                │
 # │   control centre · name the song that is playing                         │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

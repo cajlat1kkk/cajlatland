@@ -3,7 +3,7 @@
 // │   O S K   S E R V I C E                                                  │
 // │   on-screen keyboard · its state, its labels and the keys it sends       │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

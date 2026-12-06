@@ -3,7 +3,7 @@
 // │   N E T   S P E E D   M O D U L E                                        │
 // │   the traffic · speed now, totals, the route out, recent history         │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   T R                                                                    │
 // │   singleton · what language the shell speaks                             │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

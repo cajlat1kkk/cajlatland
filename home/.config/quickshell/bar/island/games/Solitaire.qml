@@ -3,7 +3,7 @@
 // │   S O L I T A I R E                                                      │
 // │   klondike, draw one · a click picks up, the next puts down              │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

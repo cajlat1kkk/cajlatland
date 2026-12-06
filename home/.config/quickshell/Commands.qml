@@ -3,7 +3,7 @@
 // │   C O M M A N D S                                                        │
 // │   the shell over ipc · what the cajlatland command calls                    │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

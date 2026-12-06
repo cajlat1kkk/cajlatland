@@ -5,7 +5,7 @@
 # │   L O C A L E   &   T I M E                                              │
 # │   system locale, timezone and NTP · read and change                      │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

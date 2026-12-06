@@ -3,7 +3,7 @@
 // │   A C C O U N T   S E R V I C E                                          │
 // │   current user · name and avatar                                         │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

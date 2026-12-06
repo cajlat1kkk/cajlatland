@@ -3,7 +3,7 @@
 // │   K E Y S   P A N E L                                                    │
 // │   keybinding cheat sheet                                                 │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

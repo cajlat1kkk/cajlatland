@@ -3,7 +3,7 @@
 // │   D O C K                                                                │
 // │   dock · pinned and running applications                                 │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

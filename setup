@@ -4,7 +4,7 @@
 # │   S E T U P                                                              │
 # │   the installer · packages, the files, the system, the plugins           │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -85,22 +85,6 @@ else
     TEXT= MUTED= FAINT= ACCENT= WARN= OFF= BOLD=
 fi
 
-# The wordmark, four rows of half blocks, one field per letter. The colour
-# runs left to right across it, the way paint comes off a loaded brush.
-MARK=(
-    '██  |██▄    ▄██  |███████▄  | ▄█████▄   |▄███████  |████████  |▄███████▄'
-    '██  |██▀█▄▄█▀██  |██    ██  |██     ██  |██▄▄▄▄▄   |   ██     |██     ██'
-    '██  |██  ▀▀  ██  |███████▀  |█████████  | ▀▀▀▀▀██  |   ██     |██     ██'
-    '██  |██      ██  |██        |██     ██  |███████▀  |   ██     |▀███████▀'
-)
-if (( TRUECOLOUR )); then
-    MARK_PAINT=($'\e[38;2;142;102;42m' $'\e[38;2;159;112;45m' $'\e[38;2;181;126;49m'
-                $'\e[38;2;203;140;53m' $'\e[38;2;217;154;64m' $'\e[38;2;228;167;76m'
-                $'\e[38;2;240;179;87m')
-else
-    MARK_PAINT=("$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT")
-fi
-
 # Columns to draw in: what the terminal has, and never past the width of this
 # file's own header boxes. Nought where the output is not a terminal, where a
 # rule is short.
@@ -129,22 +113,6 @@ dashes() {
     printf '%s' "$out"
 }
 
-mark() {
-    local row letters line i
-    # The wordmark is 66 columns wide, and a narrower terminal gets the name
-    # spaced out instead of a wrapped drawing.
-    if (( $(width) < 70 )); then
-        printf '  %s%sI M P A S T O%s\n' "$BOLD" "$ACCENT" "$OFF"
-        return 0
-    fi
-    for row in "${MARK[@]}"; do
-        IFS='|' read -ra letters <<< "$row"
-        line=
-        for i in "${!letters[@]}"; do line+="${MARK_PAINT[i]}${letters[i]}"; done
-        printf '  %s%s\n' "$line" "$OFF"
-    done
-}
-
 # The opening screen. Printed once, and only for a person: a log, a pipe and
 # the `--noconfirm` of an unattended install get the plain lines alone.
 BANNERED=${CAJLATLAND_RELAUNCHED:-0}
@@ -152,7 +120,7 @@ banner() {
     if (( ! COLOUR || BANNERED )); then return 0; fi
     BANNERED=1
     printf '\n'
-    mark
+    printf '  %s%scajlatland%s\n' "$BOLD" "$ACCENT" "$OFF"
     printf '\n  %sa desk for Arch Linux and Hyprland%s   %s%s%s\n\n' \
         "$MUTED" "$OFF" "$FAINT" "$(version)" "$OFF"
 }

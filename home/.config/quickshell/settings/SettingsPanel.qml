@@ -3,7 +3,7 @@
 // │   S E T T I N G S   P A N E L                                            │
 // │   sections on the left, one page at a time on the right                  │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

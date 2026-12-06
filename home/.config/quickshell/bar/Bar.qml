@@ -3,7 +3,7 @@
 // │   B A R                                                                  │
 // │   the bar · the island and its two sides, in three styles                │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

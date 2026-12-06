@@ -3,7 +3,7 @@
 # │   P A C M A N                                                            │
 # │   packages from the official repositories                                │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

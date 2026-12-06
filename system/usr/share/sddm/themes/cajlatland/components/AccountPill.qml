@@ -3,7 +3,7 @@
 // │   A C C O U N T   P I L L                                                │
 // │   the account and the password · one pill, and the list above it         │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

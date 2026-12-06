@@ -3,7 +3,7 @@
 // │   L A Y O U T   E D I T O R                                              │
 // │   bar layout editor · preview and module catalogue                       │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

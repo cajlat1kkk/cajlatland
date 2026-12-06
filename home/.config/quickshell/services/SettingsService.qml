@@ -3,7 +3,7 @@
 // │   S E T T I N G S   S E R V I C E                                        │
 // │   user preferences · defaults here, overrides on disk                    │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   D   E   S   K   T   O   P                                              │
 // │   the layer under the windows · widgets on the wallpaper                 │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

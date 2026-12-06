@@ -3,7 +3,7 @@
 // │   C L A U D E   M O D U L E                                              │
 // │   claude code usage · the plan's limits and the current session          │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

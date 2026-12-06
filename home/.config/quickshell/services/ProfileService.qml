@@ -3,7 +3,7 @@
 // │   P R O F I L E   S E R V I C E                                          │
 // │   profiles · switch, rename, import and export                           │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -318,9 +318,6 @@ Singleton {
         } catch (error) {
             return null
         }
-        // Accept profiles exported by the original shell.
-        if (document && typeof document === "object" && document.cajlatland === undefined && typeof document.impasto === "number")
-            document.cajlatland = document.impasto
         const given = document ? document.settings : null
         if (!document || typeof document !== "object" || typeof document.cajlatland !== "number"
                 || !given || typeof given !== "object" || Array.isArray(given))

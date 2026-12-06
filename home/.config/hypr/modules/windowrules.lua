@@ -3,7 +3,7 @@
 -- │   W I N D O W R U L E S                                                  │
 -- │   per-window rules                                                       │
 -- │                                                                          │
--- │   github.com/andreumassanet/impasto                                      │
+-- │   github.com/cajlat1kkk/cajlatland                                       │
 -- │                                                                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 

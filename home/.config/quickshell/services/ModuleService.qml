@@ -3,7 +3,7 @@
 // │   M O D U L E   S E R V I C E                                            │
 // │   module catalogue · activity and open panel state                       │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -531,7 +531,8 @@ Singleton {
             return { width: item.width, height: Theme.cardHeight(ClaudeService.rows, 0) }
         if (id === "battery")
             return { width: item.width, height: Theme.cardHeight(BatteryService.healthKnown ? 3 : 2,
-                SystemService.powerAvailable ? Theme.cardRowGap + Theme.segmentHeight : 0) }
+                SystemService.powerAvailable
+                    ? Theme.cardRowGap + Theme.detailRowsHeight(SystemService.powerProfiles.length) : 0) }
         if (id === "volume")
             return { width: item.width, height: Theme.cardHeight(AudioService.cardRows, 0) }
         if (id === "codex")

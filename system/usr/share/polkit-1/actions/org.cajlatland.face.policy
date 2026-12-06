@@ -2,10 +2,10 @@
 <!--
   ╭──────────────────────────────────────────────────────────────────────────╮
   │                                                                          │
-  │   O R G . I M P A S T O . F A C E                                        │
+  │   O R G . C A J L A T L A N D . F A C E                                  │
   │   polkit · who may list, add and remove their own face                   │
   │                                                                          │
-  │   github.com/andreumassanet/cajlatland                                      │
+  │   github.com/cajlat1kkk/cajlatland                                       │
   │                                                                          │
   ╰──────────────────────────────────────────────────────────────────────────╯
 -->
@@ -13,7 +13,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>cajlatland</vendor>
-  <vendor_url>https://github.com/andreumassanet/impasto</vendor_url>
+  <vendor_url>https://github.com/cajlat1kkk/cajlatland</vendor_url>
 
   <!-- Listing reads nothing but the asking user's own models, so Settings can
        show them without a prompt. -->

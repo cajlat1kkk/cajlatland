@@ -3,7 +3,7 @@
 // │   D A T E   T I M E   S E R V I C E                                      │
 // │   system locale, timezone and NTP · read and change                      │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

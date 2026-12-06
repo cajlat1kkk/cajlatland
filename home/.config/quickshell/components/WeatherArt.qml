@@ -3,7 +3,7 @@
 // │   W E A T H E R   A R T                                                  │
 // │   the weather in full colour, over the glyph it stands in for            │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

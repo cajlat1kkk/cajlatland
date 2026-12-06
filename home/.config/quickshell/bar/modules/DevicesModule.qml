@@ -3,7 +3,7 @@
 // │   D E V I C E S   M O D U L E                                            │
 // │   the batteries of connected devices · a row each                        │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

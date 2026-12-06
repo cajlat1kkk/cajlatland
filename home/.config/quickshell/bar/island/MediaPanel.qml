@@ -4,7 +4,7 @@
 // │   the player in the island · cover, track, controls and lyrics           │
 // │                                                                          │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

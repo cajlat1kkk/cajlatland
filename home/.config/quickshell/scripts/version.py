@@ -4,7 +4,7 @@
 # │   V E R S I O N                                                          │
 # │   the checkout cajlatland was installed from · what it has waiting          │
 # │                                                                          │
-# │   github.com/andreumassanet/impasto                                      │
+# │   github.com/cajlat1kkk/cajlatland                                       │
 # │                                                                          │
 # ╰──────────────────────────────────────────────────────────────────────────╯
 

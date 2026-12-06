@@ -3,7 +3,7 @@
 // │   P O W E R   D E T A I L                                                │
 // │   the power profile · every one the machine has, one press each          │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

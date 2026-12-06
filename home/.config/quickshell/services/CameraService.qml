@@ -3,7 +3,7 @@
 // │   C A M E R A   S E R V I C E                                            │
 // │   camera effects · the virtual camera, its effect and its reactions      │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   C O V E R   A R T                                                      │
 // │   the playing cover, in the one shape the shell uses                     │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

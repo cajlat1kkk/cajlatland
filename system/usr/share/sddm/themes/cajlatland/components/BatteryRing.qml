@@ -3,7 +3,7 @@
 // │   B A T T E R Y   R I N G                                                │
 // │   charge as a ring · read straight out of sysfs                          │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

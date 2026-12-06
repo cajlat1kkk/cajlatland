@@ -3,7 +3,7 @@
 // │   P E T   P A N E L                                                      │
 // │   pet panel · the active pet and the family                              │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

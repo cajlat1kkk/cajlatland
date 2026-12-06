@@ -3,7 +3,7 @@
 // │   S C R E E N   C O R N E R S                                            │
 // │   a rounded screen · black over the four corners, never in the way       │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 

@@ -3,7 +3,7 @@
 // │   C A M E R A   P A N E L                                                │
 // │   camera effects · the picture calls see, its effect and its reactions   │
 // │                                                                          │
-// │   github.com/andreumassanet/impasto                                      │
+// │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
@@ -173,7 +173,7 @@ ColumnLayout {
                     CaptureSession {
                         camera: Camera {
                             cameraDevice: media.videoInputs.find(
-                                device => (device.description === "cajlatland camera" || device.description === "impasto camera")) ?? null
+                                device => device.description === "cajlatland camera") ?? null
                             active: cameraDevice !== null
                         }
                         videoOutput: output
