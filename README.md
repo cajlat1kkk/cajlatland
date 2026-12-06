@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/logo.png" width="104" height="104" alt="Cajlatland cat and terminal prompt logo">
+  <img src="docs/images/cajlatland-logo.webp" width="104" height="104" alt="Cajlatland logo">
 </p>
 
 <h1 align="center">Cajlatland</h1>
