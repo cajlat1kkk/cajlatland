@@ -113,16 +113,74 @@ dashes() {
     printf '%s' "$out"
 }
 
-# The opening screen. Printed once, and only for a person: a log, a pipe and
-# the `--noconfirm` of an unattended install get the plain lines alone.
+# The Cajlatland cat and prompt, drawn in 30 columns from the project logo.
+BANNER_LOGO=(
+    '  ..::::::::::::::::::::::..'
+    '.:--------------------------:.'
+    ':=====-*==============*-=====:'
+    '======*+++*========*+++*======'
+    '======*+++++******+++++*======'
+    '======++++++++++++++++++======'
+    '======++++++++++++++++++======'
+    '=====*++++**++++++++++++*====='
+    '=====++++++*=*+++++++++++====='
+    '=====*++++**++++****++++*====='
+    '======*++++++++++++++++*======'
+    '=======-*++++++++++++*-======='
+    ':=========-********-=========:'
+    '.:--------------------------:.'
+    '  ..::::::::::::::::::::::..'
+)
+
+logo_row() {
+    local row=$1 out= glyph ink previous= index
+    for (( index=0; index<${#row}; index++ )); do
+        glyph=${row:index:1}
+        case $glyph in
+            '+') ink=$LOGO_FACE ;;
+            '*') ink=$LOGO_EDGE ;;
+            *)   ink=$LOGO_BODY ;;
+        esac
+        if [[ $ink != "$previous" ]]; then out+=$ink; previous=$ink; fi
+        out+=$glyph
+    done
+    printf '%s%s' "$out" "$OFF"
+}
+
+# The opening screen, printed once in interactive terminals with colour.
 BANNERED=${CAJLATLAND_RELAUNCHED:-0}
 banner() {
     if (( ! COLOUR || BANNERED )); then return 0; fi
     BANNERED=1
+    local columns release index
+    columns=$(width)
+    release=$(version)
+
+    local LOGO_BODY=$'\e[36m' LOGO_EDGE=$'\e[96m' LOGO_FACE=$'\e[97m'
+    if (( TRUECOLOUR )); then
+        LOGO_BODY=$'\e[38;2;39;177;139m'
+        LOGO_EDGE=$'\e[38;2;124;226;191m'
+        LOGO_FACE=$'\e[38;2;221;246;239m'
+    fi
+
     printf '\n'
-    printf '  %s%scajlatland%s\n' "$BOLD" "$ACCENT" "$OFF"
-    printf '\n  %sa desk for Arch Linux and Hyprland%s   %s%s%s\n\n' \
-        "$MUTED" "$OFF" "$FAINT" "$(version)" "$OFF"
+    if (( ${1:-0} || columns < 64 )); then
+        printf '  %s%s%.*s%s\n' "$BOLD" "$LOGO_EDGE" "$((columns - 2))" '>_  cajlatland' "$OFF"
+        printf '  %s%.*s%s\n\n' "$MUTED" "$((columns - 2))" "$release" "$OFF"
+        return 0
+    fi
+
+    for index in "${!BANNER_LOGO[@]}"; do
+        printf '  '
+        logo_row "${BANNER_LOGO[index]}"
+        case $index in
+            5) printf '   %s%scajlatland%s' "$BOLD" "$LOGO_EDGE" "$OFF" ;;
+            7) printf '   %sArch Linux · Hyprland%s' "$TEXT" "$OFF" ;;
+            8) printf '   %s%.*s%s' "$MUTED" "$((columns - 35))" "$release" "$OFF" ;;
+        esac
+        printf '\n'
+    done
+    printf '\n'
 }
 
 usage() {
@@ -1982,7 +2040,7 @@ interactive() {
         usage
         return 0
     fi
-    banner
+    banner "$(( rows < 32 ))"
     trap 'loud_cursor; printf "\n"; exit 130' INT
     trap loud_cursor EXIT
     quiet_cursor

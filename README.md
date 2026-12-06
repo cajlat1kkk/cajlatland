@@ -1,104 +1,128 @@
-<p align="center"><img src="docs/images/logo.png" width="96" height="96" alt="cajlatland green cat logo with terminal prompt"></p>
+<p align="center">
+  <img src="docs/images/logo.png" width="104" height="104" alt="Cajlatland cat and terminal prompt logo">
+</p>
 
-<h1 align="center">cajlatland</h1>
-<p align="center">A bilingual (Russian &amp; English) desktop environment for Arch Linux powered by Hyprland and Quickshell.</p>
-<p align="center"><a href="#install">Install</a> · <a href="#switcher">Cajlatland Switcher</a> · <a href="#desktop">Desktop</a> · <a href="#keys">Shortcuts</a> · <a href="https://github.com/cajlat1kkk/cajlatland/releases/latest">Latest Release</a></p>
+<h1 align="center">Cajlatland</h1>
 
-![cajlatland desktop featuring a Japanese castle under a full moon, top bar, and bottom dock](docs/images/desktop.webp)
+<p align="center">A customizable Wayland desktop for Arch Linux, built with Hyprland and Quickshell.</p>
 
-<h2 id="install">Install from Terminal</h2>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#gallery">Gallery</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="#cajlatland-switcher">Switcher</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-The current `main` branch includes **Cajlatland Switcher**, a local service for smart Russian/English keyboard layout switching and typo correction. On Arch Linux with Git, an up-to-date Hyprland build with Lua support, and `sudo` access, run:
+![Cajlatland desktop with a top bar, a centered clock, an application dock and a moonlit castle wallpaper](docs/images/desktop.webp)
+
+## Install
+
+On an up-to-date Arch Linux system, sign in as a regular user with `sudo` access. You need Git to install from source. Run the command from a terminal in your existing Hyprland session or from a TTY.
 
 ```bash
 git clone https://github.com/cajlat1kkk/cajlatland.git && cd cajlatland && ./install.sh
 ```
 
-Download the [ready-to-run installer](https://github.com/cajlat1kkk/cajlatland/releases/latest/download/cajlatland.run) and run `bash ./cajlatland.run`, or use the source installation above.
+The installer brings in the required packages, copies the configuration and backs up files it replaces. After installation, sign out and choose **Hyprland** at the login screen. If Hyprland prompts you to build its plugins on first login, follow the prompt.
 
-The installer updates packages via `pacman`, fetches dependencies, and deploys the configuration. Enter your password when `sudo` prompts for it, then log out and select **Hyprland** at the login screen. On first login, you may be prompted to build the compositor plugins.
-
-The standard install includes **Firefox**, **Telegram Desktop**, **btop**, and **ONLYOFFICE Desktop Editors**. ONLYOFFICE is installed for your user from Flathub when it is missing. The installer also sets up NetworkManager for Wi-Fi, BlueZ for Bluetooth, and CUPS with Avahi for printing. An existing network manager is preserved.
+The full installation includes **Kitty with Zsh and Fastfetch**, **Nautilus with 7-Zip actions**, **Firefox**, **Telegram Desktop**, **btop** and **ONLYOFFICE Desktop Editors**. ONLYOFFICE is installed from Flathub if it is missing. The system setup also handles NetworkManager, BlueZ, and CUPS with Avahi, while respecting the network manager already in use.
 
 <details>
-<summary>Archive verification and backups</summary>
+<summary>Install from a release or install just the shell</summary>
 
-Run `bash ./cajlatland.run --check` to verify the integrity of a downloaded installer bundle without installing it. The bundle extracts into `~/.local/share/cajlatland-installer/`. During initial installation, any replaced config files are backed up to `~/.local/state/cajlatland/backups/`.
+Download the installer and its checksum from [GitHub Releases](https://github.com/cajlat1kkk/cajlatland/releases/latest). Run the following command from the download directory.
+
+```bash
+sha256sum --check cajlatland.run.sha256 && bash ./cajlatland.run --check && bash ./cajlatland.run
+```
+
+For the shell and Hyprland configuration, use `./setup install --shell-only` from the checkout. Run `./setup report` to see which packages, system files and extras are outside that installation mode.
 
 </details>
 
-## Install and Build from Source
+## Gallery
 
-After cloning, you can customize the configuration before installing:
-
-| What to customize | Location |
+| Settings | Keyboard shortcuts |
 | --- | --- |
-| Windows, keybindings, and autostart | [home/.config/hypr](home/.config/hypr) |
-| Top bar, dock, and settings window | [home/.config/quickshell](home/.config/quickshell) |
-| Default appearance and shell preferences | [default-settings.json](home/.local/share/cajlatland/default-settings.json) |
-| Nautilus liquid theme and 7-Zip actions | [Nautilus extension](home/.local/share/nautilus-python/extensions) |
-| System configs, login screen, and boot splash | [system](system) |
-| Package dependencies | [packages](packages) |
+| [![Appearance settings for the Nautilus file manager](docs/images/settings.webp)](docs/images/settings.webp) | [![Cajlatland keyboard shortcut editor with search and categories](docs/images/shortcuts.webp)](docs/images/shortcuts.webp) |
+| The file manager has its own background style, opacity and sidebar settings. | Search for an action and assign a shortcut in the same window. |
 
-Validate your edits with `./setup check`, then install from this directory with `./install.sh`. To package a standalone installer bundle for another machine, run `./packaging/build.sh` — the resulting file is written to `dist/cajlatland.run` and can be verified with `bash dist/cajlatland.run --check`.
+<p align="center">
+  <a href="docs/images/installer.webp"><img src="docs/images/installer.webp" width="740" alt="Cajlatland terminal installer with a mint-colored ASCII cat and the setup menu"></a>
+</p>
 
-## Diagnose or recover the panel
+## Using the desktop
 
-Open **Settings → System → Diagnostics** to check QuickShell, Switcher, the screen sharing portal, audio, Wi-Fi and Bluetooth. The copied report contains versions and service states. It excludes logs and personal paths.
+- **Top bar and central island** show workspaces, the clock, keyboard layout, volume and battery. Click the island for quick settings, media, calendar and notifications.
+- **Application dock** hides when a window is open. Move the pointer to the center of the bottom edge to reveal it.
+- **Appearance** lets you add your own desktop and lock-screen wallpapers, choose the terminal greeting scene, and set translucent backgrounds for Kitty and Nautilus separately.
+- **Language and input** settings cover interface language, keyboard layouts, mouse and touchpad gestures, timezone and clock format.
+- **Nautilus archives** are available under **7-Zip** in the context menu. Select a file or folder to create a `.7z` or `.zip` archive alongside it.
 
-If the panel is unavailable, run these commands from a terminal as your regular user:
+## Shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Open the application launcher | Tap **Super** |
+| Open the terminal | **Super + Enter** |
+| Open the file manager | **Super + E** |
+| Open quick settings | **Super + A** |
+| Move the focused window to another workspace | **Super + Shift + number** |
+| Resize the focused window | **Super + Alt + arrow key** |
+| Lock the screen | **Super + L** |
+
+Open **Settings → Keyboard Shortcuts** to change bindings and choose which apps open for shortcut actions. Set the keyboard layout switch in **Settings → Keyboard**. **Alt + Shift** is one of the available combinations.
+
+## Cajlatland Switcher
+
+<p align="center">
+  <a href="docs/images/switcher.webp"><img src="docs/images/switcher.webp" width="620" alt="Cajlatland Switcher with controls for automatic correction, test input and settings"></a>
+</p>
+
+Switcher runs in the background and corrects Russian and English typing in compatible Wayland and IBus text fields. Type `ghbdtn` and press **Space** to try automatic conversion to **привет**. The correction runs locally.
+
+| Gesture | Action |
+| --- | --- |
+| Tap **Shift** | Change the active layout |
+| Tap **Shift** twice | Convert selected text or the last word |
+| Press both **Shift** keys | Pause or resume automatic correction |
+| Hold **Shift** | Use Shift for capitalization and shortcuts |
+
+Open **Cajlatland Switcher** from the app launcher to test typing and manage app exclusions. Password fields and terminals are protected. The installer configures GTK/IBus support for Yandex Browser under XWayland. Fully restart the browser after installation to load that configuration.
+
+[Switcher source and documentation](home/.local/share/cajlatland-switcher) · [Standalone Switcher repository](https://github.com/cajlat1kkk/cajlatland-switcher)
+
+## Updates and local changes
+
+Use **Settings → System → Updates**, or run `./setup update` from the checkout. The command pulls from the checkout's upstream branch and reapplies the installation. If an installed file has your edits, the updater saves the incoming copy beside it with a `.new` suffix. Look in `~/.local/state/cajlatland/backups/` for files saved during installation.
+
+| Customize | Source |
+| --- | --- |
+| Window rules, keybindings and autostart | [Hyprland modules](home/.config/hypr) |
+| Panels, dock and settings | [Quickshell configuration](home/.config/quickshell) |
+| Default desktop preferences | [Default settings](home/.local/share/cajlatland/default-settings.json) |
+| File manager theme and archive actions | [Nautilus extensions](home/.local/share/nautilus-python/extensions) |
+| Login screen, boot splash and system defaults | [System configuration](system) |
+| Package lists | [Repositories and AUR](packages) |
+
+Run `./setup check` to validate configuration edits. Run `./packaging/build.sh` to build `dist/cajlatland.run`, then `bash dist/cajlatland.run --check` to verify the archive.
+
+## Troubleshooting
+
+Open **Settings → System → Diagnostics** to check the panel, Switcher, screen-sharing portal, audio, Wi-Fi and Bluetooth. The report lists versions and service states.
+
+If the panel is missing, use the commands below from a terminal in your Hyprland session.
 
 ```bash
 cajlatland doctor
 cajlatland doctor --repair-panel
 ```
 
-Recovery restores missing shell files only when their checksums match the installed copy. It can start QuickShell from a terminal while Hyprland is running, and show a panel hidden in settings.
-
-<h2 id="switcher">Cajlatland Switcher</h2>
-
-Switcher automatically fixes wrong-layout typing and typos in compatible Wayland text fields — for example, typing `ghbdtn` followed by Space turns into **привет**. All processing runs locally on your machine, and closing its settings window keeps the background service active.
-
-| Gesture | Action |
-| --- | --- |
-| Tap `Shift` | Switch keyboard layout |
-| Double-tap `Shift` | Convert the selection or last typed word |
-| Press Left + Right `Shift` together | Pause or resume automatic layout correction |
-| Hold `Shift` | Type an uppercase letter or shortcut as usual |
-
-Press **Super → Cajlatland Switcher → Test Input** to try it out. Under **Settings → Excluded Apps**, you can review active exclusions (including Visual Studio Code) or toggle correction per application from installed entries and open window classes. Terminals and password managers are protected separately, and correction is disabled in password fields. Background correction works across compatible Wayland and IBus text fields; for Yandex Browser, the installer configures GTK/IBus support under XWayland (restart the browser completely from the launcher to apply).
-
-[Switcher source code, MIT license, and documentation](home/.local/share/cajlatland-switcher)
-
-<h2 id="desktop">Desktop</h2>
-
-- **Top Bar & Dynamic Island** display workspaces, clock, keyboard layout, audio volume, and battery status. Click the central island to open the Control Centre.
-- **Bottom Dock** appears on empty workspaces and auto-hides when windows are open. Move the pointer to the bottom-center edge bar to reveal it.
-- **Language & Date Settings** let you switch the shell interface language (English, Russian, Spanish), configure system locale, timezone, NTP synchronization, manual date/time, and clock format directly from **cajlatland Settings → Language & Date**.
-- **Kitty Terminal** comes preconfigured with Zsh, and both the terminal and file manager use a dark translucent theme.
-- **Nautilus** opens with **Win + E** and uses a dark, translucent background with blur. Right-click a file or folder and choose **7-Zip → Сжать в .7z** or **Сжать в .zip** to create the archive in the same directory.
-  Under **Appearance → File manager**, you can change the background style, opacity and sidebar shading. Right-click empty space in Nautilus and choose **Appearance settings…** to open the same page.
-
-<h2 id="keys">Keyboard Shortcuts</h2>
-
-| Action | Default shortcut |
-| --- | --- |
-| Open application launcher | Tap **Super** |
-| Open terminal | **Super + Enter** |
-| Open file manager | **Super + E** |
-| Switch keyboard layout | **Alt + Shift** |
-| Move window to workspace | **Super + Shift + Number** |
-| Resize window width or height | **Super + Alt + Arrow** |
-| Lock screen | **Super + L** |
-
-To customize any binding, press **Super**, open **cajlatland Settings**, and go to **Keys**. Select an action, click its current shortcut, press the new key combination, and click **Apply**.
-
-![cajlatland keybinding editor with action search and tabs for shell and compositor shortcuts](docs/images/shortcuts.webp)
+Recovery can start Quickshell, show a hidden panel and restore missing panel files when their checksums match the installed copy.
 
 ## About
 
-cajlatland is an open-source Hyprland desktop configuration maintained by **cajlat1kk**, with contributions drawn from [M4OS](https://github.com/mylinuxforwork/dotfiles) and work by Andreu Massanet. Licensed under GPL-3.0.
+Cajlatland is an open-source project maintained by **cajlat1kk**. It incorporates work from [M4OS](https://github.com/mylinuxforwork/dotfiles) and Andreu Massanet. The desktop configuration is distributed under [GPL-3.0](LICENSE).
 
 [GitHub](https://github.com/cajlat1kkk) · [VK](https://vk.ru/ilyshalaev) · [Telegram](https://t.me/IlyShalaev)
-
-[Install Cajlatland Switcher separately](https://github.com/cajlat1kkk/cajlatland-switcher).
