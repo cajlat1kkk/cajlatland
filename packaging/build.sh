@@ -9,7 +9,7 @@ epoch=$(git log -1 --format=%ct 2>/dev/null || printf 0)
 printf '%s\n' "$version" > "$work/.cajlatland-version"
 tar --sort=name --mtime="@$epoch" --numeric-owner --owner=0 --group=0 \
     --exclude=__pycache__ --exclude='*.pyc' --exclude=target \
-    -cf - LICENSE README.md install.sh setup home packages system \
+    -cf - LICENSE README.md docs install.sh setup home packages system \
     -C "$work" .cajlatland-version | gzip -n > "$work/data"
 digest=$(sha256sum "$work/data")
 sed "s/PAYLOAD_SHA256/${digest%% *}/" packaging/launcher.sh > "$work/cajlatland.run"
