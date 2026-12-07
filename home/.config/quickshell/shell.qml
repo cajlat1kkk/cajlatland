@@ -739,6 +739,12 @@ ShellRoot {
     }
 
     GlobalShortcut {
+        name: "captureQr"
+        description: "Scan a QR code"
+        onPressed: root.capture("region", "qr")
+    }
+
+    GlobalShortcut {
         name: "record"
         description: "Start or stop recording the screen"
         onPressed: {
@@ -787,6 +793,26 @@ ShellRoot {
     // inside this process, so the file manager's "Set as Wallpaper" comes in
     // here too:
     //   qs ipc call wallpaper set <path>
+    WelcomeWindow {
+        id: welcomeWindow
+    }
+
+    Connections {
+        target: TimerService
+
+        function onRunningChanged(): void {
+            AmbientService.syncTimer(TimerService.running, TimerService.paused)
+        }
+
+        function onPausedChanged(): void {
+            AmbientService.syncTimer(TimerService.running, TimerService.paused)
+        }
+
+        function onFinished(): void {
+            AmbientService.syncTimer(false, false)
+        }
+    }
+
     Commands {
         island: root.island
     }

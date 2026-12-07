@@ -36,11 +36,15 @@ hl.config({
 
 -- ── CURSOR ──────────────────────────────────────────────────────────────────
 
+local hw = require("modules.hardware")
+
 hl.config({
     cursor = {
         -- Hide after 5 s idle rather than on key press, so the pointer does
         -- not vanish after every shortcut.
-        inactive_timeout = 5,
+        inactive_timeout    = 5,
+        -- Software cursors avoid invisible or flickering pointers on NVIDIA and VMs.
+        no_hardware_cursors = hw.has_nvidia or hw.is_vm,
     },
 })
 

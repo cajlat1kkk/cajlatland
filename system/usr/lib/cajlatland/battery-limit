@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Read and apply laptop battery charge limits cleanly for Cajlatland."""
+
+import glob
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def sysfs_root():
+    if os.geteuid() != 0:
+        custom = os.environ.get("CAJLATLAND_SYSFS_ROOT", "").strip()
+        if custom:
+            return Path(custom)
+    return Path("/sys")
+
+
+def find_control(root):
+    for pattern in (
+        "class/power_supply/BAT*/charge_control_end_threshold",
+        "class/power_supply/BAT*/charge_stop_threshold",
+        "class/power_supply/BATT/charge_control_end_threshold",
+        "class/power_supply/macsmc-battery/charge_control_end_threshold",
+    ):
+        matches = sorted(glob.glob(str(root / pattern)))
+        if matches:
+            return "threshold", Path(matches[0])
+
+    for path in (
+        root / "bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode",
+        root / "devices/platform/lg-laptop/battery_care_limit",
+        root / "devices/platform/samsung/battery_life_extender",
+    ):
+        if path.exists():
+            if path.name == "battery_care_limit":
+                return "threshold", path
+            return "conservation", path
+    return "none", None
+
+
+def read_limit():
+    mode, path = find_control(sysfs_root())
+    if path is None:
+        return {"supported": False, "limit": 100, "mode": "none"}
+    try:
+        raw = path.read_text(encoding="utf-8").strip()
+        val = int(raw)
+    except (OSError, ValueError):
+        return {"supported": False, "limit": 100, "mode": mode}
+    if mode == "conservation":
+        return {"supported": True, "limit": 80 if val else 100, "mode": mode}
+    return {"supported": True, "limit": val, "mode": mode}
+
+
+def write_limit(raw_value):
+    try:
+        limit = int(raw_value)
+    except ValueError:
+        sys.stderr.write("limit must be an integer\n")
+        return 1
+    if limit not in (80, 100):
+        sys.stderr.write("limit must be 80 or 100\n")
+        return 1
+    mode, path = find_control(sysfs_root())
+    if path is None:
+        sys.stderr.write("no supported battery threshold sysfs node found\n")
+        return 1
+    out = ("1" if limit == 80 else "0") if mode == "conservation" else str(limit)
+    try:
+        path.write_text(f"{out}\n", encoding="utf-8")
+    except OSError as error:
+        sys.stderr.write(f"failed writing {path}: {error}\n")
+        return 1
+    print(json.dumps(read_limit()))
+    return 0
+
+
+def main():
+    args = sys.argv[1:]
+    cmd = args[0] if args else "get"
+    if cmd == "get":
+        print(json.dumps(read_limit()))
+        sys.exit(0)
+    if cmd == "set" and len(args) == 2:
+        sys.exit(write_limit(args[1]))
+    sys.stderr.write("usage: battery-limit get | set <80|100>\n")
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

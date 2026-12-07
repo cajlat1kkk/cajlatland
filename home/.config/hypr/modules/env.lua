@@ -52,9 +52,36 @@ hl.env("HYPRSHOT_DIR",       captures)
 hl.env("CAJLATLAND_RECORDINGS", recordings)
 hl.env("CAJLATLAND_CAMERA",     camera)
 
--- Prefer native Wayland; use IBus in compatible Qt clients.
-hl.env("QT_IM_MODULES", "wayland;ibus")
-hl.env("XMODIFIERS", "@im=ibus")
+-- Prefer native Wayland across toolkits; fall back cleanly to XWayland.
+hl.env("XDG_SESSION_TYPE",           "wayland")
+hl.env("XDG_CURRENT_DESKTOP",        "Hyprland")
+hl.env("XDG_SESSION_DESKTOP",        "Hyprland")
+hl.env("GDK_BACKEND",                "wayland,x11,*")
+hl.env("QT_QPA_PLATFORM",            "wayland;xcb")
+hl.env("QT_AUTO_SCREEN_SCALE_FACTOR","1")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("SDL_VIDEODRIVER",            "wayland,x11")
+hl.env("CLUTTER_BACKEND",            "wayland")
+hl.env("MOZ_ENABLE_WAYLAND",         "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("QT_IM_MODULES",              "wayland;ibus")
+hl.env("XMODIFIERS",                 "@im=ibus")
 
--- Avoid slow Vulkan/dGPU cold probes on hybrid laptops in GTK4 apps.
-hl.env("GSK_RENDERER", "gl")
+local hw = require("modules.hardware")
+if hw.is_pure_nvidia then
+    hl.env("LIBVA_DRIVER_NAME",        "nvidia")
+    hl.env("GBM_BACKEND",              "nvidia-drm")
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+    hl.env("NVD_BACKEND",              "direct")
+elseif hw.is_hybrid_nvidia then
+    -- Keep Mesa/iGPU for compositing while enabling direct NVDEC offload.
+    hl.env("NVD_BACKEND",              "direct")
+end
+
+if hw.is_vm then
+    hl.env("WLR_NO_HARDWARE_CURSORS",     "1")
+    hl.env("WLR_RENDERER_ALLOW_SOFTWARE", "1")
+else
+    -- Avoid slow Vulkan/dGPU cold probes on hybrid laptops in GTK4 apps.
+    hl.env("GSK_RENDERER", "gl")
+end

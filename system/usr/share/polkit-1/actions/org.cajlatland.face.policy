@@ -19,7 +19,15 @@
        show them without a prompt. -->
   <action id="org.cajlatland.face.list">
     <description>List your face unlock models</description>
+    <description xml:lang="ru">Показать модели разблокировки по лицу</description>
+    <description xml:lang="fr">Lister vos modèles de déverrouillage facial</description>
+    <description xml:lang="de">Gesichtserkennungsmodelle auflisten</description>
+    <description xml:lang="es">Listar tus modelos de desbloqueo facial</description>
     <message>Authentication is required to list your face unlock models</message>
+    <message xml:lang="ru">Для просмотра моделей разблокировки по лицу требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour lister vos modèles de déverrouillage facial</message>
+    <message xml:lang="de">Zum Auflisten Ihrer Gesichtserkennungsmodelle ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para listar tus modelos de desbloqueo facial</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -33,7 +41,15 @@
        for the user's own password, kept for a few minutes. -->
   <action id="org.cajlatland.face.add">
     <description>Add a face to unlock with</description>
+    <description xml:lang="ru">Добавить лицо для разблокировки</description>
+    <description xml:lang="fr">Ajouter un visage pour le déverrouillage</description>
+    <description xml:lang="de">Gesicht zum Entsperren hinzufügen</description>
+    <description xml:lang="es">Añadir un rostro para desbloquear</description>
     <message>Authentication is required to add a face to unlock with</message>
+    <message xml:lang="ru">Для добавления лица для разблокировки требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour ajouter un visage de déverrouillage</message>
+    <message xml:lang="de">Zum Hinzufügen eines Gesichts zum Entsperren ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para añadir un rostro de desbloqueo</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -45,7 +61,15 @@
 
   <action id="org.cajlatland.face.remove">
     <description>Remove a face you unlock with</description>
+    <description xml:lang="ru">Удалить лицо для разблокировки</description>
+    <description xml:lang="fr">Supprimer un visage utilisé pour le déverrouillage</description>
+    <description xml:lang="de">Gesicht zum Entsperren entfernen</description>
+    <description xml:lang="es">Eliminar un rostro usado para desbloquear</description>
     <message>Authentication is required to remove a face you unlock with</message>
+    <message xml:lang="ru">Для удаления лица для разблокировки требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour supprimer un visage de déverrouillage</message>
+    <message xml:lang="de">Zum Entfernen eines Gesichts zum Entsperren ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para eliminar un rostro de desbloqueo</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

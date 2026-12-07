@@ -28,6 +28,7 @@ Singleton {
     property bool ready: false
 
     readonly property Process reader: Process {
+        environment: ({ CAJLATLAND_LANGUAGE: SettingsService.language })
         command: ["python3", root.script, "get"]
         running: true
         stdout: StdioCollector {
@@ -36,6 +37,7 @@ Singleton {
     }
 
     readonly property Process writer: Process {
+        environment: ({ CAJLATLAND_LANGUAGE: SettingsService.language })
         stdout: StdioCollector {
             onStreamFinished: {
                 root.busy = false

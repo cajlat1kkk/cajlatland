@@ -50,6 +50,8 @@ hl.config({
 
 -- ── DECORATION ──────────────────────────────────────────────────────────────
 
+local hw = require("modules.hardware")
+
 hl.config({
     decoration = {
         -- rounding_power 2 is a circular arc, like a QML Rectangle's corner.
@@ -69,7 +71,7 @@ hl.config({
         },
 
         blur = {
-            enabled           = true,
+            enabled           = not hw.is_vm,
             size              = 6,
             passes            = 2,
             ignore_opacity    = true,

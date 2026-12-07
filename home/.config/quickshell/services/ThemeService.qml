@@ -158,7 +158,41 @@ QtObject {
         function onArrivedChanged(): void {
             root.pushedTargets = root.themeTargets
             root.pushTerminalSettings()
+            root.checkDayNight()
         }
+    }
+
+    // ── DAY / NIGHT SCHEDULE ────────────────────────────────────────────────
+
+    readonly property Timer dayNightTimer: Timer {
+        interval: 60000
+        repeat: true
+        running: SettingsService.arrived && SettingsService.autoDayNight
+        onTriggered: root.checkDayNight()
+    }
+
+    readonly property Connections dayNightSettings: Connections {
+        target: SettingsService
+        function onAutoDayNightChanged(): void { root.checkDayNight() }
+        function onDayPaletteChanged(): void { root.checkDayNight() }
+        function onNightPaletteChanged(): void { root.checkDayNight() }
+        function onDayStartHourChanged(): void { root.checkDayNight() }
+        function onNightStartHourChanged(): void { root.checkDayNight() }
+    }
+
+    function checkDayNight(): void {
+        if (!SettingsService.arrived || !SettingsService.autoDayNight)
+            return
+        const hour = new Date().getHours()
+        const start = SettingsService.dayStartHour
+        const end = SettingsService.nightStartHour
+        const isDay = start <= end ? (hour >= start && hour < end) : (hour >= start || hour < end)
+        const targetPalette = isDay ? SettingsService.dayPalette : SettingsService.nightPalette
+        const targetWallpaper = isDay ? SettingsService.dayWallpaper : SettingsService.nightWallpaper
+        if (targetPalette && targetPalette !== root.activeId)
+            root.setTheme(targetPalette)
+        if (targetWallpaper && targetWallpaper !== WallpaperService.chosen)
+            WallpaperService.apply(targetWallpaper)
     }
 
     // ── GREETING ────────────────────────────────────────────────────────────

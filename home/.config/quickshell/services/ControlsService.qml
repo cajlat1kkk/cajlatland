@@ -71,7 +71,11 @@ Singleton {
         { id: "screentime", icon: "󰔛", label: Tr.t("Screen time"),
           detail: Tr.t("Where the day went, app by app"),        panel: "screentime" },
         { id: "camera",     icon: "󰄀", label: Tr.t("Camera"),
-          detail: Tr.t("Effects and reactions for your calls"),  panel: "camera" }
+          detail: Tr.t("Effects and reactions for your calls"),  panel: "camera" },
+        { id: "phone",      icon: "󰄜", label: Tr.t("Phone"),
+          detail: Tr.t("KDE Connect devices and quick share"),   panel: "phone" },
+        { id: "containers", icon: "󰡨", label: Tr.t("Containers"),
+          detail: Tr.t("Docker and Podman containers"),          panel: "containers" }
     ]
 
     readonly property var defaultButtons: ["stats", "settings", "pet", "games", "notes", "board"]

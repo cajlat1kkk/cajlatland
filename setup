@@ -37,6 +37,7 @@ SKIP_AUR=0
 SKIP_SYSTEM=0
 SKIP_PLUGINS=0
 SKIP_EXTRAS=0
+PORTABLE=0
 # --shell-only: the shell and Hyprland, and nothing else of home/. MODE_GIVEN is
 # whether a flag said so this run; if none did, the mode install last left in
 # the state directory is used.
@@ -220,12 +221,15 @@ Usage: ./setup <command> [options]
   files       the installed files you have edited or deleted, and each one
               put back: files [list | restore | reset | keep] [path…], paths
               as list prints them, under $HOME
+  hardware    inspect this machine (GPU, VM, battery, touchpad, distro)
   check       the syntax checks CI runs
   help        this
 
 Run ./setup with no command at a terminal to pick from a menu instead.
 
 Options:
+  --portable          non-Arch / no-root install: implies --skip-packages
+                      --skip-system --skip-plugins --skip-extras
   --skip-packages     install, update: leave the packages alone
   --skip-system       install, update: leave / alone
   --skip-plugins      install, update: do not build the plugins
@@ -1220,6 +1224,9 @@ verb_install() {
     load_install_mode
     # Packages are programs, not anyone's configuration, and the shell does
     # not start without them; --skip-packages still leaves them out.
+    if (( PORTABLE )); then
+        SKIP_PACKAGES=1 SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1
+    fi
     if (( SHELL_ONLY )); then
         SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1
     fi
@@ -1231,8 +1238,12 @@ verb_install() {
     fi
     verb_sync
     if (( ! SHELL_ONLY )); then
-        act "$HOME/.local/bin/cajlatland-switcher" --version
-        act python3 "$HOME/.local/share/cajlatland-switcher/configure_yandex.py"
+        if command -v cargo >/dev/null 2>&1 && command -v cc >/dev/null 2>&1; then
+            act "$HOME/.local/bin/cajlatland-switcher" --version
+        else
+            say 'skipped  cajlatland-switcher (cargo/cc not installed)'
+        fi
+        act python3 "$HOME/.local/share/cajlatland-switcher/configure_yandex.py" || true
     fi
     save_install_mode
     if (( SHELL_ONLY )); then verb_report; fi
@@ -1829,6 +1840,15 @@ verb_check() {
     mapfile -t files < <(find home -name '*.toml')
     python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' "${files[@]}"
     say 'syntax ok'
+
+    section xml
+    mapfile -t files < <(find home system -name '*.xml' -o -name '*.policy' -o -name '*.ts')
+    python3 -c 'import sys, xml.etree.ElementTree as ET; [ET.parse(f) for f in sys.argv[1:]]' "${files[@]}"
+    say 'syntax ok'
+
+    section tests
+    python3 -m unittest discover -s tests -p 'test_*.py'
+    say 'tests ok'
 }
 
 
@@ -2028,6 +2048,69 @@ parts() {
     done
 }
 
+verb_hardware() {
+    section hardware
+    local distro=unknown arch form=desktop vm=0 has_bat=0 nvidia=0 igpu=0
+    local wall=missing qsbin=missing
+    if [[ -r /etc/os-release ]]; then
+        distro=$(grep -E '^PRETTY_NAME=' /etc/os-release | head -n1 | cut -d= -f2- | tr -d '"' || true)
+        [[ -n $distro ]] || distro=$(grep -E '^NAME=' /etc/os-release | head -n1 | cut -d= -f2- | tr -d '"' || echo unknown)
+    fi
+    arch=$(uname -m 2>/dev/null || echo unknown)
+
+    local dmi= p
+    for p in /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name /sys/class/dmi/id/board_vendor /sys/hypervisor/type; do
+        [[ -r $p ]] && dmi+=" $(cat "$p" 2>/dev/null || true)"
+    done
+    if grep -qiE 'qemu|kvm|virtualbox|innotek|vmware|bochs|parallels|xen|hyper-v' <<<"$dmi"; then
+        vm=1 form=vm
+    fi
+
+    local bat
+    for bat in BAT0 BAT1 BAT2 BATT macsmc-battery qcom-battmgr-bat; do
+        if [[ -e /sys/class/power_supply/$bat/capacity ]]; then
+            has_bat=1
+            (( vm )) || form=laptop
+            break
+        fi
+    done
+
+    local card v
+    for card in /sys/class/drm/card[0-9]/device/vendor; do
+        [[ -r $card ]] || continue
+        v=$(tr '[:upper:]' '[:lower:]' <"$card" 2>/dev/null || true)
+        case $v in
+            0x10de) nvidia=1 ;;
+            0x8086|0x1002) igpu=1 ;;
+        esac
+    done
+    local gpu=none
+    if (( nvidia && igpu )); then gpu="hybrid (igpu + nvidia)"
+    elif (( nvidia )); then gpu="nvidia"
+    elif (( igpu )); then gpu="mesa (intel/amd)"
+    fi
+
+    if command -v awww >/dev/null 2>&1; then wall=awww
+    elif command -v swww >/dev/null 2>&1; then wall=swww
+    fi
+    if command -v qs >/dev/null 2>&1; then qsbin=qs
+    elif command -v quickshell >/dev/null 2>&1; then qsbin=quickshell
+    fi
+
+    say "distro     $distro ($arch)"
+    say "form       $form (battery: $has_bat)"
+    say "gpu        $gpu"
+    say "runtime    shell=$qsbin · wallpaper=$wall"
+    if (( nvidia )); then
+        if [[ -r /sys/module/nvidia_drm/parameters/modeset ]] && [[ $(cat /sys/module/nvidia_drm/parameters/modeset 2>/dev/null) == Y ]]; then
+            say "nvidia     drm modeset=Y"
+        else
+            say "nvidia     note: enable nvidia_drm.modeset=1 in kernel params for smooth Wayland"
+        fi
+    fi
+}
+
+
 # What `./setup` does with no command. Falls back to the help text wherever
 # this cannot be drawn: no terminal, or one too small to hold a screen.
 interactive() {
@@ -2077,6 +2160,7 @@ main() {
             --skip-system)   SKIP_SYSTEM=1 ;;
             --skip-plugins)  SKIP_PLUGINS=1 ;;
             --skip-extras)   SKIP_EXTRAS=1 ;;
+            --portable)      PORTABLE=1 SKIP_PACKAGES=1 SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1 ;;
             --shell-only)    (( MODE_GIVEN && ! SHELL_ONLY )) && fail '--shell-only and --full are opposites'
                              SHELL_ONLY=1 MODE_GIVEN=1 ;;
             --full)          (( MODE_GIVEN && SHELL_ONLY )) && fail '--shell-only and --full are opposites'
@@ -2122,6 +2206,7 @@ main() {
         splash)    verb_splash ;;
         report)    verb_report ;;
         files)     verb_files ;;
+        hardware)  verb_hardware ;;
         check)     verb_check ;;
         help|-h|--help) usage ;;
         *)         fail "unknown command: $verb (./setup help)" ;;

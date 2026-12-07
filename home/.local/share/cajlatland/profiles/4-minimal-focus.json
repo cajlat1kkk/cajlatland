@@ -1,0 +1,27 @@
+{
+  "cajlatland": 1,
+  "name": "Minimal Focus",
+  "wallpaper": "~/.local/share/wallpapers/heather-pond-moon.jpeg",
+  "palette": "nord",
+  "settings": {
+    "barStyle": "island",
+    "islandAttached": false,
+    "barLeft": [
+      "workspaces",
+      "launcher"
+    ],
+    "barRight": [
+      "timer",
+      "network",
+      "volume",
+      {
+        "id": "battery",
+        "figure": "on"
+      }
+    ],
+    "dockEnabled": false,
+    "desktopWidgets": [],
+    "ambientWithTimer": true,
+    "ambientPreset": "rain"
+  }
+}

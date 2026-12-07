@@ -99,7 +99,7 @@ Item {
                  { id: "file-manager", label: Tr.t("File manager") },
                  { id: "type", label: Tr.t("Type") },
                  { id: "motion", label: Tr.t("Motion") }],
-          keywords: "appearance theme colour color palette wallpaper transition fade wipe wave circle random terminal kitty ground glass greeting fastfetch fa scene lava lamp critters koi invaders font family sans mono nerd icons typeface animation speed pace curve easing motion game mode performance file manager nautilus sidebar opacity проводник файлы прозрачность боковая панель",
+          keywords: "appearance theme colour color palette wallpaper transition fade wipe wave circle random terminal kitty ground glass greeting fastfetch fa scene lava lamp critters koi invaders font family sans mono nerd icons typeface animation speed pace curve easing motion game mode performance file manager nautilus sidebar opacity проводник файлы прозрачность боковая панель apparence thème couleur fond d'écran police transparence gestionnaire fichiers erscheinungsbild farbe hintergrundbild schriftart transparenz dateimanager apariencia tema fondo pantalla fuente transparencia",
           page: appearancePage },
 
         { id: "windows", category: "desk", icon: "󰖯", label: Tr.t("Windows"),
@@ -123,11 +123,11 @@ Item {
           page: monitorsPage },
 
         { id: "input", category: "desk", icon: "󰍽", label: Tr.t("Input"),
-          blurb: "Клавиатура, мышь и сенсорная панель.",
+          blurb: Tr.t("Keyboard, mouse and touchpad."),
           tabs: [{ id: "keyboard", label: Tr.t("Keyboard") },
-                 { id: "mouse", label: "Мышь" },
-                 { id: "touchpad", label: "Сенсорная панель" }],
-          keywords: "input keyboard layout repeat mouse sensitivity pointer cursor size colour color shake find",
+                 { id: "mouse", label: Tr.t("Mouse") },
+                 { id: "touchpad", label: Tr.t("Touchpad") }],
+          keywords: "input keyboard layout repeat mouse sensitivity pointer cursor size colour color shake find gestures touchpad scrolling ввод клавиатура мышь тачпад жесты прокрутка entrée clavier souris pavé tactile gestes eingabe tastatur maus touchpad gesten entrada teclado ratón panel táctil gestos",
           page: inputPage },
 
         { id: "keys", category: "desk", icon: "󰌌", label: Tr.t("Keys"),
@@ -136,7 +136,7 @@ Item {
                  { id: "shell", label: Tr.t("The shell's own") },
                  { id: "compositor", label: Tr.t("Hyprland and system") },
                  { id: "applications", label: Tr.t("Default applications") }],
-          keywords: "keys shortcut shortcuts binding hotkey super win клавиши бинды горячие сочетания раскладка",
+          keywords: "keys shortcut shortcuts binding hotkey super win клавиши бинды горячие сочетания раскладка touches raccourcis clavier tastenkürzel tasten teclas atajos",
           page: keysPage },
 
         { id: "session", category: "session", icon: "󰌾", label: Tr.t("Session"),
@@ -144,14 +144,14 @@ Item {
           tabs: [{ id: "lock", label: Tr.t("Lock screen") },
                  { id: "face", label: Tr.t("Face unlock") },
                  { id: "idle", label: Tr.t("When you leave") }],
-          keywords: "session lock blur password suspend security idle timeout sleep screen off dpms away never lock after avatar picture name account clock stacked inline flip face unlock howdy camera infrared enrol enroll scan faces recognise music song lyrics cover now playing",
+          keywords: "session lock blur password suspend security idle timeout sleep screen off dpms away never lock after avatar picture name account clock stacked inline flip face unlock howdy camera infrared enrol enroll scan faces recognise music song lyrics cover now playing сеанс блокировка пароль лицо caméra verrouillage bildschirmsperre bloqueo",
           page: sessionPage },
 
         { id: "datetime", category: "session", icon: "󰥔", label: Tr.t("Language & Date"),
           blurb: Tr.t("Language, time zone, date and clock format."),
           tabs: [{ id: "language", label: Tr.t("Language") },
                  { id: "datetime", label: Tr.t("Date & Time") }],
-          keywords: "language locale system date time clock timezone 24-hour 12-hour format ntp язык дата время система часы секунды часовой пояс",
+          keywords: "language locale system date time clock timezone 24-hour 12-hour format ntp язык дата время система часы секунды часовой пояс langue heure fuseau horaire sprache datum uhrzeit zeitzone idioma fecha hora zona horaria",
           page: datetimePage },
 
         { id: "system", category: "session", icon: "󰍛", label: Tr.t("System"),
@@ -160,11 +160,11 @@ Item {
                  { id: "updates", label: Tr.t("Updates") },
                  { id: "diagnostics", label: Tr.t("Diagnostics") },
                  { id: "machine", label: Tr.t("This machine") }],
-          keywords: "diagnostics doctor диагностика панель восстановление system about version update updates upgrade changelog commits cpu memory uptime reset defaults language spanish english profile profiles switch rename duplicate delete import export backup file json changed files edited deleted restore wallpapers .new config dotfiles keep mine",
+          keywords: "diagnostics doctor диагностика панель восстановление system about version update updates upgrade changelog commits cpu memory uptime reset defaults language french german spanish russian english profile profiles switch rename duplicate delete import export backup file json changed files edited deleted restore wallpapers .new config dotfiles keep mine système diagnostic mises à jour profils diagnose aktualisierungen systemdiagnose diagnósticos actualizaciones perfiles",
           page: systemPage },
         { id: "about", category: "session", icon: "󰋼", label: Tr.t("About us"),
           blurb: Tr.t("About the project and its author"), tabs: [],
-          keywords: "автор проект профиль github cajlat1kk cajlatland", page: aboutPage }
+          keywords: "author project profile github cajlat1kk cajlatland автор проект профиль à propos über uns acerca de", page: aboutPage }
     ]
 
     // ── THE GUIDE ───────────────────────────────────────────────────────────
@@ -276,70 +276,114 @@ Item {
         // ── SIDEBAR ─────────────────────────────────────────────────────────
 
         Rectangle {
-            Layout.preferredWidth: 290
-            Layout.maximumWidth: 290
+            Layout.preferredWidth: 296
+            Layout.maximumWidth: 296
             Layout.fillWidth: false
             Layout.fillHeight: true
             radius: 0
-            color: "#202024"
-            border.color: "#30343c"
-            border.width: 1
+            color: Theme.sidebarBg
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                width: 1
+                color: Theme.cardBorder
+            }
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 12
+                anchors.margins: 14
                 spacing: 12
-
-                Text {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 44
-                    text: "Параметры Cajlatland"
-                    horizontalAlignment: Text.AlignLeft
-                    leftPadding: 10
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 24
-                    font.weight: Font.DemiBold
-                }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: 12
-                    Layout.bottomMargin: 20
-                    spacing: 14
-                    Rectangle {
-                        width: 58
-                        height: 58
-                        radius: 29
-                        color: "#34363d"
-                        clip: true
-                        Image {
-                            anchors.fill: parent
-                            source: AccountService.avatar
-                            fillMode: Image.PreserveAspectCrop
-                            visible: status === Image.Ready
-                        }
-                        Text {
-                            anchors.centerIn: parent
-                            visible: AccountService.avatar === ""
-                            text: (AccountService.name || "C").slice(0,1).toUpperCase()
-                            font.pixelSize: 25
-                            color: Theme.text
-                        }
+                    Layout.preferredHeight: 40
+                    Layout.leftMargin: 4
+                    spacing: 10
+
+                    Image {
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
+                        sourceClipRect: Qt.rect(240, 240, 560, 560)
+                        mipmap: true
                     }
-                    ColumnLayout {
+
+                    Text {
                         Layout.fillWidth: true
-                        spacing: 5
-                        Text {
-                            Layout.fillWidth: true
-                            text: AccountService.name || Quickshell.env("USER")
-                            font.pixelSize: 17
-                            font.weight: Font.DemiBold
-                            color: Theme.text
-                            elide: Text.ElideRight
+                        text: Tr.t("Cajlatland Settings")
+                        horizontalAlignment: Text.AlignLeft
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 2
+                    Layout.bottomMargin: 4
+                    implicitHeight: accountRow.implicitHeight + 20
+                    radius: 12
+                    color: Theme.cardBg
+                    border.color: Theme.cardBorder
+                    border.width: 1
+
+                    RowLayout {
+                        id: accountRow
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 12
+
+                        Rectangle {
+                            width: 46
+                            height: 46
+                            radius: 23
+                            color: Theme.controlBg
+                            border.color: Qt.alpha(Theme.accent, 0.55)
+                            border.width: 1.5
+                            clip: true
+                            Image {
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                source: AccountService.avatar
+                                fillMode: Image.PreserveAspectCrop
+                                visible: status === Image.Ready
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                visible: AccountService.avatar === ""
+                                text: (AccountService.name || "C").slice(0,1).toUpperCase()
+                                font.pixelSize: 20
+                                font.weight: Font.DemiBold
+                                color: Theme.text
+                            }
                         }
-                        Text { text: "Локальная учётная запись"; font.pixelSize: 12; color: Theme.textMuted }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 3
+                            Text {
+                                Layout.fillWidth: true
+                                text: AccountService.name || Quickshell.env("USER")
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                                color: Theme.text
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: Tr.t("Local account")
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                                elide: Text.ElideRight
+                            }
+                        }
                     }
                 }
 
@@ -347,23 +391,23 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 38
                     radius: Theme.radiusSmall
-                    color: "#303036"
-                    border.color: search.activeFocus ? Theme.accent : Theme.islandBorder
+                    color: Theme.controlBg
+                    border.color: search.activeFocus ? Theme.accent : Theme.cardBorder
                     border.width: 1
 
                     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 9
-                        anchors.rightMargin: 9
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 8
                         spacing: 8
 
                         Text {
                             text: "󰍉"
                             font.family: Theme.fontMono
-                            font.pixelSize: 12
-                            color: Theme.textMuted
+                            font.pixelSize: 13
+                            color: search.activeFocus ? Theme.accent : Theme.textMuted
                         }
 
                         TextInput {
@@ -400,10 +444,32 @@ Item {
 
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
                                 visible: search.text === ""
-                                text: "Найти параметр"
+                                text: Tr.t("Search settings")
+                                elide: Text.ElideRight
                                 font: search.font
                                 color: Theme.textMuted
+                            }
+                        }
+
+                        Text {
+                            visible: search.text !== ""
+                            text: "󰅖"
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                            color: clearMouse.containsMouse ? Theme.text : Theme.textMuted
+
+                            MouseArea {
+                                id: clearMouse
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    search.text = ""
+                                    root.filter = ""
+                                }
                             }
                         }
                     }
@@ -467,8 +533,8 @@ Item {
                             visible: !entry.modelData.heading
                             anchors.fill: parent
                             radius: Theme.radiusSmall
-                            color: entry.active ? "#343941" : (entryMouse.containsMouse ? "#292e35" : "transparent")
-                            border.color: "transparent"
+                            color: entry.active ? Theme.controlHover : (entryMouse.containsMouse ? Theme.controlBg : "transparent")
+                            border.color: entry.active ? Theme.cardBorder : "transparent"
                             border.width: 1
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -547,16 +613,48 @@ Item {
                     onClicked: root.forward()
                 }
 
-                Text {
+                Rectangle {
+                    visible: !!(root.current.icon)
+                    width: 34
+                    height: 34
+                    radius: 9
+                    color: Qt.alpha(Theme.accent, 0.14)
+                    border.color: Qt.alpha(Theme.accent, 0.28)
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: root.current.icon ?? ""
+                        font.family: Theme.fontMono
+                        font.pixelSize: 17
+                        color: Theme.accent
+                    }
+                }
+
+                ColumnLayout {
                     Layout.fillWidth: true
-                    text: root.current.label + (root.tab ? "  ›  " + (root.current.tabs.find(part => part.id === root.tab)?.label || "") : "")
-                    horizontalAlignment: Text.AlignLeft
-                    leftPadding: 8
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 24
-                    font.weight: Font.DemiBold
+                    spacing: 1
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.current.label + (root.tab ? "  ›  " + (root.current.tabs.find(part => part.id === root.tab)?.label || "") : "")
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 21
+                        font.weight: Font.DemiBold
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: (root.current.blurb ?? "") !== ""
+                        text: root.current.blurb ?? ""
+                        elide: Text.ElideRight
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
                 }
 
                 // This page, or this part of it, on the documentation site.
@@ -648,46 +746,85 @@ Item {
         id: aboutPage
         SettingsSection {
             property string tab: ""
-            RowLayout {
-                spacing: 12
-                Image {
-                    Layout.preferredWidth: 64
-                    Layout.preferredHeight: 64
-                    source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
-                    sourceClipRect: Qt.rect(240, 240, 560, 560)
-                    mipmap: true
+
+            SettingGroup {
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: aboutHero.implicitHeight + 36
+
+                    ColumnLayout {
+                        id: aboutHero
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 12
+
+                        RowLayout {
+                            spacing: 14
+                            Image {
+                                Layout.preferredWidth: 60
+                                Layout.preferredHeight: 60
+                                source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
+                                sourceClipRect: Qt.rect(240, 240, 560, 560)
+                                mipmap: true
+                            }
+                            ColumnLayout {
+                                spacing: 2
+                                Text {
+                                    text: "cajlatland"
+                                    font.family: Theme.fontSignature
+                                    font.pixelSize: 30
+                                    color: Theme.text
+                                }
+                                Text {
+                                    text: Tr.t("A Hyprland shell, and the desk around it")
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    color: Theme.textMuted
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: Tr.t("cajlatland is an open-source Hyprland configuration for Arch Linux. It brings together several projects in one desktop with an application dock, a control centre and editable keyboard shortcuts.")
+                            wrapMode: Text.WordWrap
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeRegular
+                            color: Theme.text
+                        }
+                    }
                 }
-                Text {
-                    text: "cajlatland"
-                    font.family: Theme.fontSignature
-                    font.pixelSize: 28
-                    color: Theme.text
+            }
+
+            SettingGroup {
+                title: Tr.t("Configuration author")
+
+                SettingRow {
+                    label: "cajlat1kk"
+                    reading: "github.com/cajlat1kkk/cajlatland"
+
+                    Flow {
+                        spacing: 8
+
+                        PillButton {
+                            text: "GitHub · @cajlat1kkk"
+                            icon: "󰊤"
+                            horizontalPadding: 12
+                            onClicked: Qt.openUrlExternally("https://github.com/cajlat1kkk")
+                        }
+                        PillButton {
+                            text: "VK · ilyshalaev"
+                            horizontalPadding: 12
+                            onClicked: Qt.openUrlExternally("https://vk.ru/ilyshalaev")
+                        }
+                        PillButton {
+                            text: "Telegram · @IlyShalaev"
+                            icon: "󰔁"
+                            horizontalPadding: 12
+                            onClicked: Qt.openUrlExternally("https://t.me/IlyShalaev")
+                        }
+                    }
                 }
-            }
-            Text {
-                Layout.fillWidth: true
-                text: Tr.t("cajlatland is an open-source Hyprland configuration for CachyOS. It brings together several projects in one desktop with an application dock, a control centre and editable keyboard shortcuts.")
-                wrapMode: Text.WordWrap
-                font.family: Theme.fontFamily
-                color: Theme.text
-            }
-            GroupHeading { title: Tr.t("Configuration author") }
-            Text {
-                text: "cajlat1kk"
-                font.family: Theme.fontFamily
-                color: Theme.text
-            }
-            PillButton {
-                text: "GitHub · @cajlat1kkk"
-                onClicked: Qt.openUrlExternally("https://github.com/cajlat1kkk")
-            }
-            PillButton {
-                text: "VK · ilyshalaev"
-                onClicked: Qt.openUrlExternally("https://vk.ru/ilyshalaev")
-            }
-            PillButton {
-                text: "Telegram · @IlyShalaev"
-                onClicked: Qt.openUrlExternally("https://t.me/IlyShalaev")
             }
         }
     }

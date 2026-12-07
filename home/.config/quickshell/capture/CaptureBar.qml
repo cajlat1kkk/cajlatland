@@ -110,6 +110,8 @@ Rectangle {
                     ? [{ id: "editor", label: Tr.t("Annotate"), icon: "󰏫" }] : [])
              .concat(CaptureService.offers("text")
                     ? [{ id: "text", label: Tr.t("Read text"), icon: "󱄽" }] : [])
+             .concat(CaptureService.offers("qr")
+                    ? [{ id: "qr", label: Tr.t("Scan QR"), icon: "󰐲" }] : [])
             current: CaptureService.to
             onSelected: id => CaptureService.to = id
         }

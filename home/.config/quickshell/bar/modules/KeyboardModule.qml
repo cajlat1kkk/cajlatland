@@ -56,5 +56,37 @@ Item {
                 onPicked: KeyboardService.select(index)
             }
         }
+
+        Rectangle {
+            visible: SwitcherService.installed
+            width: parent.width
+            height: 1
+            color: Theme.islandBorder
+        }
+
+        CardChoice {
+            visible: SwitcherService.installed
+            text: SwitcherService.running
+                ? `${Tr.t("Switcher")}: ${SwitcherService.statusLabel}`
+                : Tr.t("Turn on Switcher")
+            chosen: SwitcherService.running && !SwitcherService.paused
+            onPicked: SwitcherService.running ? SwitcherService.togglePause() : SwitcherService.toggleService()
+        }
+
+        CardChoice {
+            visible: SwitcherService.installed && SwitcherService.focusedClass !== ""
+            text: SwitcherService.focusedExcluded
+                ? Tr.t("Allow in %1").arg(SwitcherService.focusedClass)
+                : Tr.t("Exclude %1").arg(SwitcherService.focusedClass)
+            chosen: SwitcherService.focusedExcluded
+            onPicked: SwitcherService.toggleExcludeFocused()
+        }
+
+        CardChoice {
+            visible: SwitcherService.installed
+            text: Tr.t("Switcher preferences")
+            chosen: false
+            onPicked: SwitcherService.openGui()
+        }
     }
 }

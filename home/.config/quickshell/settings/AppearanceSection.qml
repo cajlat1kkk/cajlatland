@@ -41,7 +41,10 @@ SettingsSection {
         { id: "imv", label: "imv" }, { id: "gtk", label: "GTK" },
         { id: "qt", label: Tr.t("Qt and KDE") }, { id: "vesktop", label: "Vesktop" },
         { id: "spotify", label: "Spotify" }, { id: "vscodium", label: "VSCodium" },
-        { id: "zen", label: "Zen" }
+        { id: "zen", label: "Zen" }, { id: "firefox", label: "Firefox" },
+        { id: "telegram", label: "Telegram" }, { id: "zathura", label: "Zathura" },
+        { id: "lazygit", label: "Lazygit" }, { id: "tmux", label: "tmux" },
+        { id: "mpv", label: "mpv" }
     ]
 
     function themeTargetOn(id: string): bool {
@@ -65,8 +68,8 @@ SettingsSection {
 
         FileDialog {
             id: wallpaperDialog
-            title: "Добавить свои обои"
-            nameFilters: ["Изображения (*.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG *.WEBP)"]
+            title: Tr.t("Add custom wallpaper")
+            nameFilters: [Tr.t("Images") + " (*.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG *.WEBP)"]
             onAccepted: {
                 importRow.reading = ""
                 importer.command = ["python3", Quickshell.shellPath("scripts/import_wallpaper.py"), selectedFile.toString()]
@@ -92,27 +95,108 @@ SettingsSection {
         }
 
         SettingGroup {
-            title: "Обои"
+            title: Tr.t("Wallpaper")
             SettingRow {
-                label: "Коллекция обоев"
+                label: Tr.t("Wallpaper collection")
                 reading: WallpaperService.chosen.split("/").pop()
                 PillButton {
-                    text: "Выбрать обои"
-                    implicitWidth: 138
+                    text: Tr.t("Choose wallpaper")
+                    horizontalPadding: 14
                     implicitHeight: 30
                     onClicked: root.panelRequested("appearance")
                 }
             }
             SettingRow {
                 id: importRow
-                label: "Свои обои"
+                label: Tr.t("Custom wallpaper")
                 PillButton {
-                    text: "Добавить из файла"
+                    text: Tr.t("Add from file")
                     enabled: !importer.running
-                    implicitWidth: 166
+                    horizontalPadding: 14
                     implicitHeight: 30
                     onClicked: wallpaperDialog.open()
                 }
+            }
+        }
+
+        SettingGroup {
+            title: Tr.t("Automatic day & night")
+            note: Tr.t("Switch palette and optional wallpaper based on the time of day.")
+
+            SettingRow {
+                label: Tr.t("Day & night schedule")
+                reading: `${String(SettingsService.dayStartHour).padStart(2, "0")}:00 – ${String(SettingsService.nightStartHour).padStart(2, "0")}:00`
+
+                ToggleSwitch {
+                    checked: SettingsService.autoDayNight
+                    onToggled: checked => SettingsService.set("autoDayNight", checked)
+                }
+            }
+
+            SettingTiles {
+                visible: SettingsService.autoDayNight
+                label: Tr.t("Day palette")
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Repeater {
+                        model: ThemeService.availableThemes
+
+                        PillButton {
+                            required property var modelData
+                            text: modelData.id === "adaptive" ? Tr.t(modelData.name) : modelData.name
+                            active: SettingsService.dayPalette === modelData.id
+                            horizontalPadding: 12
+                            onClicked: SettingsService.set("dayPalette", modelData.id)
+                        }
+                    }
+                }
+            }
+
+            SettingTiles {
+                visible: SettingsService.autoDayNight
+                label: Tr.t("Night palette")
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Repeater {
+                        model: ThemeService.availableThemes
+
+                        PillButton {
+                            required property var modelData
+                            text: modelData.id === "adaptive" ? Tr.t(modelData.name) : modelData.name
+                            active: SettingsService.nightPalette === modelData.id
+                            horizontalPadding: 12
+                            onClicked: SettingsService.set("nightPalette", modelData.id)
+                        }
+                    }
+                }
+            }
+
+            SettingSlider {
+                visible: SettingsService.autoDayNight
+                label: Tr.t("Day begins")
+                value: SettingsService.dayStartHour
+                from: 4
+                to: 12
+                stepSize: 1
+                unit: ":00"
+                onMoved: value => SettingsService.set("dayStartHour", Math.round(value))
+            }
+
+            SettingSlider {
+                visible: SettingsService.autoDayNight
+                label: Tr.t("Night begins")
+                value: SettingsService.nightStartHour
+                from: 16
+                to: 23
+                stepSize: 1
+                unit: ":00"
+                onMoved: value => SettingsService.set("nightStartHour", Math.round(value))
             }
         }
 

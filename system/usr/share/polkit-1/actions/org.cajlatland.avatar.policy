@@ -19,7 +19,15 @@
        change their own data without a password. -->
   <action id="org.cajlatland.avatar.set">
     <description>Set your account picture</description>
+    <description xml:lang="ru">Установить аватар учётной записи</description>
+    <description xml:lang="fr">Définir l'image de votre compte</description>
+    <description xml:lang="de">Kontobild festlegen</description>
+    <description xml:lang="es">Establecer la imagen de tu cuenta</description>
     <message>Authentication is required to set your account picture</message>
+    <message xml:lang="ru">Для изменения аватара учётной записи требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour définir l'image de votre compte</message>
+    <message xml:lang="de">Zum Festlegen Ihres Kontobilds ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para establecer la imagen de tu cuenta</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -31,7 +39,15 @@
 
   <action id="org.cajlatland.avatar.clear">
     <description>Clear your account picture</description>
+    <description xml:lang="ru">Удалить аватар учётной записи</description>
+    <description xml:lang="fr">Supprimer l'image de votre compte</description>
+    <description xml:lang="de">Kontobild entfernen</description>
+    <description xml:lang="es">Borrar la imagen de tu cuenta</description>
     <message>Authentication is required to clear your account picture</message>
+    <message xml:lang="ru">Для удаления аватара учётной записи требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour supprimer l'image de votre compte</message>
+    <message xml:lang="de">Zum Entfernen Ihres Kontobilds ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para borrar la imagen de tu cuenta</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

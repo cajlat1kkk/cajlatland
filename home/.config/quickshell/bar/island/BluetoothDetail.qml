@@ -50,6 +50,7 @@ ColumnLayout {
     Component.onCompleted: {
         if (BluetoothService.enabled)
             BluetoothService.setDiscovering(true)
+        BluetoothService.refreshAudioProfiles()
         // Focus on open, or Tab goes to whatever had the keyboard before.
         if (tabs.visible)
             root.forceActiveFocus()
@@ -158,6 +159,10 @@ ColumnLayout {
             id: entry
 
             required property var modelData
+            readonly property var audioCard: entry.modelData.connected
+                ? BluetoothService.cardFor(entry.modelData.address) : null
+            readonly property bool hasCodecToggle: entry.audioCard !== null
+                && entry.audioCard.a2dp !== "" && entry.audioCard.headset !== ""
 
             width: ListView.view.width
             height: 48
@@ -259,11 +264,67 @@ ColumnLayout {
                 }
             }
 
+            // Audio codec switcher (A2DP high-quality vs HFP headset mode)
+            // for connected Bluetooth audio devices.
+            Row {
+                id: codecRow
+                anchors.right: parent.right
+                anchors.rightMargin: 34
+                anchors.verticalCenter: parent.verticalCenter
+                visible: entry.hasCodecToggle
+                spacing: 3
+
+                Repeater {
+                    model: [
+                        { id: "a2dp", label: "A2DP" },
+                        { id: "headset", label: "HFP" }
+                    ]
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool chosen: entry.audioCard && entry.audioCard.mode === modelData.id
+
+                        width: codecLabel.implicitWidth + 12
+                        height: 22
+                        radius: Theme.radiusPill
+                        color: chosen ? Theme.accent : (codecMouse.containsMouse
+                            ? Theme.surfaceHoverIn(QsWindow.window) : Theme.island)
+                        border.color: chosen ? Theme.accent : Theme.borderIn(QsWindow.window)
+                        border.width: 1
+
+                        Text {
+                            id: codecLabel
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            color: chosen ? Theme.accentText : Theme.textMuted
+                        }
+
+                        MouseArea {
+                            id: codecMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!entry.audioCard)
+                                    return
+                                const profile = modelData.id === "a2dp"
+                                    ? entry.audioCard.a2dp : entry.audioCard.headset
+                                BluetoothService.setAudioProfile(entry.audioCard.card, profile)
+                            }
+                        }
+                    }
+                }
+            }
+
             // Forget, on a paired device under the pointer. Declared after
             // the row's area so a click here goes here.
             Text {
                 anchors.right: parent.right
-                anchors.rightMargin: entry.modelData.connected ? 34 : 12
+                anchors.rightMargin: entry.modelData.connected
+                    ? (entry.hasCodecToggle ? 124 : 34) : 12
                 anchors.verticalCenter: parent.verticalCenter
                 visible: entry.modelData.paired && (entryMouse.containsMouse || forgetMouse.containsMouse)
                 text: "󰆴"

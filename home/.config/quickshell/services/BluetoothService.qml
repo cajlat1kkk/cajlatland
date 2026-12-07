@@ -12,6 +12,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 
 import "../theme"
 
@@ -123,6 +124,56 @@ Singleton {
         if (root.available)
             root.adapter.discovering = on
     }
+
+    readonly property string audioScript: Quickshell.shellPath("scripts/bluetooth_audio.py")
+    property var audioCards: ({})
+
+    function cardFor(address: string): var {
+        if (!address)
+            return null
+        return root.audioCards[address.toUpperCase()] ?? null
+    }
+
+    function applyAudioPayload(text: string): void {
+        try {
+            const data = JSON.parse(text)
+            if (data && data.cards)
+                root.audioCards = data.cards
+        } catch (err) {
+            console.warn("Cannot parse Bluetooth audio cards:", err)
+        }
+    }
+
+    readonly property Process audioListProcess: Process {
+        command: [root.audioScript, "list"]
+        stdout: StdioCollector {
+            onStreamFinished: root.applyAudioPayload(text)
+        }
+    }
+
+    readonly property Process audioSetProcess: Process {
+        stdout: StdioCollector {
+            onStreamFinished: root.applyAudioPayload(text)
+        }
+    }
+
+    function refreshAudioProfiles(): void {
+        if (!root.enabled || root.connectedDevices.length === 0) {
+            root.audioCards = ({})
+            return
+        }
+        if (!root.audioListProcess.running)
+            root.audioListProcess.running = true
+    }
+
+    function setAudioProfile(cardName: string, profileName: string): void {
+        if (!cardName || !profileName || root.audioSetProcess.running)
+            return
+        root.audioSetProcess.command = [root.audioScript, "set", cardName, profileName]
+        root.audioSetProcess.running = true
+    }
+
+    onConnectedDevicesChanged: root.refreshAudioProfiles()
 
     function toggle(): void {
         if (root.available)

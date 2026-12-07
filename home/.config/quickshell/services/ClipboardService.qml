@@ -56,7 +56,8 @@ Singleton {
                 file: kept.file,
                 preview: kept.preview ?? "",
                 bytes: kept.bytes ?? 0,
-                copied: kept.copied ?? 0
+                copied: kept.copied ?? 0,
+                pinned: Boolean(kept.pinned)
             })
         }
         return rows
@@ -175,6 +176,10 @@ Singleton {
     // like any other.
     function copy(key: string): void {
         root.run(["restore", key])
+    }
+
+    function pin(key: string): void {
+        root.run(["pin", key])
     }
 
     function forget(key: string): void {

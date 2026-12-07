@@ -132,6 +132,39 @@ Item {
                 }
             }
 
+            // Ambient focus sound presets when ffmpeg + audio player exist.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.cardRow
+                visible: AmbientService.available
+                spacing: 6
+
+                Repeater {
+                    model: AmbientService.presets
+
+                    PillButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 0
+                        icon: modelData.icon
+                        active: AmbientService.playing && AmbientService.activePreset === modelData.id
+                        implicitHeight: Theme.cardRow
+                        onClicked: {
+                            SettingsService.set("ambientPreset", modelData.id)
+                            AmbientService.play(modelData.id)
+                        }
+                    }
+                }
+
+                PillButton {
+                    Layout.preferredWidth: 38
+                    icon: "󰔟"
+                    active: SettingsService.ambientWithTimer
+                    implicitHeight: Theme.cardRow
+                    onClicked: SettingsService.set("ambientWithTimer", !SettingsService.ambientWithTimer)
+                }
+            }
+
             // Idle: Start and Clear share the row. Running: Hold takes the
             // spare width and Restart and Stop stay square, icon only.
             RowLayout {

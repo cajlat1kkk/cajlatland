@@ -12,10 +12,15 @@
 -- Quickshell owns org.freedesktop.Notifications, so no separate notification
 -- daemon runs: only one process can hold that bus name.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY QT_QPA_PLATFORMTHEME GSK_RENDERER && systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP DISPLAY QT_QPA_PLATFORMTHEME GSK_RENDERER && systemctl --user start cajlatland-switcher.service")
-    hl.exec_cmd("qs -d")        -- · bar and notifications (quickshell)
-    hl.exec_cmd("systemctl --user start cajlatland-media-tap.service")
-    hl.exec_cmd("awww-daemon")  -- · wallpaper
+    hl.exec_cmd("vars='WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DISPLAY QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM GSK_RENDERER ELECTRON_OZONE_PLATFORM_HINT'; "
+        .. "command -v dbus-update-activation-environment >/dev/null && dbus-update-activation-environment --systemd $vars 2>/dev/null; "
+        .. "if command -v systemctl >/dev/null && systemctl --user list-jobs >/dev/null 2>&1; then "
+        .. "systemctl --user import-environment $vars 2>/dev/null; "
+        .. "systemctl --user start cajlatland-switcher.service 2>/dev/null || true; "
+        .. "systemctl --user start cajlatland-media-tap.service 2>/dev/null || true; "
+        .. "else command -v python3 >/dev/null && test -f \"$HOME/.local/lib/cajlatland-media-tap.py\" && nohup python3 \"$HOME/.local/lib/cajlatland-media-tap.py\" >/dev/null 2>&1 & fi")
+    hl.exec_cmd("if command -v qs >/dev/null; then exec qs -d; elif command -v quickshell >/dev/null; then exec quickshell -d; fi")
+    hl.exec_cmd("if command -v awww-daemon >/dev/null; then exec awww-daemon; elif command -v swww-daemon >/dev/null; then exec swww-daemon; fi")
 end)
 
 -- · plugins (see input.lua, look.lua), built by `./setup plugins`

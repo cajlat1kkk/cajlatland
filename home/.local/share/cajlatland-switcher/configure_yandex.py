@@ -16,6 +16,9 @@ def install():
         updated=re.sub(r"(?m)^Exec=(/usr/bin/yandex-browser(?:-stable)?)(?= |$)",
                        r"Exec=/usr/bin/env GTK_IM_MODULE=ibus \1 --ozone-platform=x11 --gtk-version=4 --disable-wayland-ime",
                        original)
+        # Upgrade existing Switcher launchers as well as a fresh vendor entry.
+        updated=re.sub(r"(?m)^(Exec=/usr/bin/env GTK_IM_MODULE=ibus /usr/bin/yandex-browser(?:-stable)?)(?![^\n]*--force-renderer-accessibility)(?= |$)",
+                       r"\1 --force-renderer-accessibility", updated)
         # The vendor's hidden alias ships with the same NoDisplay key twice.
         if name=="ru.yandex.desktop.browser.desktop" and updated.count("\nNoDisplay=true\n")==2:
             updated=updated.replace("\nNoDisplay=true\n","\n",1)

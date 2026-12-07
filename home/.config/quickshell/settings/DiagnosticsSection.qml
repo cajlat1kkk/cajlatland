@@ -13,10 +13,19 @@ ColumnLayout {
     spacing: 16
 
     readonly property string cli: Quickshell.env("HOME") + "/.local/bin/cajlatland"
-    readonly property string language: Tr.language === "ru" ? "ru" : "en"
+    readonly property string language: Tr.language || "en"
     property var report: null
     property bool failed: false
     property bool copied: false
+
+    onLanguageChanged: {
+        if (diagnostic.running) {
+            root.pendingRefresh = true
+            return
+        }
+        root.refresh()
+    }
+    property bool pendingRefresh: false
 
     function refresh(): void {
         if (diagnostic.running)
@@ -34,6 +43,10 @@ ColumnLayout {
         onExited: (code, status) => {
             if (code !== 0 || status !== 0)
                 root.failed = true
+            if (root.pendingRefresh) {
+                root.pendingRefresh = false
+                root.refresh()
+            }
         }
         stdout: StdioCollector {
             onStreamFinished: {
@@ -79,7 +92,7 @@ ColumnLayout {
 
         PillButton {
             text: Tr.t("Refresh diagnostics")
-            implicitWidth: 150
+            horizontalPadding: 14
             implicitHeight: 34
             enabled: !diagnostic.running
             onClicked: root.refresh()
@@ -87,7 +100,7 @@ ColumnLayout {
 
         PillButton {
             text: root.copied ? Tr.t("Report copied") : Tr.t("Copy diagnostic report")
-            implicitWidth: 195
+            horizontalPadding: 14
             implicitHeight: 34
             enabled: !!root.report && !diagnostic.running && !root.failed
             onClicked: {

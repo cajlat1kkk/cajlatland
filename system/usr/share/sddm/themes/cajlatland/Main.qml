@@ -269,6 +269,59 @@ Rectangle {
         onPowerOffRequested: sddm.powerOff()
     }
 
+    Capsule {
+        id: layoutPill
+
+        readonly property var layouts: keyboard && keyboard.layouts ? keyboard.layouts : []
+        readonly property string shortName: layoutPill.layouts.length > 0
+            ? String(layoutPill.layouts[Math.max(0, Math.min(keyboard.currentLayout, layoutPill.layouts.length - 1))]?.shortName ?? "").toUpperCase()
+            : ""
+
+        anchors.right: session.left
+        anchors.rightMargin: 10
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.barTopMargin + 6
+        width: layoutLabel.implicitWidth + 32
+        height: Theme.capsuleHeight
+        opacity: root.stage
+        visible: opacity > 0 && layoutPill.layouts.length > 1 && layoutPill.shortName !== ""
+        hovered: layoutMouse.containsMouse
+
+        Row {
+            id: layoutLabel
+
+            anchors.centerIn: parent
+            spacing: 7
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰌌"
+                font.family: Theme.fontMono
+                font.pixelSize: 13
+                color: Theme.text
+                opacity: 0.75
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: layoutPill.shortName
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
+                font.weight: Font.DemiBold
+                color: Theme.text
+            }
+        }
+
+        MouseArea {
+            id: layoutMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: keyboard.currentLayout = (keyboard.currentLayout + 1) % layoutPill.layouts.length
+        }
+    }
+
     SessionPicker {
         id: session
 

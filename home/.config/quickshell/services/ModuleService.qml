@@ -40,7 +40,7 @@ Singleton {
     // desktop faces are listed per theme in `DesktopService.faces`.
     readonly property var catalogue: [
         { id: "media",         name: "Media",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(1, Theme.cardRowGap + 34) },
-        { id: "timer",         name: "Timer",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
+        { id: "timer",         name: "Timer",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(AmbientService.available ? 3 : 2, 0) },
         { id: "claude",        name: "Claude",        bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(3, 0) },
         { id: "codex",         name: "Codex",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
         { id: "battery",       name: "Battery",       bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(3, 0) },
@@ -512,8 +512,10 @@ Singleton {
         if (id === "network" || id === "bluetooth")
             return { width: 420, height: 500 }
         const item = root.entry(id)
-        if (id === "keyboard")
-            return { width: item.width, height: Theme.cardHeight(Math.max(1, KeyboardService.layoutList.length), 0) }
+        if (id === "keyboard") {
+            const extra = SwitcherService.installed ? (SwitcherService.focusedClass !== "" ? 3 : 2) : 0
+            return { width: item.width, height: Theme.cardHeight(Math.max(1, KeyboardService.layoutList.length) + extra, extra > 0 ? 12 : 0) }
+        }
         if (id === "notifications")
             return { width: item.width,
                      height: Theme.cardHeight(Math.min(6, NotificationService.history.length) + 1, 0) }

@@ -93,7 +93,7 @@ Singleton {
 
     readonly property var shapes: ["region", "window", "screen"]
     readonly property var kinds: ["photo", "video"]
-    readonly property var destinations: ["file", "clipboard", "editor", "text"]
+    readonly property var destinations: ["file", "clipboard", "editor", "text", "qr"]
 
     readonly property string shape: SettingsService.captureShape
     readonly property string kind: SettingsService.captureKind
@@ -113,6 +113,8 @@ Singleton {
             return root.can("editor")
         if (id === "text")
             return root.can("text")
+        if (id === "qr")
+            return root.can("qr")
         return true
     }
 
@@ -280,6 +282,7 @@ Singleton {
         clipboard: "󰹑",
         editor: "󰏫",
         text: "󱄽",
+        qr: "󰐲",
         error: "󰀦"
     })
 
@@ -315,6 +318,12 @@ Singleton {
             return report.copied
                 ? Tr.t("%1 characters copied").arg(report.characters)
                 : Tr.t("%1 characters").arg(report.characters)
+        case "qr":
+            if (!report.text)
+                return Tr.t("No QR code found")
+            return report.copied
+                ? Tr.t("QR copied · %1").arg(String(report.text).slice(0, 40))
+                : String(report.text).slice(0, 48)
         }
         return ""
     }

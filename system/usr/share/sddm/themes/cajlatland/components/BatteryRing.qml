@@ -86,7 +86,7 @@ Item {
 
     function refresh(): void {
         if (root.battery === "") {
-            for (const name of ["BAT0", "BAT1", "BAT2"]) {
+            for (const name of ["BAT0", "BAT1", "BAT2", "BATT", "macsmc-battery", "qcom-battmgr-bat"]) {
                 root.read(name, "capacity", function (value) {
                     if (value === "" || root.battery !== "")
                         return

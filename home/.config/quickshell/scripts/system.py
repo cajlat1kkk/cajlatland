@@ -22,7 +22,10 @@ Missing tools degrade to `None`, which the UI renders as an unavailable
 control instead of failing.
 """
 
+import glob
 import json
+import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -56,11 +59,65 @@ def power_profile():
     return run("powerprofilesctl", "get")
 
 
+def _sysfs_root():
+    if os.geteuid() != 0:
+        custom = os.environ.get("CAJLATLAND_SYSFS_ROOT", "").strip()
+        if custom:
+            return Path(custom)
+    return Path("/sys")
+
+
+def battery_limit():
+    root = _sysfs_root()
+    for pattern in (
+        "class/power_supply/BAT*/charge_control_end_threshold",
+        "class/power_supply/BAT*/charge_stop_threshold",
+        "class/power_supply/BATT/charge_control_end_threshold",
+        "class/power_supply/macsmc-battery/charge_control_end_threshold",
+        "devices/platform/lg-laptop/battery_care_limit",
+    ):
+        matches = sorted(glob.glob(str(root / pattern)))
+        if matches:
+            try:
+                return {"supported": True, "limit": int(Path(matches[0]).read_text(encoding="utf-8").strip())}
+            except (OSError, ValueError):
+                pass
+    for node in (
+        root / "bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode",
+        root / "devices/platform/samsung/battery_life_extender",
+    ):
+        if node.exists():
+            try:
+                val = int(node.read_text(encoding="utf-8").strip())
+                return {"supported": True, "limit": 80 if val else 100}
+            except (OSError, ValueError):
+                pass
+    return {"supported": False, "limit": 100}
+
+
+def set_battery_limit(raw_value):
+    try:
+        limit = int(raw_value)
+    except ValueError:
+        return False
+    if limit not in (80, 100):
+        return False
+    helper = "/usr/lib/cajlatland/battery-limit"
+    if not os.path.exists(helper) or not shutil.which("pkexec"):
+        return False
+    try:
+        res = subprocess.run(["pkexec", helper, "set", str(limit)], capture_output=True, text=True, timeout=30)
+        return res.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def status():
     return {
         "wifi": wifi(),
         "bluetooth": bluetooth(),
         "powerProfile": power_profile(),
+        "batteryLimit": battery_limit(),
     }
 
 
@@ -84,7 +141,7 @@ def toggle(target):
 
 def main():
     if len(sys.argv) < 2:
-        sys.stderr.write("Usage: system.py status | toggle <wifi|bluetooth>\n")
+        sys.stderr.write("Usage: system.py status | toggle <wifi|bluetooth> | battery-limit <80|100>\n")
         sys.exit(1)
 
     action = sys.argv[1]
@@ -93,6 +150,11 @@ def main():
     elif action == "toggle" and len(sys.argv) >= 3:
         toggle(sys.argv[2])
         print(json.dumps(status()))
+    elif action == "battery-limit" and len(sys.argv) >= 3:
+        ok = set_battery_limit(sys.argv[2])
+        payload = status()
+        payload["batteryLimitOk"] = ok
+        print(json.dumps(payload))
     else:
         sys.stderr.write(f"Unknown action: {action}\n")
         sys.exit(1)

@@ -116,17 +116,17 @@ SettingsSection {
         spacing: 24
 
         SettingGroup {
-            title: "Мышь"
+            title: Tr.t("Mouse")
             SettingRow {
-                label: "Режим для левшей"
-                reading: "Правая кнопка выполняет обычный щелчок, левая открывает контекстное меню."
+                label: Tr.t("Left-handed mode")
+                reading: Tr.t("The right button clicks as primary and the left opens context menus.")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:left_handed", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:left_handed", checked)
                 }
             }
             SettingRow {
-                label: "Естественная прокрутка мыши"
+                label: Tr.t("Natural mouse scrolling")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:natural_scroll", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:natural_scroll", checked)
@@ -255,17 +255,17 @@ SettingsSection {
         visible: root.tab === "touchpad"
         spacing: 24
         SettingGroup {
-            title: "Прокрутка"
+            title: Tr.t("Scrolling")
             SettingRow {
-                label: "Естественная прокрутка"
-                reading: "Содержимое движется в ту же сторону, что и пальцы."
+                label: Tr.t("Natural scrolling")
+                reading: Tr.t("Content moves in the same direction as your fingers.")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:touchpad:natural_scroll", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:touchpad:natural_scroll", checked)
                 }
             }
             SettingSlider {
-                label: "Скорость прокрутки"
+                label: Tr.t("Scrolling speed")
                 value: CompositorService.value("input:touchpad:scroll_factor", 1)
                 from: 0.1
                 to: 3
@@ -275,33 +275,33 @@ SettingsSection {
             }
         }
         SettingGroup {
-            title: "Касания и нажатия"
+            title: Tr.t("Taps and clicks")
             SettingRow {
-                label: "Нажатие касанием"
+                label: Tr.t("Tap to click")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:touchpad:tap-to-click", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:touchpad:tap-to-click", checked)
                 }
             }
             SettingRow {
-                label: "Защита от случайных касаний"
-                reading: "Сенсорная панель временно не реагирует во время набора текста."
+                label: Tr.t("Disable touchpad while typing")
+                reading: Tr.t("Temporarily ignores accidental touches while typing.")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:touchpad:disable_while_typing", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:touchpad:disable_while_typing", checked)
                 }
             }
             SettingRow {
-                label: "Перетаскивание касанием"
-                reading: "Коснитесь дважды и двигайте палец, не отрывая его после второго касания."
+                label: Tr.t("Tap and drag")
+                reading: Tr.t("Double-tap and move your finger without lifting on the second tap.")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:touchpad:tap-and-drag", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:touchpad:tap-and-drag", checked)
                 }
             }
             SettingRow {
-                label: "Щелчок двумя пальцами"
-                reading: "Нажмите на панель двумя пальцами, чтобы открыть контекстное меню."
+                label: Tr.t("Two-finger right-click")
+                reading: Tr.t("Tap with two fingers to open the context menu.")
                 ToggleSwitch {
                     checked: ["true", "1"].indexOf(String(CompositorService.value("input:touchpad:clickfinger_behavior", false))) >= 0
                     onToggled: checked => CompositorService.remember("input:touchpad:clickfinger_behavior", checked)
@@ -313,10 +313,10 @@ SettingsSection {
             SettingGroup {
                 id: gestureGroup
                 required property int modelData
-                title: "Жесты · " + modelData + " пальца"
-                note: "Действие выполняется при движении на 8 мм. Стандартные жесты сохраняют поведение системы."
+                title: Tr.count(modelData, "Gestures · %1 finger", "Gestures · %1 fingers")
+                note: Tr.t("Triggered after an 8 mm swipe. Default gestures keep the system behaviour.")
                 Repeater {
-                    model: [{id:"up",label:"Вверх"}, {id:"down",label:"Вниз"}, {id:"left",label:"Влево"}, {id:"right",label:"Вправо"}, {id:"tap",label:"Касание"}]
+                    model: [{id:"up",label:Tr.t("Up")}, {id:"down",label:Tr.t("Down")}, {id:"left",label:Tr.t("Left")}, {id:"right",label:Tr.t("Right")}, {id:"tap",label:Tr.t("Tap")}]
                     SettingRow {
                         id: gestureRow
                         required property var modelData
@@ -325,10 +325,19 @@ SettingsSection {
                         Controls.ComboBox {
                             id: gestureChoice
                             background: Rectangle {
-                                color: gestureChoice.hovered ? "#343a37" : "#242927"
-                                radius: 10
+                                color: gestureChoice.hovered ? Theme.controlHover : Theme.controlBg
+                                radius: Theme.radiusSmall
                                 border.width: 1
-                                border.color: gestureChoice.activeFocus ? Theme.accent : "#3b433f"
+                                border.color: gestureChoice.activeFocus ? Theme.accent : Theme.cardBorder
+                            }
+                            indicator: Text {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "󰅀"
+                                font.family: Theme.fontMono
+                                font.pixelSize: 12
+                                color: Theme.textMuted
                             }
                             contentItem: Text {
                                 text: gestureChoice.displayText
@@ -337,14 +346,14 @@ SettingsSection {
                                 font.pixelSize: 13
                                 verticalAlignment: Text.AlignVCenter
                                 leftPadding: 10
-                                rightPadding: 24
+                                rightPadding: 26
                                 elide: Text.ElideRight
                             }
                             popup: Controls.Popup {
                                 y: gestureChoice.height + 4
                                 width: gestureChoice.width
                                 padding: 6
-                                background: Rectangle { color: "#202623"; radius: 12; border.color: "#424c46" }
+                                background: Rectangle { color: Theme.cardBg; radius: 12; border.color: Theme.cardBorder; border.width: 1 }
                                 contentItem: ListView {
                                     implicitHeight: contentHeight
                                     model: gestureChoice.popup.visible ? gestureChoice.delegateModel : null
@@ -357,20 +366,20 @@ SettingsSection {
                                 width: gestureChoice.width - 12
                                 height: 38
                                 text: modelData.label
-                                contentItem: Text { text: modelData.label; color: Theme.text; font.pixelSize: 13; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
-                                background: Rectangle { radius: 8; color: parent.hovered || gestureChoice.currentIndex === parent.index ? "#34463d" : "transparent" }
+                                contentItem: Text { text: modelData.label; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 8; color: parent.hovered || gestureChoice.currentIndex === parent.index ? Qt.alpha(Theme.accent, 0.22) : "transparent" }
                             }
-                            implicitWidth: 200
+                            implicitWidth: 220
                             implicitHeight: 38
                             textRole: "label"
                             valueRole: "id"
                             model: [
-                                {id:"default",label:"По умолчанию"},
-                                {id:"none",label:"Без действия"},
-                                {id:"volumeUp",label:"Увеличить громкость"},
-                                {id:"volumeDown",label:"Уменьшить громкость"},
-                                {id:"play",label:"Воспроизведение / пауза"},
-                                {id:"next",label:"Следующий трек"}
+                                {id:"default",label:Tr.t("Default")},
+                                {id:"none",label:Tr.t("No action")},
+                                {id:"volumeUp",label:Tr.t("Volume up")},
+                                {id:"volumeDown",label:Tr.t("Volume down")},
+                                {id:"play",label:Tr.t("Play or pause")},
+                                {id:"next",label:Tr.t("Next track")}
                             ]
                             currentIndex: model.findIndex(option => option.id === (SettingsService.touchpadGestures[gestureRow.key] || "default"))
                             onActivated: {

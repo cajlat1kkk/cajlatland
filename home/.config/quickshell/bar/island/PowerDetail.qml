@@ -45,5 +45,22 @@ ColumnLayout {
         }
     }
 
+    DetailSection {
+        visible: SystemService.batteryLimitSupported
+        title: Tr.t("Charge limit")
+
+        DetailChoice {
+            text: `󰂄   ${Tr.t("Conservation (80%)")}`
+            chosen: SystemService.batteryLimit <= 85
+            onPicked: SystemService.setBatteryLimit(80)
+        }
+
+        DetailChoice {
+            text: `󰁹   ${Tr.t("Full charge (100%)")}`
+            chosen: SystemService.batteryLimit > 85
+            onPicked: SystemService.setBatteryLimit(100)
+        }
+    }
+
     Item { Layout.fillHeight: true }
 }

@@ -253,7 +253,8 @@ Scope {
 
         readonly property var names: ["launcher", "controls", "overview", "appearance", "palette",
             "stats", "session", "pet", "games", "notes", "board", "keys", "packages",
-            "machines", "servers", "screentime", "camera", "player", "wifi", "bluetooth", "sound", "microphone", "brightness", "nightlight", "power", "record"]
+            "machines", "servers", "phone", "containers", "screentime", "camera", "player",
+            "wifi", "bluetooth", "sound", "microphone", "brightness", "nightlight", "power", "record"]
 
         function open(name: string): string {
             if (names.indexOf(name) < 0)
@@ -580,6 +581,45 @@ Scope {
 
         function reload(): void {
             Quickshell.reload(false)
+        }
+    }
+
+    IpcHandler {
+        target: "container"
+
+        function list(): string {
+            return root.ok({ runtime: ContainersService.runtime, available: ContainersService.available,
+                             containers: ContainersService.containers })
+        }
+
+        function start(id: string): string {
+            if (!id)
+                return root.fail("container id required")
+            ContainersService.start(id)
+            return root.ok({ id: id, action: "start" })
+        }
+
+        function stop(id: string): string {
+            if (!id)
+                return root.fail("container id required")
+            ContainersService.stop(id)
+            return root.ok({ id: id, action: "stop" })
+        }
+
+        function restart(id: string): string {
+            if (!id)
+                return root.fail("container id required")
+            ContainersService.restart(id)
+            return root.ok({ id: id, action: "restart" })
+        }
+    }
+
+    IpcHandler {
+        target: "welcome"
+
+        function open(): string {
+            SettingsService.welcomeOpen = true
+            return root.ok()
         }
     }
 }

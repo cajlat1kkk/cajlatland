@@ -75,6 +75,15 @@ COMMANDS = {
         "stop": ("machine", "stop", ["name"], [], "shut it down, as its power button does"),
         "kill": ("machine", "kill", ["name"], [], "end it at once"),
     },
+    "container": {
+        "list": ("container", "list", [], [], "Docker or Podman containers, and their state"),
+        "start": ("container", "start", ["id"], [], "start a container"),
+        "stop": ("container", "stop", ["id"], [], "stop a container"),
+        "restart": ("container", "restart", ["id"], [], "restart a container"),
+    },
+    "welcome": {
+        "": ("welcome", "open", [], [], "open the welcome tour window"),
+    },
     "media": {
         "play": ("media", "play", [], [], "play what the player has"),
         "pause": ("media", "pause", [], [], "pause it"),
@@ -138,6 +147,7 @@ LOCAL = {
     "watch [--interval s]": "a line of JSON for each change: a timer ending, a track, a machine…",
     "version": "cajlatland's version, as ./setup last installed it",
     "doctor [--json | --repair-panel]": "check the desktop or recover the panel",
+    "backup export [path] | import <path>": "export or restore settings, profiles, notes and switcher state",
 }
 
 STATES = ["todo", "doing", "done"]
@@ -285,6 +295,13 @@ def doctor(arguments):
     os.execv(sys.executable, [sys.executable, str(script), *arguments])
 
 
+def backup(arguments):
+    script = Path(__file__).resolve().parent.parent / "share/cajlatland/backup.py"
+    if not script.is_file():
+        answer({"error": "backup tool is missing from this installation"}, True)
+    os.execv(sys.executable, [sys.executable, str(script), *arguments])
+
+
 def capture_script():
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     # QS_CONFIG_NAME is what `qs -c` reads, so `qs ipc call` already reaches a
@@ -415,9 +432,11 @@ def complete(words):
 
     choices = []
     if not words:
-        choices = list(COMMANDS) + ["capture", "watch", "version", "doctor", "help"]
+        choices = list(COMMANDS) + ["capture", "watch", "version", "doctor", "backup", "help"]
     elif words[0] == "capture" and len(words) == 1:
         choices = ["screen", "text", "region", "window"]
+    elif words[0] == "backup" and len(words) == 1:
+        choices = ["export", "import"]
     elif words[0] == "doctor":
         choices = ["--json", "--repair-panel", "--language"]
     elif words[0] == "watch":
@@ -462,7 +481,8 @@ def main():
     if not arguments or arguments[0] in ("help", "-h", "--help"):
         print(usage(arguments[1] if len(arguments) > 1 else None))
         return
-    local = {"doctor": lambda: doctor(arguments[1:]), "version": lambda: version(), "capture": lambda: capture(arguments[1:]),
+    local = {"doctor": lambda: doctor(arguments[1:]), "backup": lambda: backup(arguments[1:]),
+             "version": lambda: version(), "capture": lambda: capture(arguments[1:]),
              "watch": lambda: watch(arguments[1:]), "complete": lambda: complete(arguments[1:])}
     if arguments[0] in local:
         local[arguments[0]]()

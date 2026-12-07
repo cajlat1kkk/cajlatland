@@ -119,16 +119,20 @@ QtObject {
             ? (window.groundStyle ?? root.surfaceStyle) : "classic"
     }
 
+    function themedIn(window: var): bool {
+        return !!window && window.themedWindow === true && window.glassy !== true
+    }
+
     function surfaceIn(window: var): color {
-        return root.veilOf(root.styleIn(window))
+        return root.themedIn(window) ? root.controlBg : root.veilOf(root.styleIn(window))
     }
 
     function surfaceHoverIn(window: var): color {
-        return root.veilHoverOf(root.styleIn(window))
+        return root.themedIn(window) ? root.controlHover : root.veilHoverOf(root.styleIn(window))
     }
 
     function borderIn(window: var): color {
-        return root.veilLineOf(root.styleIn(window))
+        return root.themedIn(window) ? root.cardBorder : root.veilLineOf(root.styleIn(window))
     }
     // The outline of the island, the capsules and the desk's widgets: the
     // hairline on solid, a line of light on glass.
@@ -185,6 +189,11 @@ QtObject {
 
     // ── SEMANTIC COLOURS ────────────────────────────────────────────────────
 
+    property color paletteBackground: "#0c0c0c"
+    property color paletteSurface: "#141414"
+    property color paletteText: "#ffffff"
+    readonly property bool lightPalette: root.luminance(root.paletteBackground) > 0.5
+
     property color background: "#0c0c0c"
     property color surface: "#141414"
     property color surfaceHover: "#202020"
@@ -202,6 +211,19 @@ QtObject {
     property color accent: "#0a84ff"
     property color accentHover: "#409cff"
     property color accentText: "#ffffff"
+
+    // Settings & standalone window elevation tokens, subtly tinted by the
+    // active accent so cards, sidebars and inputs harmonize with every palette.
+    readonly property color windowBg: Qt.tint("#12141a", Qt.alpha(root.accent, 0.04))
+    readonly property color sidebarBg: Qt.tint("#0d0f14", Qt.alpha(root.accent, 0.03))
+    readonly property color cardBg: Qt.tint("#1a1d24", Qt.alpha(root.accent, 0.055))
+    readonly property color cardBorder: Qt.tint("#2a2f3a", Qt.alpha(root.accent, 0.12))
+    readonly property color controlBg: Qt.tint("#222630", Qt.alpha(root.accent, 0.065))
+    readonly property color controlHover: Qt.tint("#2c313d", Qt.alpha(root.accent, 0.11))
+
+    function luminance(c: color): real {
+        return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+    }
 
     property color red: "#ff453a"
     property color green: "#32d74b"
@@ -621,9 +643,32 @@ QtObject {
             return
         if (name)
             root.activeName = name
+        if (colors.background)
+            root.paletteBackground = colors.background
+        if (colors.surface)
+            root.paletteSurface = colors.surface
+        if (colors.text)
+            root.paletteText = colors.text
         for (const token of root.tokens) {
             if (colors[token])
                 root[token === "textMuted" ? "paletteMuted" : token] = colors[token]
+        }
+        // Shell windows (Island, Bar, Lock, Settings) are dark surfaces even
+        // when a light palette (e.g. Catppuccin Latte) is active for GTK/Qt
+        // apps, so keep shell text legible instead of applying dark ink.
+        if (colors.text && root.luminance(colors.text) < 0.45) {
+            root.text = "#f2f4f8"
+            root.paletteMuted = "#9ca3b0"
+        }
+        if (colors.accent) {
+            const accentLum = root.luminance(colors.accent)
+            if (colors.accentText) {
+                const textLum = root.luminance(colors.accentText)
+                if (Math.abs(accentLum - textLum) < 0.25)
+                    root.accentText = accentLum > 0.55 ? "#111318" : "#ffffff"
+            } else {
+                root.accentText = accentLum > 0.55 ? "#111318" : "#ffffff"
+            }
         }
     }
 }

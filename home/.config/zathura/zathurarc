@@ -1,0 +1,24 @@
+# ── CAJLATLAND ZATHURA ───────────────────────────────────────────────────────
+
+set selection-clipboard clipboard
+set window-title-basename true
+set statusbar-home-tilde true
+set adjust-open "best-fit"
+set pages-per-row 1
+set scroll-page-aware true
+set smooth-scroll true
+set scroll-step 60
+
+set recolor true
+set recolor-keephue true
+set recolor-reverse-video true
+
+map u scroll half-up
+map d scroll half-down
+map D toggle_page_mode
+map r reload
+map R rotate
+map i recolor
+map p print
+
+include cajlatland-theme

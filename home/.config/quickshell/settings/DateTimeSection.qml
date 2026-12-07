@@ -25,6 +25,13 @@ SettingsSection {
 
     Component.onCompleted: DateTimeService.refresh()
 
+    Connections {
+        target: Tr
+        function onLanguageChanged(): void {
+            DateTimeService.refresh()
+        }
+    }
+
     SystemClock {
         id: clock
 
@@ -43,13 +50,68 @@ SettingsSection {
             note: Tr.t("The language of the desktop shell, panels, menus and control centre.")
             hint: Tr.t("The whole shell is translated, and anything without a translation appears in English. The login screen and the files the shell writes, such as generated themes, are always in English.")
 
-            SettingRow {
+            SettingTiles {
                 label: Tr.t("Language")
 
-                SegmentedControl {
-                    options: Tr.languages
-                    current: SettingsService.language
-                    onSelected: id => SettingsService.set("language", id)
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Repeater {
+                        model: Tr.languages
+
+                        Rectangle {
+                            id: langChip
+
+                            required property var modelData
+                            readonly property bool taken:
+                                SettingsService.language === langChip.modelData.id
+
+                            width: langRow.implicitWidth + 24
+                            height: 34
+                            radius: height / 2
+                            color: langChip.taken
+                                ? Qt.alpha(Theme.accent, 0.16)
+                                : (langMouse.containsMouse ? Theme.controlHover : Theme.controlBg)
+                            border.color: langChip.taken ? Theme.accent : Theme.cardBorder
+                            border.width: 1
+
+                            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+
+                            Row {
+                                id: langRow
+                                anchors.centerIn: parent
+                                spacing: 7
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: langChip.modelData.code ?? ""
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Theme.fontSizeLabel
+                                    font.weight: Font.DemiBold
+                                    color: langChip.taken ? Theme.accent : Theme.textMuted
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: langChip.modelData.label
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    font.weight: langChip.taken ? Font.DemiBold : Font.Normal
+                                    color: langChip.taken ? Theme.text : Theme.text
+                                }
+                            }
+
+                            MouseArea {
+                                id: langMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: SettingsService.set("language", langChip.modelData.id)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -89,9 +151,10 @@ SettingsSection {
                             width: locText.implicitWidth + 24
                             height: 30
                             radius: height / 2
-                            color: locMouse.containsMouse
-                                ? Theme.islandSurfaceHover : Theme.island
-                            border.color: locChip.taken ? Theme.accent : Theme.islandBorder
+                            color: locChip.taken
+                                ? Qt.alpha(Theme.accent, 0.16)
+                                : (locMouse.containsMouse ? Theme.controlHover : Theme.controlBg)
+                            border.color: locChip.taken ? Theme.accent : Theme.cardBorder
                             border.width: 1
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -266,9 +329,10 @@ SettingsSection {
                             width: tzText.implicitWidth + 24
                             height: 30
                             radius: height / 2
-                            color: tzMouse.containsMouse
-                                ? Theme.islandSurfaceHover : Theme.island
-                            border.color: tzChip.taken ? Theme.accent : Theme.islandBorder
+                            color: tzChip.taken
+                                ? Qt.alpha(Theme.accent, 0.16)
+                                : (tzMouse.containsMouse ? Theme.controlHover : Theme.controlBg)
+                            border.color: tzChip.taken ? Theme.accent : Theme.cardBorder
                             border.width: 1
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }

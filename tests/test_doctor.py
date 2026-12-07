@@ -123,6 +123,21 @@ class DoctorTests(unittest.TestCase):
         self.assertTrue(target.is_symlink())
         self.assertFalse(outside.exists())
 
+    def test_translations_for_all_supported_languages(self):
+        self.seed_manifest({".config/quickshell/shell.qml": b"installed"})
+        expected_headings = {
+            "en": "Cajlatland diagnostics",
+            "ru": "Диагностика Cajlatland",
+            "fr": "Diagnostics Cajlatland",
+            "de": "Cajlatland-Diagnose",
+            "es": "Diagnóstico de Cajlatland",
+        }
+        for lang, heading in expected_headings.items():
+            report = doctor_module.Doctor(lang).report()
+            self.assertTrue(report["ok"])
+            self.assertTrue(report["report"].startswith(heading + "\n"))
+            self.assertEqual(len(report["checks"]), 10)
+
 
 if __name__ == "__main__":
     unittest.main()

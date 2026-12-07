@@ -215,7 +215,7 @@ bind(mainMod .. " + ALT + H", function()
             }))
         end
     end
-end, { description = "Windows · Скрыть плашку демонстрации экрана" })
+end, { description = "Windows · Hide the screen-sharing notice" })
 
 
 -- ── WORKSPACES ──────────────────────────────────────────────────────────────
@@ -501,6 +501,7 @@ bind("", hl.dsp.global("quickshell:captureWindow"), { description = "Shell · Ca
 bind("", hl.dsp.global("quickshell:captureScreen"), { description = "Shell · Capture the whole screen" })
 bind("", hl.dsp.global("quickshell:captureEdit"),   { description = "Shell · Capture a region and annotate it" })
 bind("", hl.dsp.global("quickshell:captureText"),   { description = "Shell · Read a region as text" })
+bind("", hl.dsp.global("quickshell:captureQr"),     { description = "Shell · Scan a QR code" })
 bind("", hl.dsp.global("quickshell:widgetsEdit"), { description = "Shell · Arrange the desktop widgets" })
 bind("", hl.dsp.global("quickshell:media"), { description = "Shell · Open the media panel" })
 bind("", hl.dsp.global("quickshell:connectivity"), { description = "Shell · Open Wi-Fi, Bluetooth and Sound" })

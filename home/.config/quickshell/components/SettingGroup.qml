@@ -41,10 +41,22 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: list.implicitHeight
-        radius: 10
-        color: root.bare ? "transparent" : "#252930"
-        border.color: "#363b43"
+        radius: 12
+        color: root.bare ? "transparent" : Theme.cardBg
+        border.color: Theme.cardBorder
         border.width: root.bare ? 0 : 1
+        clip: !root.bare
+
+        Rectangle {
+            visible: !root.bare
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.04)
+        }
 
         ColumnLayout {
             id: list

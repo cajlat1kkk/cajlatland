@@ -1,21 +1,125 @@
 """Run 7-Zip away from the Nautilus UI and publish only completed archives."""
 
-from pathlib import Path
+import json
 import os
+from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "quickshell"
+SETTINGS_FILE = STATE_DIR / "settings.json"
+SUPPORTED_LANGS = ("en", "ru", "fr", "de", "es")
+MESSAGES = {
+    "en": {
+        "bad_input": "No format or files selected for compression",
+        "bad_parent": "Select files or folders from the same directory",
+        "bad_extract": "Select a single archive file to extract",
+        "archive": "Archive",
+        "fallback_err": "Check file permissions and available disk space",
+        "err_title": "Could not create archive",
+        "ok_title": "Archive created",
+        "err_extract_title": "Could not extract archive",
+        "ok_extract_title": "Archive extracted",
+    },
+    "ru": {
+        "bad_input": "Не выбран формат или файлы для сжатия",
+        "bad_parent": "Выберите файлы или папки из одного каталога",
+        "bad_extract": "Выберите один файл архива для распаковки",
+        "archive": "Архив",
+        "fallback_err": "Проверьте доступ к файлам и свободное место",
+        "err_title": "Не удалось создать архив",
+        "ok_title": "Архив создан",
+        "err_extract_title": "Не удалось распаковать архив",
+        "ok_extract_title": "Архив распакован",
+    },
+    "fr": {
+        "bad_input": "Aucun format ou fichier sélectionné pour la compression",
+        "bad_parent": "Sélectionnez des fichiers ou dossiers dans le même répertoire",
+        "bad_extract": "Sélectionnez un seul fichier d'archive à extraire",
+        "archive": "Archive",
+        "fallback_err": "Vérifiez les permissions et l'espace disque disponible",
+        "err_title": "Impossible de créer l'archive",
+        "ok_title": "Archive créée",
+        "err_extract_title": "Impossible d'extraire l'archive",
+        "ok_extract_title": "Archive extraite",
+    },
+    "de": {
+        "bad_input": "Kein Format oder keine Dateien zur Komprimierung ausgewählt",
+        "bad_parent": "Dateien oder Ordner aus demselben Verzeichnis auswählen",
+        "bad_extract": "Einzelne Archivdatei zum Entpacken auswählen",
+        "archive": "Archiv",
+        "fallback_err": "Dateiberechtigungen und freien Speicherplatz prüfen",
+        "err_title": "Archiv konnte nicht erstellt werden",
+        "ok_title": "Archiv erstellt",
+        "err_extract_title": "Archiv konnte nicht entpackt werden",
+        "ok_extract_title": "Archiv entpackt",
+    },
+    "es": {
+        "bad_input": "No se seleccionó formato ni archivos para comprimir",
+        "bad_parent": "Selecciona archivos o carpetas del mismo directorio",
+        "bad_extract": "Selecciona un único archivo para extraer",
+        "archive": "Archivo",
+        "fallback_err": "Comprueba los permisos y el espacio libre en disco",
+        "err_title": "No se pudo crear el archivo",
+        "ok_title": "Archivo creado",
+        "err_extract_title": "No se pudo extraer el archivo",
+        "ok_extract_title": "Archivo extraído",
+    },
+}
 
-def pack(kind, paths):
+
+def detect_language():
+    try:
+        data = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+        lang = str(data.get("language", "")).strip().lower()
+        if lang in SUPPORTED_LANGS:
+            return lang
+    except (OSError, ValueError):
+        pass
+    for var in ("CAJLATLAND_LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        raw = os.environ.get(var, "")
+        code = raw.split(".")[0].split("_")[0].split("-")[0].lower()
+        if code in SUPPORTED_LANGS:
+            return code
+    return "en"
+
+
+def archive_stem(path):
+    name = path.name
+    for multi in (".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst"):
+        if name.lower().endswith(multi) and len(name) > len(multi):
+            return name[: -len(multi)]
+    return path.stem or "Archive"
+
+
+def unique_dest(parent, base_name, is_dir=False):
+    candidate = parent / base_name
+    if not candidate.exists():
+        return candidate
+    if is_dir:
+        stem, suffix = base_name, ""
+    else:
+        path_obj = Path(base_name)
+        stem, suffix = path_obj.stem, path_obj.suffix
+    number = 2
+    while True:
+        candidate = parent / f"{stem} ({number}){suffix}"
+        if not candidate.exists():
+            return candidate
+        number += 1
+
+
+def pack(kind, paths, strings):
     if kind not in ("7z", "zip") or not paths:
-        raise ValueError("Не выбран формат или файлы для сжатия")
+        raise ValueError(strings["bad_input"])
     sources = [Path(path) for path in paths]
     parent = sources[0].parent
     if any(not src.is_absolute() or not src.name or src.parent != parent for src in sources):
-        raise ValueError("Выберите файлы или папки из одного каталога")
+        raise ValueError(strings["bad_parent"])
 
-    stem = sources[0].name if len(sources) == 1 else "Архив"
+    stem = sources[0].name if len(sources) == 1 else strings["archive"]
     while len(os.fsencode(stem)) > 220:
         stem = stem[:-1]
     with tempfile.TemporaryDirectory(prefix=".cajlatland-7zip-", dir=parent) as staging:
@@ -44,6 +148,35 @@ def pack(kind, paths):
             return target
 
 
+def extract(mode, paths, strings):
+    if mode not in ("extract-here", "extract-folder") or len(paths) != 1:
+        raise ValueError(strings["bad_extract"])
+    source = Path(paths[0])
+    if not source.is_absolute() or not source.is_file():
+        raise ValueError(strings["bad_extract"])
+    parent = source.parent
+
+    with tempfile.TemporaryDirectory(prefix=".cajlatland-7zip-x-", dir=parent) as staging:
+        staging_path = Path(staging)
+        subprocess.run(
+            ["/usr/bin/7z", "x", "-y", "-spd", "-bso0", "-bsp0",
+             f"-o{staging_path}", "--", str(source)],
+            cwd=parent, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            text=True, errors="replace", check=True,
+        )
+        entries = list(staging_path.iterdir())
+        if mode == "extract-folder":
+            target = unique_dest(parent, archive_stem(source), is_dir=True)
+            target.mkdir(parents=True, exist_ok=True)
+            for item in entries:
+                shutil.move(str(item), str(target / item.name))
+            return target
+        for item in entries:
+            dest = unique_dest(parent, item.name, is_dir=item.is_dir())
+            shutil.move(str(item), str(dest))
+        return parent
+
+
 def notify(title, message, icon):
     try:
         subprocess.run(
@@ -55,13 +188,21 @@ def notify(title, message, icon):
 
 
 if __name__ == "__main__":
+    strings = MESSAGES[detect_language()]
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    is_extract = mode in ("extract-here", "extract-folder")
     try:
-        archive = pack(sys.argv[1] if len(sys.argv) > 1 else "", sys.argv[2:])
+        if is_extract:
+            target = extract(mode, sys.argv[2:], strings)
+        else:
+            target = pack(mode, sys.argv[2:], strings)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
-        detail = detail or "Проверьте доступ к файлам и свободное место"
+        detail = detail or strings["fallback_err"]
         print(detail, file=sys.stderr)
-        notify("Не удалось создать архив", detail[:420], "dialog-error")
+        err_key = "err_extract_title" if is_extract else "err_title"
+        notify(strings[err_key], detail[:420], "dialog-error")
         sys.exit(1)
-    print(archive)
-    notify("Архив создан", archive.name, "package-x-generic")
+    print(target)
+    ok_key = "ok_extract_title" if is_extract else "ok_title"
+    notify(strings[ok_key], target.name, "package-x-generic")

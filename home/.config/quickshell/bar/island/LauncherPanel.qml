@@ -88,10 +88,12 @@ ColumnLayout {
 
     function kindColour(kind: string): color {
         switch (kind) {
-        case "calculation": return Theme.green
+        case "calculation":
+        case "convert": return Theme.green
         case "action": return Theme.yellow
-        case "timer": return Theme.blue
-        case "window": return Theme.blue
+        case "timer":
+        case "window":
+        case "ssh": return Theme.blue
         default: return Theme.accent
         }
     }
@@ -124,6 +126,12 @@ ColumnLayout {
         if (entry && entry.kind === "clip" && entry.file
                 && (modifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
             Quickshell.execDetached(["imv", entry.file])
+            root.closed()
+            return
+        }
+        if (entry && entry.kind === "file" && entry.path
+                && (modifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
+            Quickshell.execDetached(["nautilus", "--select", entry.path])
             root.closed()
             return
         }
@@ -523,6 +531,47 @@ ColumnLayout {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             color: Theme.textMuted
+                        }
+                    }
+
+                    // Pin and remove actions on clipboard rows.
+                    Row {
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: row.modelData.kind === "clip"
+                        spacing: 8
+
+                        Text {
+                            visible: Boolean(row.modelData.pinned) || row.selected
+                            text: "󰐃"
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                            color: row.modelData.pinned ? Theme.accent : (pinMouse.containsMouse ? Theme.text : Theme.textMuted)
+
+                            MouseArea {
+                                id: pinMouse
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: ClipboardService.pin(row.modelData.id)
+                            }
+                        }
+
+                        Text {
+                            visible: row.selected
+                            text: "󰅖"
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                            color: forgetMouse.containsMouse ? Theme.red : Theme.textMuted
+
+                            MouseArea {
+                                id: forgetMouse
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: ClipboardService.forget(row.modelData.id)
+                            }
                         }
                     }
 

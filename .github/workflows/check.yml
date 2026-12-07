@@ -25,11 +25,11 @@ jobs:
       - name: Install Lua and zsh
         run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh
 
-      - name: Verify Python, Lua, zsh, bash, JSON and TOML syntax
+      - name: Verify Python, Lua, zsh, bash, JSON, TOML, XML and unit tests
         run: ./setup check
 
-      - name: Verify the diagnostics and panel recovery
-        run: python3 -m unittest discover -s tests -p test_doctor.py
+      - name: Verify Cajlatland Switcher engine tests
+        run: cargo test --locked --manifest-path home/.local/share/cajlatland-switcher/Cargo.toml
 
       - name: Build and verify the installer
         run: |

@@ -8,6 +8,7 @@ import json
 import locale
 import os
 from pathlib import Path, PurePosixPath
+import platform
 import re
 import shlex
 import shutil
@@ -18,51 +19,220 @@ import time
 
 SHELL_FILES = PurePosixPath(".config/quickshell")
 VERSION = r"(?:v)?[0-9][0-9A-Za-z.+_-]{0,80}"
+SUPPORTED_LANGS = ("en", "ru", "fr", "de", "es")
+
+HEADINGS = {
+    "en": "Cajlatland diagnostics",
+    "ru": "Диагностика Cajlatland",
+    "fr": "Diagnostics Cajlatland",
+    "de": "Cajlatland-Diagnose",
+    "es": "Diagnóstico de Cajlatland",
+}
+
 LABELS = {
-    "Cajlatland": "Cajlatland",
-    "Hyprland": "Hyprland",
-    "QuickShell": "QuickShell",
-    "Panel": "Панель",
-    "Shell files": "Файлы оболочки",
-    "Switcher": "Switcher",
-    "Screen sharing portal": "Портал демонстрации экрана",
-    "Audio": "Звук",
-    "Wi-Fi": "Wi-Fi",
-    "Bluetooth": "Bluetooth",
+    "ru": {
+        "Cajlatland": "Cajlatland",
+        "Hyprland": "Hyprland",
+        "QuickShell": "QuickShell",
+        "Panel": "Панель",
+        "Shell files": "Файлы оболочки",
+        "Switcher": "Switcher",
+        "Screen sharing portal": "Портал демонстрации экрана",
+        "Audio": "Звук",
+        "Wi-Fi": "Wi-Fi",
+        "Bluetooth": "Bluetooth",
+    },
+    "fr": {
+        "Cajlatland": "Cajlatland",
+        "Hyprland": "Hyprland",
+        "QuickShell": "QuickShell",
+        "Panel": "Panneau",
+        "Shell files": "Fichiers du shell",
+        "Switcher": "Switcher",
+        "Screen sharing portal": "Portail de partage d'écran",
+        "Audio": "Audio",
+        "Wi-Fi": "Wi-Fi",
+        "Bluetooth": "Bluetooth",
+    },
+    "de": {
+        "Cajlatland": "Cajlatland",
+        "Hyprland": "Hyprland",
+        "QuickShell": "QuickShell",
+        "Panel": "Leiste",
+        "Shell files": "Shell-Dateien",
+        "Switcher": "Switcher",
+        "Screen sharing portal": "Bildschirmfreigabe-Portal",
+        "Audio": "Audio",
+        "Wi-Fi": "WLAN",
+        "Bluetooth": "Bluetooth",
+    },
+    "es": {
+        "Cajlatland": "Cajlatland",
+        "Hyprland": "Hyprland",
+        "QuickShell": "QuickShell",
+        "Panel": "Panel",
+        "Shell files": "Archivos del shell",
+        "Switcher": "Switcher",
+        "Screen sharing portal": "Portal de compartición de pantalla",
+        "Audio": "Audio",
+        "Wi-Fi": "Wi-Fi",
+        "Bluetooth": "Bluetooth",
+    },
 }
+
 MESSAGES = {
-    "Version not recorded": "Установленная версия не записана",
-    "Program missing": "Программа не установлена",
-    "No active session": "Активный сеанс не найден",
-    "Choose a Hyprland session": "Запустите команду из нужного сеанса Hyprland",
-    "Running": "Запущено",
-    "Not running": "Не запущено",
-    "Not installed": "Не установлено",
-    "Failed": "Ошибка службы",
-    "Service inactive": "Служба не запущена",
-    "Service status unavailable": "Состояние службы недоступно",
-    "Enabled": "Включено",
-    "Disabled": "Выключено",
-    "No controller or service unavailable": "Нет адаптера или служба недоступна",
-    "Panel enabled": "Панель включена",
-    "No outputs found": "QuickShell не видит подключённых экранов",
-    "Configuration errors reported": "Hyprland сообщает об ошибках конфигурации",
-    "Panel hidden in settings": "Панель скрыта в настройках",
-    "Shell IPC did not answer": "QuickShell не ответил на запрос о панели",
-    "Panel files complete": "Все установленные файлы оболочки на месте",
-    "Missing shell files: {count}": "Отсутствуют файлы оболочки: {count}",
-    "Install manifest unavailable": "Список установленных файлов недоступен",
-    "Panel recovered": "Панель восстановлена",
-    "Run repair as the desktop user": "Запустите восстановление от имени пользователя рабочего стола",
-    "No matching copy for {count} files": "Для {count} файлов нет копии подходящей версии",
-    "Could not restore {count} files": "Не удалось восстановить файлов: {count}",
-    "Cannot recover without an active Hyprland session": "Для запуска панели нужен активный сеанс Hyprland",
-    "Could not start QuickShell": "Не удалось запустить QuickShell",
-    "Could not prove that the panel is enabled": "Не удалось подтвердить, что панель включена",
-    "Restored files: {count}": "Восстановлено файлов: {count}",
-    "To recover the panel: cajlatland doctor --repair-panel":
-        "Для восстановления панели: cajlatland doctor --repair-panel",
+    "ru": {
+        "Version not recorded": "Установленная версия не записана",
+        "Program missing": "Программа не установлена",
+        "No active session": "Активный сеанс не найден",
+        "Choose a Hyprland session": "Запустите команду из нужного сеанса Hyprland",
+        "Running": "Запущено",
+        "Not running": "Не запущено",
+        "Not installed": "Не установлено",
+        "Failed": "Ошибка службы",
+        "Service inactive": "Служба не запущена",
+        "Service status unavailable": "Состояние службы недоступно",
+        "Enabled": "Включено",
+        "Disabled": "Выключено",
+        "No controller or service unavailable": "Нет адаптера или служба недоступна",
+        "Panel enabled": "Панель включена",
+        "No outputs found": "QuickShell не видит подключённых экранов",
+        "Configuration errors reported": "Hyprland сообщает об ошибках конфигурации",
+        "Panel hidden in settings": "Панель скрыта в настройках",
+        "Shell IPC did not answer": "QuickShell не ответил на запрос о панели",
+        "Panel files complete": "Все установленные файлы оболочки на месте",
+        "Missing shell files: {count}": "Отсутствуют файлы оболочки: {count}",
+        "Install manifest unavailable": "Список установленных файлов недоступен",
+        "Panel recovered": "Панель восстановлена",
+        "Run repair as the desktop user": "Запустите восстановление от имени пользователя рабочего стола",
+        "No matching copy for {count} files": "Для {count} файлов нет копии подходящей версии",
+        "Could not restore {count} files": "Не удалось восстановить файлов: {count}",
+        "Cannot recover without an active Hyprland session": "Для запуска панели нужен активный сеанс Hyprland",
+        "Could not start QuickShell": "Не удалось запустить QuickShell",
+        "Could not prove that the panel is enabled": "Не удалось подтвердить, что панель включена",
+        "Restored files: {count}": "Восстановлено файлов: {count}",
+        "To recover the panel: cajlatland doctor --repair-panel":
+            "Для восстановления панели: cajlatland doctor --repair-panel",
+    },
+    "fr": {
+        "Version not recorded": "Version installée non enregistrée",
+        "Program missing": "Programme manquant",
+        "No active session": "Aucune session active",
+        "Choose a Hyprland session": "Exécutez la commande depuis une session Hyprland",
+        "Running": "En cours d'exécution",
+        "Not running": "Arrêté",
+        "Not installed": "Non installé",
+        "Failed": "Échec du service",
+        "Service inactive": "Service inactif",
+        "Service status unavailable": "État du service indisponible",
+        "Enabled": "Activé",
+        "Disabled": "Désactivé",
+        "No controller or service unavailable": "Aucun adaptateur ou service indisponible",
+        "Panel enabled": "Panneau activé",
+        "No outputs found": "Aucun écran détecté par QuickShell",
+        "Configuration errors reported": "Hyprland signale des erreurs de configuration",
+        "Panel hidden in settings": "Panneau masqué dans les paramètres",
+        "Shell IPC did not answer": "L'IPC du shell n'a pas répondu",
+        "Panel files complete": "Tous les fichiers du shell sont présents",
+        "Missing shell files: {count}": "Fichiers du shell manquants : {count}",
+        "Install manifest unavailable": "Manifeste d'installation indisponible",
+        "Panel recovered": "Panneau restauré",
+        "Run repair as the desktop user": "Exécutez la réparation en tant qu'utilisateur de la session",
+        "No matching copy for {count} files": "Aucune copie correspondante pour {count} fichiers",
+        "Could not restore {count} files": "Impossible de restaurer {count} fichiers",
+        "Cannot recover without an active Hyprland session": "Impossible de réparer sans session Hyprland active",
+        "Could not start QuickShell": "Impossible de démarrer QuickShell",
+        "Could not prove that the panel is enabled": "Impossible de confirmer que le panneau est activé",
+        "Restored files: {count}": "Fichiers restaurés : {count}",
+        "To recover the panel: cajlatland doctor --repair-panel":
+            "Pour restaurer le panneau : cajlatland doctor --repair-panel",
+    },
+    "de": {
+        "Version not recorded": "Installierte Version nicht erfasst",
+        "Program missing": "Programm fehlt",
+        "No active session": "Keine aktive Sitzung",
+        "Choose a Hyprland session": "Befehl in der gewünschten Hyprland-Sitzung ausführen",
+        "Running": "Läuft",
+        "Not running": "Nicht aktiv",
+        "Not installed": "Nicht installiert",
+        "Failed": "Dienst fehlgeschlagen",
+        "Service inactive": "Dienst inaktiv",
+        "Service status unavailable": "Dienststatus nicht verfügbar",
+        "Enabled": "Aktiviert",
+        "Disabled": "Deaktiviert",
+        "No controller or service unavailable": "Kein Adapter oder Dienst nicht verfügbar",
+        "Panel enabled": "Leiste aktiviert",
+        "No outputs found": "QuickShell erkennt keine Bildschirme",
+        "Configuration errors reported": "Hyprland meldet Konfigurationsfehler",
+        "Panel hidden in settings": "Leiste in den Einstellungen ausgeblendet",
+        "Shell IPC did not answer": "Shell-IPC hat nicht geantwortet",
+        "Panel files complete": "Alle Shell-Dateien sind vorhanden",
+        "Missing shell files: {count}": "Fehlende Shell-Dateien: {count}",
+        "Install manifest unavailable": "Installationsmanifest nicht verfügbar",
+        "Panel recovered": "Leiste wiederhergestellt",
+        "Run repair as the desktop user": "Reparatur als Desktop-Benutzer ausführen",
+        "No matching copy for {count} files": "Keine passende Kopie für {count} Dateien",
+        "Could not restore {count} files": "{count} Dateien konnten nicht wiederhergestellt werden",
+        "Cannot recover without an active Hyprland session": "Wiederherstellung erfordert eine aktive Hyprland-Sitzung",
+        "Could not start QuickShell": "QuickShell konnte nicht gestartet werden",
+        "Could not prove that the panel is enabled": "Konnte nicht bestätigen, dass die Leiste aktiv ist",
+        "Restored files: {count}": "Wiederhergestellte Dateien: {count}",
+        "To recover the panel: cajlatland doctor --repair-panel":
+            "Leiste wiederherstellen: cajlatland doctor --repair-panel",
+    },
+    "es": {
+        "Version not recorded": "Versión instalada no registrada",
+        "Program missing": "Programa no encontrado",
+        "No active session": "No hay sesión activa",
+        "Choose a Hyprland session": "Ejecuta el comando desde una sesión de Hyprland",
+        "Running": "En ejecución",
+        "Not running": "Detenido",
+        "Not installed": "No instalado",
+        "Failed": "Error del servicio",
+        "Service inactive": "Servicio inactivo",
+        "Service status unavailable": "Estado del servicio no disponible",
+        "Enabled": "Activado",
+        "Disabled": "Desactivado",
+        "No controller or service unavailable": "Sin adaptador o servicio no disponible",
+        "Panel enabled": "Panel activado",
+        "No outputs found": "QuickShell no detecta pantallas conectadas",
+        "Configuration errors reported": "Hyprland informa de errores de configuración",
+        "Panel hidden in settings": "Panel oculto en los ajustes",
+        "Shell IPC did not answer": "El IPC del shell no respondió",
+        "Panel files complete": "Todos los archivos del shell están completos",
+        "Missing shell files: {count}": "Faltan archivos del shell: {count}",
+        "Install manifest unavailable": "Manifiesto de instalación no disponible",
+        "Panel recovered": "Panel recuperado",
+        "Run repair as the desktop user": "Ejecuta la reparación como el usuario del escritorio",
+        "No matching copy for {count} files": "No hay copia coincidente para {count} archivos",
+        "Could not restore {count} files": "No se pudieron restaurar {count} archivos",
+        "Cannot recover without an active Hyprland session": "No se puede recuperar sin una sesión activa de Hyprland",
+        "Could not start QuickShell": "No se pudo iniciar QuickShell",
+        "Could not prove that the panel is enabled": "No se pudo confirmar que el panel esté activado",
+        "Restored files: {count}": "Archivos restaurados: {count}",
+        "To recover the panel: cajlatland doctor --repair-panel":
+            "Para recuperar el panel: cajlatland doctor --repair-panel",
+    },
 }
+
+
+def detect_language():
+    state_root = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    settings_file = state_root / "quickshell" / "settings.json"
+    try:
+        lang = str(json.loads(settings_file.read_text(encoding="utf-8")).get("language", "")).strip().lower()
+        if lang in SUPPORTED_LANGS:
+            return lang
+    except (OSError, ValueError):
+        pass
+    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        raw = os.environ.get(var, "")
+        code = raw.split(".")[0].split("_")[0].split("-")[0].lower()
+        if code in SUPPORTED_LANGS:
+            return code
+    default_language = locale.getlocale()[0] or ""
+    code = default_language.split("_")[0].lower()
+    return code if code in SUPPORTED_LANGS else "en"
 
 
 def run(*command, env=None, timeout=2, binary=False):
@@ -92,13 +262,56 @@ def read_lines(path):
         return []
 
 
+def detect_hardware():
+    def read_sys(path):
+        try:
+            return Path(path).read_text(encoding="utf-8", errors="ignore").strip()
+        except OSError:
+            return ""
+
+    gpus = []
+    for card in sorted(Path("/sys/class/drm").glob("card[0-9]/device/vendor")):
+        vendor = read_sys(card).lower()
+        name = {"0x10de": "nvidia", "0x8086": "intel", "0x1002": "amd"}.get(vendor)
+        if name and name not in gpus:
+            gpus.append(name)
+
+    dmi = " ".join(read_sys(p).lower() for p in (
+        "/sys/class/dmi/id/sys_vendor",
+        "/sys/class/dmi/id/product_name",
+        "/sys/class/dmi/id/board_vendor",
+        "/sys/hypervisor/type",
+    ))
+    is_vm = any(m in dmi for m in ("qemu", "kvm", "virtualbox", "innotek", "vmware", "bochs", "parallels", "xen", "hyper-v"))
+    has_battery = any(
+        Path(f"/sys/class/power_supply/{name}/capacity").exists()
+        for name in ("BAT0", "BAT1", "BAT2", "BATT", "macsmc-battery", "qcom-battmgr-bat")
+    )
+    touchpad = False
+    for cap in Path("/sys/class/input").glob("event*/device/name"):
+        if "touchpad" in read_sys(cap).lower() or "trackpad" in read_sys(cap).lower():
+            touchpad = True
+            break
+
+    wall = "awww" if shutil.which("awww") else ("swww" if shutil.which("swww") else "")
+    return {
+        "arch": platform.machine(),
+        "form_factor": "vm" if is_vm else ("laptop" if has_battery else "desktop"),
+        "vm": is_vm,
+        "gpu": gpus,
+        "battery": has_battery,
+        "touchpad": touchpad,
+        "wallpaper_daemon": wall,
+    }
+
+
 def checksum(data):
     return hashlib.sha256(data).hexdigest()
 
 
 class Doctor:
     def __init__(self, language):
-        self.language = language
+        self.language = language if language in SUPPORTED_LANGS else "en"
         self.home = Path.home().resolve()
         state = os.environ.get("XDG_STATE_HOME") or self.home / ".local/state"
         self.state = Path(state) / "cajlatland"
@@ -111,7 +324,8 @@ class Doctor:
         self.instance, self.multiple = self.find_session()
 
     def translate(self, message, **values):
-        localized = MESSAGES.get(message, message) if self.language == "ru" else message
+        table = MESSAGES.get(self.language, {})
+        localized = table.get(message, message)
         return localized.format(**values)
 
     def find_session(self):
@@ -154,9 +368,10 @@ class Doctor:
 
     def report(self):
         rows = []
+        labels = LABELS.get(self.language, {})
 
         def add(name, status, message, version="", **values):
-            rows.append({"name": LABELS[name] if self.language == "ru" else name,
+            rows.append({"name": labels.get(name, name),
                          "status": status, "message": self.translate(message, **values),
                          "version": version})
 
@@ -225,11 +440,12 @@ class Doctor:
 
         # Keep command output, display/host identifiers, profile names and paths
         # out of support reports. Only version tokens and these fixed messages leave.
-        heading = "Диагностика Cajlatland" if self.language == "ru" else "Cajlatland diagnostics"
+        heading = HEADINGS.get(self.language, HEADINGS["en"])
         report = "\n".join([heading] + [
             " · ".join(row[key] for key in ("name", "version", "message") if row[key]) for row in rows
         ])
         return {"ok": True, "checks": rows, "report": report,
+                "hardware": detect_hardware(),
                 "needsRepair": bool(missing or not running or panel.get("hidden") is True)}
 
     def find_copy(self, rel, digest):
@@ -347,10 +563,9 @@ def main():
     parser = argparse.ArgumentParser(prog="cajlatland doctor")
     parser.add_argument("--json", action="store_true", help="print machine-readable diagnostics")
     parser.add_argument("--repair-panel", action="store_true", help="restore missing files and show the panel")
-    parser.add_argument("--language", choices=("en", "ru"))
+    parser.add_argument("--language", choices=SUPPORTED_LANGS)
     options = parser.parse_args()
-    default_language = locale.getlocale()[0] or ""
-    doctor = Doctor(options.language or ("ru" if default_language.startswith("ru") else "en"))
+    doctor = Doctor(options.language or detect_language())
     result = doctor.repair_panel() if options.repair_panel else doctor.report()
     if options.json:
         print(json.dumps(result, ensure_ascii=False))

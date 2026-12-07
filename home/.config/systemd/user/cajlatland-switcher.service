@@ -6,4 +6,7 @@ After=graphical-session-pre.target
 
 [Service]
 ExecStart=%h/.local/bin/cajlatland-switcher daemon
+UMask=0077
+Restart=on-failure
+RestartSec=2
 LimitCORE=0

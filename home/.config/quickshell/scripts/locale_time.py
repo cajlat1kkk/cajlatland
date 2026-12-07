@@ -28,30 +28,159 @@ import shutil
 import subprocess
 import sys
 
+SUPPORTED_LANGS = ("en", "ru", "fr", "de", "es")
+
 TIMEZONES = [
-    {"id": "Europe/Kaliningrad", "label": "Калининград (UTC+2)"},
-    {"id": "Europe/Moscow", "label": "Москва (UTC+3)"},
-    {"id": "Europe/Samara", "label": "Самара (UTC+4)"},
-    {"id": "Asia/Yekaterinburg", "label": "Екатеринбург (UTC+5)"},
-    {"id": "Asia/Omsk", "label": "Омск (UTC+6)"},
-    {"id": "Asia/Novosibirsk", "label": "Новосибирск (UTC+7)"},
-    {"id": "Asia/Krasnoyarsk", "label": "Красноярск (UTC+7)"},
-    {"id": "Asia/Irkutsk", "label": "Иркутск (UTC+8)"},
-    {"id": "Asia/Yakutsk", "label": "Якутск (UTC+9)"},
-    {"id": "Asia/Vladivostok", "label": "Владивосток (UTC+10)"},
-    {"id": "Asia/Magadan", "label": "Магадан (UTC+11)"},
-    {"id": "Asia/Kamchatka", "label": "Камчатка (UTC+12)"},
-    {"id": "UTC", "label": "UTC"},
-    {"id": "Europe/London", "label": "Лондон (UTC+0)"},
-    {"id": "Europe/Berlin", "label": "Берлин (UTC+1)"},
-    {"id": "America/New_York", "label": "Нью-Йорк (UTC-5)"},
+    ("UTC", "", {
+        "en": "UTC", "ru": "UTC", "fr": "UTC", "de": "UTC", "es": "UTC",
+    }),
+    ("Europe/London", "UTC+0", {
+        "en": "London", "ru": "Лондон", "fr": "Londres", "de": "London", "es": "Londres",
+    }),
+    ("Europe/Paris", "UTC+1", {
+        "en": "Paris", "ru": "Париж", "fr": "Paris", "de": "Paris", "es": "París",
+    }),
+    ("Europe/Berlin", "UTC+1", {
+        "en": "Berlin", "ru": "Берлин", "fr": "Berlin", "de": "Berlin", "es": "Berlín",
+    }),
+    ("Europe/Madrid", "UTC+1", {
+        "en": "Madrid", "ru": "Мадрид", "fr": "Madrid", "de": "Madrid", "es": "Madrid",
+    }),
+    ("Europe/Kaliningrad", "UTC+2", {
+        "en": "Kaliningrad", "ru": "Калининград", "fr": "Kaliningrad", "de": "Kaliningrad", "es": "Kaliningrado",
+    }),
+    ("Europe/Moscow", "UTC+3", {
+        "en": "Moscow", "ru": "Москва", "fr": "Moscou", "de": "Moskau", "es": "Moscú",
+    }),
+    ("Europe/Samara", "UTC+4", {
+        "en": "Samara", "ru": "Самара", "fr": "Samara", "de": "Samara", "es": "Samara",
+    }),
+    ("Asia/Yekaterinburg", "UTC+5", {
+        "en": "Yekaterinburg", "ru": "Екатеринбург", "fr": "Iekaterinbourg", "de": "Jekaterinburg", "es": "Ekaterimburgo",
+    }),
+    ("Asia/Omsk", "UTC+6", {
+        "en": "Omsk", "ru": "Омск", "fr": "Omsk", "de": "Omsk", "es": "Omsk",
+    }),
+    ("Asia/Novosibirsk", "UTC+7", {
+        "en": "Novosibirsk", "ru": "Новосибирск", "fr": "Novossibirsk", "de": "Nowosibirsk", "es": "Novosibirsk",
+    }),
+    ("Asia/Krasnoyarsk", "UTC+7", {
+        "en": "Krasnoyarsk", "ru": "Красноярск", "fr": "Krasnoïarsk", "de": "Krasnojarsk", "es": "Krasnoyarsk",
+    }),
+    ("Asia/Irkutsk", "UTC+8", {
+        "en": "Irkutsk", "ru": "Иркутск", "fr": "Irkoutsk", "de": "Irkutsk", "es": "Irkutsk",
+    }),
+    ("Asia/Yakutsk", "UTC+9", {
+        "en": "Yakutsk", "ru": "Якутск", "fr": "Iakoutsk", "de": "Jakutsk", "es": "Yakutsk",
+    }),
+    ("Asia/Tokyo", "UTC+9", {
+        "en": "Tokyo", "ru": "Токио", "fr": "Tokyo", "de": "Tokio", "es": "Tokio",
+    }),
+    ("Asia/Vladivostok", "UTC+10", {
+        "en": "Vladivostok", "ru": "Владивосток", "fr": "Vladivostok", "de": "Wladiwostok", "es": "Vladivostok",
+    }),
+    ("Asia/Magadan", "UTC+11", {
+        "en": "Magadan", "ru": "Магадан", "fr": "Magadan", "de": "Magadan", "es": "Magadán",
+    }),
+    ("Asia/Kamchatka", "UTC+12", {
+        "en": "Kamchatka", "ru": "Камчатка", "fr": "Kamtchatka", "de": "Kamtschatka", "es": "Kamchatka",
+    }),
+    ("America/New_York", "UTC-5", {
+        "en": "New York", "ru": "Нью-Йорк", "fr": "New York", "de": "New York", "es": "Nueva York",
+    }),
+    ("America/Los_Angeles", "UTC-8", {
+        "en": "Los Angeles", "ru": "Лос-Анджелес", "fr": "Los Angeles", "de": "Los Angeles", "es": "Los Ángeles",
+    }),
 ]
 
 LOCALES = [
-    {"id": "ru_RU.UTF-8", "label": "Русский (ru_RU.UTF-8)"},
     {"id": "en_US.UTF-8", "label": "English (en_US.UTF-8)"},
+    {"id": "ru_RU.UTF-8", "label": "Русский (ru_RU.UTF-8)"},
+    {"id": "fr_FR.UTF-8", "label": "Français (fr_FR.UTF-8)"},
+    {"id": "de_DE.UTF-8", "label": "Deutsch (de_DE.UTF-8)"},
     {"id": "es_ES.UTF-8", "label": "Español (es_ES.UTF-8)"},
 ]
+
+ERRORS = {
+    "en": {
+        "not_generated": "Locale {loc} is not generated (enable it in /etc/locale.gen and run locale-gen)",
+        "no_localectl": "localectl not found",
+        "no_timedatectl": "timedatectl not found",
+        "bad_stamp": "Expected YYYY-MM-DD HH:MM:SS",
+    },
+    "ru": {
+        "not_generated": "Локаль {loc} не сгенерирована (включите её в /etc/locale.gen и выполните locale-gen)",
+        "no_localectl": "localectl не найден",
+        "no_timedatectl": "timedatectl не найден",
+        "bad_stamp": "Ожидается формат ГГГГ-ММ-ДД ЧЧ:ММ:СС",
+    },
+    "fr": {
+        "not_generated": "La locale {loc} n'est pas générée (activez-la dans /etc/locale.gen puis exécutez locale-gen)",
+        "no_localectl": "localectl introuvable",
+        "no_timedatectl": "timedatectl introuvable",
+        "bad_stamp": "Format attendu : AAAA-MM-JJ HH:MM:SS",
+    },
+    "de": {
+        "not_generated": "Locale {loc} ist nicht generiert (in /etc/locale.gen aktivieren und locale-gen ausführen)",
+        "no_localectl": "localectl nicht gefunden",
+        "no_timedatectl": "timedatectl nicht gefunden",
+        "bad_stamp": "Erwartet: JJJJ-MM-TT HH:MM:SS",
+    },
+    "es": {
+        "not_generated": "La configuración regional {loc} no está generada (actívala en /etc/locale.gen y ejecuta locale-gen)",
+        "no_localectl": "localectl no encontrado",
+        "no_timedatectl": "timedatectl no encontrado",
+        "bad_stamp": "Se esperaba AAAA-MM-DD HH:MM:SS",
+    },
+}
+
+
+def detect_language():
+    env_lang = os.environ.get("CAJLATLAND_LANGUAGE", "").strip().lower()
+    if env_lang in SUPPORTED_LANGS:
+        return env_lang
+    state_dir = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    settings_file = os.path.join(state_dir, "quickshell", "settings.json")
+    try:
+        with open(settings_file, encoding="utf-8") as handle:
+            lang = str(json.load(handle).get("language", "")).strip().lower()
+            if lang in SUPPORTED_LANGS:
+                return lang
+    except (OSError, ValueError):
+        pass
+    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        raw = os.environ.get(var, "")
+        code = raw.split(".")[0].split("_")[0].split("-")[0].lower()
+        if code in SUPPORTED_LANGS:
+            return code
+    return "en"
+
+
+def localized_timezones(lang, current_tz):
+    items = []
+    seen = set()
+    for tz_id, offset, names in TIMEZONES:
+        city = names.get(lang, names["en"])
+        label = f"{city} ({offset})" if offset else city
+        items.append({"id": tz_id, "label": label})
+        seen.add(tz_id)
+    if current_tz and current_tz not in seen:
+        items.insert(0, {"id": current_tz, "label": current_tz})
+    return items
+
+
+def locale_generated(loc):
+    if not shutil.which("locale"):
+        return True
+    try:
+        res = subprocess.run(["locale", "-a"], capture_output=True, text=True, timeout=3, check=False)
+        if res.returncode != 0:
+            return True
+    except (OSError, subprocess.SubprocessError):
+        return True
+    target = loc.replace(".UTF-8", ".utf8").lower()
+    available = {line.strip().replace(".UTF-8", ".utf8").lower() for line in res.stdout.splitlines() if line.strip()}
+    return target in available
 
 
 def get_locale():
@@ -99,13 +228,14 @@ def get_ntp():
     return True
 
 
-def state(error=""):
+def state(error="", lang="en"):
+    tz = get_timezone()
     return {
         "locale": get_locale(),
         "availableLocales": LOCALES,
-        "timezone": get_timezone(),
+        "timezone": tz,
         "ntp": get_ntp(),
-        "timezones": TIMEZONES,
+        "timezones": localized_timezones(lang, tz),
         "error": error,
     }
 
@@ -126,6 +256,8 @@ def run_privileged(cmd):
 
 
 def main():
+    lang = detect_language()
+    errs = ERRORS[lang]
     action = sys.argv[1] if len(sys.argv) > 1 else "get"
     error = ""
 
@@ -133,35 +265,37 @@ def main():
         pass
     elif action == "set-locale" and len(sys.argv) >= 3:
         loc = sys.argv[2]
-        if shutil.which("localectl"):
+        if not locale_generated(loc):
+            error = errs["not_generated"].format(loc=loc)
+        elif shutil.which("localectl"):
             error = run_privileged(["localectl", "set-locale", f"LANG={loc}"])
         else:
-            error = "localectl not found"
+            error = errs["no_localectl"]
     elif action == "set-timezone" and len(sys.argv) >= 3:
         tz = sys.argv[2]
         if shutil.which("timedatectl"):
             error = run_privileged(["timedatectl", "set-timezone", tz])
         else:
-            error = "timedatectl not found"
+            error = errs["no_timedatectl"]
     elif action == "set-ntp" and len(sys.argv) >= 3:
         val = "true" if sys.argv[2].lower() in ("true", "1", "yes") else "false"
         if shutil.which("timedatectl"):
             error = run_privileged(["timedatectl", "set-ntp", val])
         else:
-            error = "timedatectl not found"
+            error = errs["no_timedatectl"]
     elif action == "set-time" and len(sys.argv) >= 3:
         stamp = sys.argv[2].strip()
         if not re.match(r"^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$", stamp):
-            error = "Expected YYYY-MM-DD HH:MM:SS"
+            error = errs["bad_stamp"]
         elif shutil.which("timedatectl"):
             error = run_privileged(["timedatectl", "set-time", stamp])
         else:
-            error = "timedatectl not found"
+            error = errs["no_timedatectl"]
     else:
         sys.stderr.write("Usage: locale_time.py [get | set-locale <loc> | set-timezone <tz> | set-ntp <bool> | set-time <stamp>]\n")
         sys.exit(1)
 
-    print(json.dumps(state(error)))
+    print(json.dumps(state(error, lang), ensure_ascii=False))
 
 
 if __name__ == "__main__":

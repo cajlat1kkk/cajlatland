@@ -50,6 +50,20 @@ QtObject {
         { id: "emoji",     prefix: SettingsService.launcherPrefix("emoji"),
           label: Tr.t("Emoji"), icon: "󰇲",
           hint: Tr.t("Copy an emoji"), empty: Tr.t("No emoji by that name") },
+        { id: "files",     prefix: SettingsService.launcherPrefix("files"),
+          label: Tr.t("Files"), icon: "󰉋",
+          hint: Tr.t("Search files in home"), empty: Tr.t("Type a file or folder name") },
+        { id: "convert",   prefix: SettingsService.launcherPrefix("convert"),
+          label: Tr.t("Convert"), icon: "󰆤",
+          hint: Tr.t("Units, currencies, temperatures, colours"),
+          empty: Tr.t("Try 150 usd to eur, 32 c in f, or #0a84ff") },
+        { id: "ssh",       prefix: SettingsService.launcherPrefix("ssh"),
+          label: Tr.t("SSH"), icon: "󰣀",
+          hint: Tr.t("Connect to a host from ~/.ssh/config"), empty: Tr.t("No SSH hosts found") },
+        { id: "web",       prefix: SettingsService.launcherPrefix("web"),
+          label: Tr.t("Web bangs"), icon: "󰖟",
+          hint: Tr.t("arch, aur, gh, yt, wiki, g, or a query"),
+          empty: Tr.t("Type a bang like gh quickshell or a search") },
         { id: "apps",      prefix: "",  label: Tr.t("Apps"), icon: "󰀻",
           hint: Tr.t("Search applications"),
           empty: Tr.t("No application matches. Type %1 for what the shell itself can do.").arg(SettingsService.launcherPrefix("desk")) }
@@ -157,6 +171,96 @@ QtObject {
     readonly property var arithmetic: /^[0-9+\-*/(). %]+$/
 
     property var applications: []
+    property var fileResults: []
+    property var convertResults: []
+    property var sshHosts: []
+    property bool sshLoaded: false
+
+    readonly property string helperScript: Quickshell.shellPath("scripts/launcher_helper.py")
+
+    readonly property Process fileProcess: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text)
+                    root.fileResults = Array.isArray(parsed) ? parsed : []
+                } catch (err) {
+                    root.fileResults = []
+                }
+            }
+        }
+    }
+
+    readonly property Process convertProcess: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text)
+                    root.convertResults = Array.isArray(parsed) ? parsed : []
+                } catch (err) {
+                    root.convertResults = []
+                }
+            }
+        }
+    }
+
+    readonly property Process sshProcess: Process {
+        command: ["python3", root.helperScript, "ssh"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text)
+                    root.sshHosts = Array.isArray(parsed) ? parsed : []
+                } catch (err) {
+                    root.sshHosts = []
+                }
+                root.sshLoaded = true
+            }
+        }
+    }
+
+    readonly property Timer helperDebounce: Timer {
+        interval: 120
+        onTriggered: root.runHelperQuery()
+    }
+
+    onQueryChanged: {
+        const mode = root.modeFor(root.query)
+        const term = root.termFor(root.query)
+        if (mode.id === "files") {
+            if (term === "") {
+                root.helperDebounce.stop()
+                root.fileResults = []
+            } else {
+                root.helperDebounce.restart()
+            }
+        } else if (mode.id === "convert") {
+            if (term === "") {
+                root.helperDebounce.stop()
+                root.convertResults = []
+            } else {
+                root.helperDebounce.restart()
+            }
+        } else if (mode.id === "ssh" && !root.sshLoaded && !root.sshProcess.running) {
+            root.sshProcess.running = true
+        }
+    }
+
+    function runHelperQuery(): void {
+        const mode = root.modeFor(root.query)
+        const term = root.termFor(root.query)
+        if (!term)
+            return
+        if (mode.id === "files") {
+            root.fileProcess.running = false
+            root.fileProcess.command = ["python3", root.helperScript, "files", term, String(root.maxResults)]
+            root.fileProcess.running = true
+        } else if (mode.id === "convert") {
+            root.convertProcess.running = false
+            root.convertProcess.command = ["python3", root.helperScript, "convert", term]
+            root.convertProcess.running = true
+        }
+    }
 
     // ── LAUNCH HISTORY ──────────────────────────────────────────────────────
     //
@@ -259,6 +363,14 @@ QtObject {
             return root.clipboard(term)
         case "emoji":
             return root.emoji(term)
+        case "files":
+            return root.files(raw)
+        case "convert":
+            return root.convert(raw)
+        case "ssh":
+            return root.ssh(term)
+        case "web":
+            return root.web(raw)
         }
 
         // A sum typed without the calculator's prefix, first. It needs a
@@ -442,6 +554,7 @@ QtObject {
                 kind: "clip", id: entry.key, icon: "󰅍",
                 name: ClipboardService.title(entry),
                 subtitle: ClipboardService.describe(entry),
+                pinned: Boolean(entry.pinned),
                 // Images show a thumbnail instead of a glyph, and can be
                 // opened in imv.
                 picture: entry.kind === "image" ? `file://${entry.file}` : "",
@@ -460,6 +573,89 @@ QtObject {
             kind: "emoji", id: item.glyph, icon: "", item: item,
             glyph: EmojiService.glyphOf(item), name: item.name, subtitle: ""
         }))
+    }
+
+    function files(term: string): var {
+        if (!term.trim())
+            return []
+        return root.fileResults.slice(0, root.maxResults).map(item => ({
+            kind: "file",
+            id: item.path,
+            icon: item.isDir ? "󰉋" : "󰈔",
+            name: item.name,
+            subtitle: item.folder,
+            path: item.path,
+            isDir: Boolean(item.isDir)
+        }))
+    }
+
+    function convert(term: string): var {
+        if (!term.trim())
+            return []
+        return root.convertResults.map(item => ({
+            kind: "convert",
+            id: item.result,
+            icon: "󰆤",
+            name: item.result,
+            subtitle: Tr.t("%1  ·  Enter copies it").arg(item.detail)
+        }))
+    }
+
+    function ssh(term: string): var {
+        const list = []
+        for (const row of root.sshHosts) {
+            if (list.length >= root.maxResults)
+                break
+            const hay = `${row.host} ${row.hostname} ${row.user}`.toLowerCase()
+            if (term !== "" && !hay.includes(term))
+                continue
+            const target = [row.user, row.hostname || row.host].filter(Boolean).join("@")
+            list.push({
+                kind: "ssh",
+                id: row.host,
+                icon: "󰣀",
+                name: row.host,
+                subtitle: target
+            })
+        }
+        return list
+    }
+
+    readonly property var webBangs: ([
+        { key: "arch", label: "ArchWiki", url: "https://wiki.archlinux.org/index.php?search=" },
+        { key: "aur",  label: "AUR",      url: "https://aur.archlinux.org/packages?K=" },
+        { key: "gh",   label: "GitHub",   url: "https://github.com/search?q=" },
+        { key: "yt",   label: "YouTube",  url: "https://www.youtube.com/results?search_query=" },
+        { key: "wiki", label: "Wikipedia",url: "https://en.wikipedia.org/wiki/Special:Search?search=" },
+        { key: "g",    label: "Google",   url: "https://www.google.com/search?q=" },
+        { key: "ddg",  label: "DuckDuckGo", url: "https://duckduckgo.com/?q=" }
+    ])
+
+    function web(raw: string): var {
+        const trimmed = raw.trim()
+        if (!trimmed)
+            return root.webBangs.map(b => ({
+                kind: "mode", id: b.key, icon: "󰖟",
+                name: `${b.key} · ${b.label}`, subtitle: Tr.t("Type after the prefix to search"),
+                sigil: `${SettingsService.launcherPrefix("web")}${b.key} `
+            }))
+        const parts = trimmed.split(/\s+/)
+        const first = parts[0].toLowerCase()
+        const bang = root.webBangs.find(b => b.key === first)
+        if (bang && parts.length > 1) {
+            const q = parts.slice(1).join(" ")
+            return [{
+                kind: "web", id: bang.key, icon: "󰖟",
+                name: `${bang.label}: ${q}`, subtitle: bang.url,
+                url: bang.url + encodeURIComponent(q)
+            }]
+        }
+        const searchUrl = SettingsService.launcherSearchUrl || "https://duckduckgo.com/?q="
+        return [{
+            kind: "web", id: "search", icon: "󰖟",
+            name: Tr.t("Search %1").arg(trimmed), subtitle: searchUrl,
+            url: searchUrl + encodeURIComponent(trimmed)
+        }]
     }
 
     // Open windows filtered by title or class. The client list is loaded when
@@ -521,8 +717,14 @@ QtObject {
             TimerService.start(entry.milliseconds, entry.subtitle ?? "")
         else if (entry.kind === "window")
             HyprlandService.focusWindow(entry.id)
-        else if (entry.kind === "calculation")
+        else if (entry.kind === "calculation" || entry.kind === "convert")
             root.copy(entry.name)
+        else if (entry.kind === "file")
+            Quickshell.execDetached(["xdg-open", entry.path])
+        else if (entry.kind === "ssh")
+            Quickshell.execDetached(["kitty", "ssh", entry.id])
+        else if (entry.kind === "web")
+            Qt.openUrlExternally(entry.url)
         else if (entry.kind === "clip")
             ClipboardService.copy(entry.id)
         else if (entry.kind === "emoji")

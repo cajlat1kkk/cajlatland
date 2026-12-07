@@ -373,8 +373,8 @@ SettingsSection {
 
             FileDialog {
                 id: lockPictureDialog
-                title: "Обои экрана блокировки"
-                nameFilters: ["Изображения (*.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG *.WEBP)"]
+                title: Tr.t("Lock screen wallpaper")
+                nameFilters: [Tr.t("Images") + " (*.png *.jpg *.jpeg *.webp *.PNG *.JPG *.JPEG *.WEBP)"]
                 onAccepted: {
                     lockPictureImport.command = ["python3", Quickshell.shellPath("scripts/import_wallpaper.py"), selectedFile.toString()]
                     lockPictureImport.running = true
@@ -400,13 +400,13 @@ SettingsSection {
             SettingRow {
                 id: lockChoice
                 property string error: ""
-                label: "Обои экрана блокировки"
-                reading: error || (SettingsService.lockWallpaper.split("/").pop() || "Как на рабочем столе")
+                label: Tr.t("Lock screen wallpaper")
+                reading: error || (SettingsService.lockWallpaper.split("/").pop() || Tr.t("Same as desktop"))
                 Row {
                     spacing: 6
                     PillButton {
-                        text: "Как на рабочем столе"
-                        implicitWidth: 174
+                        text: Tr.t("Same as desktop")
+                        horizontalPadding: 14
                         implicitHeight: 30
                         enabled: !lockPictureImport.running
                         onClicked: {
@@ -416,8 +416,8 @@ SettingsSection {
                         }
                     }
                     PillButton {
-                        text: "Выбрать файл"
-                        implicitWidth: 118
+                        text: Tr.t("Choose file")
+                        horizontalPadding: 14
                         implicitHeight: 30
                         enabled: !lockPictureImport.running
                         onClicked: lockPictureDialog.open()

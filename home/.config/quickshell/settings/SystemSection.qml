@@ -7,9 +7,12 @@
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
+import QtCore
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 import "../theme"
 import "../services"
@@ -20,6 +23,69 @@ import "../components"
 // machine: language, hardware and the colophon.
 SettingsSection {
     id: root
+
+    property string backupStatus: ""
+    property bool backupError: false
+
+    function localFile(url: var): string {
+        const text = String(url)
+        return text.startsWith("file://") ? decodeURIComponent(text.slice(7)) : text
+    }
+
+    Process {
+        id: backupProcess
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const data = JSON.parse(text)
+                    if (data.ok) {
+                        root.backupError = false
+                        root.backupStatus = data.count !== undefined
+                            ? Tr.t("Exported %1 files").arg(data.count)
+                            : Tr.t("Restored %1 files").arg(data.restored ?? 0)
+                    } else {
+                        root.backupError = true
+                        root.backupStatus = data.error || Tr.t("Backup failed")
+                    }
+                } catch (err) {
+                    root.backupError = true
+                    root.backupStatus = Tr.t("Backup failed")
+                }
+            }
+        }
+    }
+
+    FileDialog {
+        id: backupExportDialog
+        title: Tr.t("Export backup")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "tar.gz"
+        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+        nameFilters: [Tr.t("Backup archives (*.tar.gz)")]
+        onAccepted: {
+            const path = root.localFile(backupExportDialog.selectedFile)
+            if (!path)
+                return
+            root.backupStatus = ""
+            backupProcess.command = [Quickshell.env("HOME") + "/.local/bin/cajlatland", "backup", "export", path]
+            backupProcess.running = true
+        }
+    }
+
+    FileDialog {
+        id: backupImportDialog
+        title: Tr.t("Restore backup")
+        currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+        nameFilters: [Tr.t("Backup archives (*.tar.gz)")]
+        onAccepted: {
+            const path = root.localFile(backupImportDialog.selectedFile)
+            if (!path)
+                return
+            root.backupStatus = ""
+            backupProcess.command = [Quickshell.env("HOME") + "/.local/bin/cajlatland", "backup", "import", path]
+            backupProcess.running = true
+        }
+    }
 
     property string tab: "profiles"
 
@@ -166,6 +232,36 @@ SettingsSection {
                 }
             }
         }
+
+        SettingGroup {
+            title: Tr.t("Backup & restore")
+            note: Tr.t("Save or restore your settings, profiles, notes, tasks, and switcher dictionary as a single archive.")
+
+            SettingRow {
+                label: Tr.t("Archive")
+                reading: root.backupStatus || "~/.local/state/quickshell · switcher"
+
+                Row {
+                    spacing: 8
+
+                    PillButton {
+                        text: Tr.t("Export")
+                        icon: "󰈇"
+                        implicitHeight: 30
+                        enabled: !backupProcess.running
+                        onClicked: backupExportDialog.open()
+                    }
+
+                    PillButton {
+                        text: Tr.t("Restore")
+                        icon: "󰋺"
+                        implicitHeight: 30
+                        enabled: !backupProcess.running
+                        onClicked: backupImportDialog.open()
+                    }
+                }
+            }
+        }
     }
 
     // ── THIS MACHINE ────────────────────────────────────────────────────────
@@ -182,44 +278,116 @@ SettingsSection {
             rowSpacing: 14
             Repeater {
                 model: [
-                    {label: "Процессор", icon: "󰻠", value: StatsService.cpuModel || "Загрузка…", note: StatsService.cores.length + " потоков"},
-                    {label: "Оперативная память", icon: "󰍛", value: StatsService.memoryTotal > 0 ? (StatsService.memoryTotal / 1073741824).toFixed(1) + " ГиБ" : "Загрузка…", note: "Занято " + Math.round(StatsService.memoryFraction * 100) + " %"},
-                    {label: "Cajlatland", icon: "󰣇", value: root.release.name, note: root.release.note},
-                    {label: "Время работы", icon: "󰥔", value: StatsService.uptime > 0 ? root.spell(StatsService.uptime) : "—", note: "С последнего запуска"}
+                    {label: Tr.t("Processor"), icon: "󰻠",
+                     value: StatsService.cpuModel || Tr.t("Loading…"),
+                     note: Tr.count(StatsService.cores.length, "%1 thread", "%1 threads"),
+                     progress: -1},
+                    {label: Tr.t("Memory"), icon: "󰍛",
+                     value: StatsService.memoryTotal > 0 ? Tr.t("%1 GiB").arg((StatsService.memoryTotal / 1073741824).toFixed(1)) : Tr.t("Loading…"),
+                     note: Tr.t("%1% in use").arg(Math.round(StatsService.memoryFraction * 100)),
+                     progress: Math.max(0, Math.min(1, StatsService.memoryFraction))},
+                    {label: "Cajlatland", icon: "󰣇", value: root.release.name, note: root.release.note, progress: -1},
+                    {label: Tr.t("Uptime"), icon: "󰥔", value: StatsService.uptime > 0 ? root.spell(StatsService.uptime) : "—", note: Tr.t("Since last boot"), progress: -1}
                 ]
                 Rectangle {
                     required property var modelData
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: 176
-                    radius: 9
-                    color: "#2b2d35"
-                    border.color: "#363943"
+                    radius: 12
+                    color: Theme.cardBg
+                    border.color: Theme.cardBorder
+                    border.width: 1
+
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 20
-                        spacing: 14
-                        Text { text: modelData.icon + "  " + modelData.label; color: Theme.textMuted; font.pixelSize: 13; font.family: Theme.fontFamily }
+                        anchors.margins: 18
+                        spacing: 12
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            Rectangle {
+                                width: 26
+                                height: 26
+                                radius: 7
+                                color: Qt.alpha(Theme.accent, 0.14)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.icon
+                                    color: Theme.accent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 13
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.label
+                                color: Theme.textMuted
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                font.family: Theme.fontFamily
+                                elide: Text.ElideRight
+                            }
+                        }
+
                         Text {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             text: modelData.value
                             wrapMode: Text.WordWrap
-                            font.pixelSize: 19
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 18
                             font.weight: Font.DemiBold
                             color: Theme.text
                         }
-                        Text { Layout.fillWidth: true; text: modelData.note; color: Theme.textMuted; font.pixelSize: 12; elide: Text.ElideRight }
+
+                        Rectangle {
+                            visible: modelData.progress >= 0
+                            Layout.fillWidth: true
+                            height: 4
+                            radius: 2
+                            color: Theme.controlBg
+
+                            Rectangle {
+                                width: parent.width * Math.max(0, modelData.progress)
+                                height: parent.height
+                                radius: 2
+                                color: Theme.accent
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.note
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                        }
                     }
                 }
             }
         }
         SettingGroup {
-            title: "Характеристики устройства"
-            SettingRow { label: "Процессор"; reading: StatsService.cpuModel || "Загрузка…" }
-            SettingRow { label: "Оперативная память"; reading: StatsService.memoryTotal > 0 ? (StatsService.memoryTotal / 1073741824).toFixed(1) + " ГиБ" : "Загрузка…" }
-            SettingRow { label: "Версия Cajlatland"; reading: root.release.name }
-            SettingRow { label: "Источник обновлений"; reading: "github.com/cajlat1kkk/cajlatland" }
+            title: Tr.t("Device specifications")
+            SettingRow { label: Tr.t("Processor"); reading: StatsService.cpuModel || Tr.t("Loading…") }
+            SettingRow { label: Tr.t("Memory"); reading: StatsService.memoryTotal > 0 ? Tr.t("%1 GiB").arg((StatsService.memoryTotal / 1073741824).toFixed(1)) : Tr.t("Loading…") }
+            SettingRow { label: Tr.t("Cajlatland version"); reading: root.release.name }
+            SettingRow { label: Tr.t("Update source"); reading: "github.com/cajlat1kkk/cajlatland" }
+            SettingRow {
+                label: Tr.t("Welcome tour")
+                reading: Tr.t("Quick setup for language, look, and keybindings")
+
+                PillButton {
+                    text: Tr.t("Open")
+                    icon: "󰋗"
+                    implicitHeight: 30
+                    onClicked: SettingsService.welcomeOpen = true
+                }
+            }
         }
 
         // Colophon: the palette board over the name in the signature face.
@@ -309,17 +477,17 @@ SettingsSection {
         }
 
         SettingGroup {
-            title: "Что нового"
-            SettingRow { label: "Русский язык"; reading: "Уточнены названия параметров и пояснения к ним." }
-            SettingRow { label: "Справка"; reading: "Кнопка справки открывает документацию в репозитории Cajlatland." }
-            SettingRow { label: "Настройки"; reading: "Оформление в стиле Windows 11, боковая навигация и карточки параметров." }
-            SettingRow { label: "Жесты"; reading: "Действия для двух, трёх и четырёх пальцев, обновлённые списки выбора." }
+            title: Tr.t("What's new")
+            SettingRow { label: Tr.t("Multilingual desktop"); reading: Tr.t("Interface, Switcher, diagnostics and file actions in 5 languages.") }
+            SettingRow { label: Tr.t("Settings & theme"); reading: Tr.t("Accent-tinted surfaces, refined cards and cohesive controls.") }
+            SettingRow { label: Tr.t("Touchpad & input"); reading: Tr.t("Two-, three- and four-finger gestures and Cajlatland Switcher.") }
+            SettingRow { label: Tr.t("Diagnostics"); reading: Tr.t("Live desktop checks and one-click panel recovery.") }
             SettingRow {
-                label: "Источник обновлений"
+                label: Tr.t("Update source")
                 reading: "cajlat1kkk / cajlatland · main"
                 PillButton {
-                    text: "Репозиторий"
-                    implicitWidth: 124
+                    text: Tr.t("Repository")
+                    horizontalPadding: 14
                     implicitHeight: 34
                     onClicked: Qt.openUrlExternally("https://github.com/cajlat1kkk/cajlatland")
                 }

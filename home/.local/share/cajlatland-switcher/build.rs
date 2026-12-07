@@ -19,6 +19,12 @@ fn main() {
     for lang in ["ru_RU", "en_US"] {
         let dict = dir.join(format!("{lang}.dic"));
         println!("cargo:rerun-if-changed={}", dict.display());
+        let key = if lang == "ru_RU" {
+            "CS_DICT_RU"
+        } else {
+            "CS_DICT_EN"
+        };
+        println!("cargo:rustc-env={key}={}", dict.display());
         if let Ok(text) = fs::read_to_string(dict) {
             for entry in text.lines().skip(1) {
                 let word = entry.split(['/', ' ', '\t']).next().unwrap_or("");
@@ -30,11 +36,28 @@ fn main() {
     }
     let mut data = fs::File::create(out.join("words")).unwrap();
     let mut index = fs::File::create(out.join("offsets")).unwrap();
-    let mut offset = 0u32;
-    for word in words {
-        index.write_all(&offset.to_le_bytes()).unwrap();
-        data.write_all(word.as_bytes()).unwrap();
-        offset += word.len() as u32;
+    let mut data_size = 0u32;
+    let mut previous = String::new();
+    for (i, word) in words.into_iter().enumerate() {
+        let shared = if i % 16 == 0 {
+            index.write_all(&data_size.to_le_bytes()).unwrap();
+            0
+        } else {
+            let n = previous
+                .bytes()
+                .zip(word.bytes())
+                .take(255)
+                .take_while(|(a, b)| a == b)
+                .count();
+            data.write_all(&[n as u8]).unwrap();
+            data_size += 1;
+            n
+        };
+        let suffix = &word.as_bytes()[shared..];
+        data.write_all(suffix).unwrap();
+        data.write_all(&[0]).unwrap();
+        data_size += suffix.len() as u32 + 1;
+        previous = word;
     }
-    index.write_all(&offset.to_le_bytes()).unwrap();
+    index.write_all(&data_size.to_le_bytes()).unwrap();
 }

@@ -48,12 +48,14 @@ FloatingWindow {
     signal panelRequested(string panel)
 
     // Matched by the window rule in `windowrules.lua`.
-    title: "Settings"
+    title: Tr.t("Settings")
+
+    readonly property bool themedWindow: true
 
     implicitWidth: 1240
     implicitHeight: 820
 
-    color: "#202024"
+    color: Theme.windowBg
     visible: root.shown
 
     onVisibleChanged: {

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │
+  │   O R G . C A J L A T L A N D . B A T T E R Y                            │
+  │   polkit · set the laptop battery charge threshold                       │
+  │                                                                          │
+  │   github.com/cajlat1kkk/cajlatland                                       │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+-->
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>cajlatland</vendor>
+  <vendor_url>https://github.com/cajlat1kkk/cajlatland</vendor_url>
+
+  <action id="org.cajlatland.battery.set">
+    <description>Set the battery charge limit</description>
+    <description xml:lang="ru">Установить лимит заряда батареи</description>
+    <description xml:lang="fr">Définir la limite de charge de la batterie</description>
+    <description xml:lang="de">Ladelimit des Akkus festlegen</description>
+    <description xml:lang="es">Establecer el límite de carga de la batería</description>
+    <message>Authentication is required to change the battery charge limit</message>
+    <message xml:lang="ru">Для изменения лимита заряда батареи требуется аутентификация</message>
+    <message xml:lang="fr">Authentification requise pour modifier la limite de charge de la batterie</message>
+    <message xml:lang="de">Zum Ändern des Akkuladelimits ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se requiere autenticación para cambiar el límite de carga de la batería</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/cajlatland/battery-limit</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set</annotate>
+  </action>
+</policyconfig>

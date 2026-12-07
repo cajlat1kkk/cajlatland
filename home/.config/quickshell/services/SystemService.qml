@@ -31,6 +31,8 @@ Singleton {
     property bool wifi: false
     property bool bluetooth: false
     property bool powerAvailable: false
+    property bool batteryLimitSupported: false
+    property int batteryLimit: 100
 
     // False until the first successful read, so the UI can hold back rather
     // than showing a plausible-looking default.
@@ -60,6 +62,7 @@ Singleton {
     readonly property int panelWidth: 440
     readonly property int panelHeight: 2 * Theme.panelPadding + Theme.detailHeader
         + Theme.detailSection(root.powerProfiles.length)
+        + (root.batteryLimitSupported ? Theme.detailGap + Theme.detailSection(2) : 0)
 
     readonly property Process statusProcess: Process {
         command: [root.script, "status"]
@@ -97,6 +100,11 @@ Singleton {
         // known value rather than snapping the control to a wrong one.
         if (state.wifi !== null) root.wifi = state.wifi
         if (state.bluetooth !== null) root.bluetooth = state.bluetooth
+        if (state.batteryLimit && typeof state.batteryLimit === "object") {
+            root.batteryLimitSupported = Boolean(state.batteryLimit.supported)
+            if (typeof state.batteryLimit.limit === "number")
+                root.batteryLimit = state.batteryLimit.limit
+        }
         root.powerAvailable = Boolean(state.powerProfile)
         root.ready = true
     }
@@ -132,6 +140,13 @@ Singleton {
         const kept = SettingsService.powerTileProfile
         root.setPowerProfile(root.powerProfiles.some(profile => profile.id === kept)
             ? kept : "power-saver")
+    }
+
+    function setBatteryLimit(limit: int): void {
+        if (!root.batteryLimitSupported || root.actionProcess.running)
+            return
+        root.actionProcess.command = [root.script, "battery-limit", String(limit)]
+        root.actionProcess.running = true
     }
 
     function toggle(target: string): void {

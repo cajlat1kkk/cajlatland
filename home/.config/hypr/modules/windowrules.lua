@@ -44,7 +44,7 @@ hl.window_rule({
     match = {
         -- A regex, not a Lua pattern.
         class = "^(org\\.quickshell)$",
-        title = "^(Settings)$",
+        title = "^(Settings|Настройки|Paramètres|Einstellungen|Ajustes)$",
     },
 
     float  = true,
@@ -53,17 +53,44 @@ hl.window_rule({
 })
 
 
+-- · the welcome tour window, floated and centred.
+hl.window_rule({
+    name  = "quickshell-welcome",
+    match = {
+        class = "^(org\\.quickshell)$",
+        title = "^(Welcome to Cajlatland|Добро пожаловать в Cajlatland|Bienvenue dans Cajlatland|Willkommen bei Cajlatland|Bienvenido a Cajlatland)$",
+    },
+
+    float  = true,
+    center = true,
+    size   = {900, 600},
+})
+
+
 -- · the key sheet in a window, floated and sized the same way.
 hl.window_rule({
     name  = "quickshell-keys",
     match = {
         class = "^(org\\.quickshell)$",
-        title = "^(Keys)$",
+        title = "^(Keys|Клавиши|Touches|Tasten|Teclas)$",
     },
 
     float  = true,
     center = true,
     size   = {1240, 820},
+})
+
+
+-- · Cajlatland Switcher GTK4 settings window.
+hl.window_rule({
+    name  = "cajlatland-switcher",
+    match = {
+        class = "^(org\\.cajlatland\\.Switcher)$",
+    },
+
+    float  = true,
+    center = true,
+    size   = {680, 560},
 })
 
 
@@ -110,7 +137,7 @@ hl.window_rule({
     name  = "browser-screen-share-notice",
     match = {
         class    = "^$",
-        title    = "^(Приложению .+ предоставлен доступ к[ \u{a0}\u{202f}]вашему экрану|.+ is sharing (your screen|a window))\\.$",
+        title    = "^(Приложению .+ предоставлен доступ к[ \u{a0}\u{202f}]вашему экрану|.+ is sharing (your screen|a window)|.+ partage (votre écran|une fenêtre)|.+ teilt (Ihren Bildschirm|ein Fenster)|.+ está compartiendo (tu pantalla|una ventana))\\.$",
         xwayland = true,
     },
 

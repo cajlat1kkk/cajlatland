@@ -32,7 +32,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(root.now, "dddd, d MMMM")
+            text: Qt.locale().toString(root.now, "dddd, d MMMM")
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.fontSizeDate
             font.weight: Font.DemiBold

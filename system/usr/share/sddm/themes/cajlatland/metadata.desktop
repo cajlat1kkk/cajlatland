@@ -12,10 +12,11 @@
 [SddmGreeterTheme]
 Name=cajlatland
 Description=The lock screen, before there is a desk behind it
-Author=Andreu Massanet
+Author=cajlat1kk, Andreu Massanet
 License=GPL-3.0
 Type=sddm-theme
 Version=1.0
 Website=https://github.com/cajlat1kkk/cajlatland
 QtVersion=6
 MainScript=Main.qml
+TranslationsDirectory=translations

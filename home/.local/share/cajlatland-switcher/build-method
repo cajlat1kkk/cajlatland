@@ -2,12 +2,30 @@
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 dir=$1
+release=$(dirname "$dir")/release
 mkdir -p "$dir"
 (
 flock 9
-if [[ "$dir/method" -nt "$src/method.c" && "$dir/method" -nt "$src/input-method.xml" && "$dir/method" -nt "$0" ]]; then exit 0; fi
-wayland-scanner client-header "$src/input-method.xml" "$dir/method.h"
-wayland-scanner private-code "$src/input-method.xml" "$dir/protocol.c"
-cc -O2 -Wall -Werror -I"$dir" "$src/method.c" "$dir/protocol.c" $(pkg-config --cflags --libs wayland-client gio-2.0) -o "$dir/method.new"
-mv "$dir/method.new" "$dir/method"
+lib="$release/libcajlatland_switcher.so"
+[[ -s $lib ]] || cargo build --locked --offline --release --manifest-path "$src/Cargo.toml" --target-dir "$(dirname "$dir")"
+rebuild() {
+    local output=$1 file
+    shift
+    [[ -x $output ]] || return 0
+    for file in "$@" "$src/build-method" "$src/runtime.h" "$src/runtime.c" "$lib"; do
+        [[ $file -nt $output ]] && return 0
+    done
+    return 1
+}
+common=(-O2 -Wall -Werror "$src/runtime.c" -L"$release" '-Wl,-rpath,$ORIGIN/../release' -lcajlatland_switcher)
+if rebuild "$dir/method" "$src/method.c" "$src/input-method.xml"; then
+    wayland-scanner client-header "$src/input-method.xml" "$dir/method.h"
+    wayland-scanner private-code "$src/input-method.xml" "$dir/protocol.c"
+    cc -I"$dir" "$src/method.c" "$dir/protocol.c" "${common[@]}" $(pkg-config --cflags --libs wayland-client gio-2.0 json-c sqlite3) -o "$dir/method.new"
+    mv "$dir/method.new" "$dir/method"
+fi
+if rebuild "$dir/ibus-method" "$src/ibus-native.c" "$src/selection.c"; then
+    cc "$src/ibus-native.c" "$src/selection.c" "${common[@]}" $(pkg-config --cflags --libs ibus-1.0 atspi-2 json-c sqlite3) -o "$dir/ibus-method.new"
+    mv "$dir/ibus-method.new" "$dir/ibus-method"
+fi
 ) 9>"$dir/.build.lock"

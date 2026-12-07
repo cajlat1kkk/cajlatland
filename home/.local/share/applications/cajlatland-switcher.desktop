@@ -1,9 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=Cajlatland Switcher
-Comment=Исправление русской и английской раскладки и опечаток
+Name[ru]=Cajlatland Switcher
+Name[fr]=Cajlatland Switcher
+Name[de]=Cajlatland Switcher
+Name[es]=Cajlatland Switcher
+Comment=Automatic Russian and English keyboard layout and typo correction
+Comment[ru]=Исправление русской и английской раскладки и опечаток
+Comment[fr]=Correction automatique de la disposition russe/anglaise et des fautes de frappe
+Comment[de]=Automatische Korrektur von russischem/englischem Layout und Tippfehlern
+Comment[es]=Corrección automática de distribución rusa/inglesa y erratas
 Exec=/bin/sh -c "exec ~/.local/bin/cajlatland-switcher gui"
 Icon=cajlatland-switcher
 Categories=Utility;TextTools;
-Keywords=раскладка;исправление;switcher;клавиатура;
+Keywords=layout;correction;switcher;keyboard;typos;
+Keywords[ru]=раскладка;исправление;switcher;клавиатура;опечатки;
+Keywords[fr]=disposition;correction;switcher;clavier;frappe;
+Keywords[de]=layout;korrektur;switcher;tastatur;tippfehler;
+Keywords[es]=distribución;corrección;switcher;teclado;erratas;
 Terminal=false

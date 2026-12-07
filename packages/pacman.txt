@@ -79,7 +79,12 @@ ydotool                      # the on-screen keyboard's keys, through uinput
 
 satty                        # annotating
 tesseract                    # reading a region as text
-tesseract-data-eng           # in English · one tesseract-data-* per language
+tesseract-data-eng           # OCR · English
+tesseract-data-rus           # OCR · Russian
+tesseract-data-fra           # OCR · French
+tesseract-data-deu           # OCR · German
+tesseract-data-spa           # OCR · Spanish
+zbar                         # reading QR and bar codes from captures
 wf-recorder                  # recording · wl-screenrec, in aur.txt, goes first
 libpulse                     # pactl, which finds the output a recording hears
 pipewire-pulse               # what pactl talks to
@@ -99,6 +104,17 @@ imv                          # what yazi and the photo widget hand a picture to
 mpv                          # what yazi hands a video or a song to
 ffmpeg                       # an animated wallpaper's still, for its palette
 asciiquarium
+
+
+# ── EXTRA TOOLS ─────────────────────────────────────────────────────────────
+
+kdeconnect                   # phone notifications, ring and quick share in the island
+zathura                      # lightweight document viewer themed by the palette push
+zathura-pdf-mupdf            # PDF and EPUB backend for zathura
+lazygit                      # terminal git UI themed with Cajlatland
+bat                          # syntax-highlighted pager and man viewer
+git-delta                    # side-by-side diffs for git and lazygit
+tmux                         # terminal multiplexer themed with Cajlatland
 
 
 # ── EDITOR ──────────────────────────────────────────────────────────────────
@@ -198,6 +214,9 @@ glib2  # Cajlatland Switcher input-method-v2
 pkgconf  # Cajlatland Switcher input-method-v2
 
 ibus  # GTK/Qt input method for Cajlatland Switcher
+at-spi2-core
+json-c
+sqlite
 
 hunspell-ru
 hunspell-en_us

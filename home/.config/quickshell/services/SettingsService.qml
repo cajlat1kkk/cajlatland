@@ -22,6 +22,8 @@ Singleton {
     readonly property string stateDirectory:
         `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/quickshell`
 
+    property bool welcomeOpen: false
+
     // ── ACCESS ──────────────────────────────────────────────────────────────
 
     readonly property alias clockFormat: config.clockFormat
@@ -160,6 +162,16 @@ Singleton {
     readonly property alias idleScreen: config.idleScreen
     readonly property alias idleSuspend: config.idleSuspend
     readonly property alias language: config.language
+    readonly property alias welcomed: config.welcomed
+    readonly property alias ambientPreset: config.ambientPreset
+    readonly property alias ambientWithTimer: config.ambientWithTimer
+    readonly property alias autoDayNight: config.autoDayNight
+    readonly property alias dayPalette: config.dayPalette
+    readonly property alias nightPalette: config.nightPalette
+    readonly property alias dayWallpaper: config.dayWallpaper
+    readonly property alias nightWallpaper: config.nightWallpaper
+    readonly property alias dayStartHour: config.dayStartHour
+    readonly property alias nightStartHour: config.nightStartHour
 
     // ── LAUNCHER PREFIXES ───────────────────────────────────────────────────
     //
@@ -167,7 +179,7 @@ Singleton {
     // overrides keyed by mode id, so a new mode needs no new key.
     readonly property var launcherPrefixDefaults: ({
         calculate: "=", desk: ">", windows: "@", timer: "!", clipboard: "'",
-        emoji: ":"
+        emoji: ":", files: "/", convert: "$", ssh: "~", web: "?"
     })
 
     function launcherPrefix(id: string): string {
@@ -478,6 +490,14 @@ Singleton {
         printErrors: false
     }
 
+    readonly property var supportedLanguages: ["en", "ru", "fr", "de", "es"]
+
+    function systemLanguage(): string {
+        const raw = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || ""
+        const code = raw.split(/[_.@-]/)[0].toLowerCase()
+        return root.supportedLanguages.includes(code) ? code : "en"
+    }
+
     function machineLayout(): var {
         const text = root.machineKeyboard.text()
         const layout = /^\s*Option\s+"XkbLayout"\s+"([^"]+)"/m.exec(text)
@@ -519,12 +539,16 @@ Singleton {
             // One island spanning the screen is the bezel now.
             if (/"barFullWidth":\s*true/.test(file.text()) && config.barStyle === "island")
                 config.barStyle = "bezel"
+            if (!root.supportedLanguages.includes(config.language))
+                config.language = root.systemLanguage()
         }
         // First run: write the defaults, which then count as read.
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 root.fresh = true
                 config.keyboard = root.machineLayout()
+                config.language = root.systemLanguage()
+                config.welcomed = false
                 root.arrived = true
                 writeAdapter()
             }
@@ -1017,8 +1041,23 @@ Singleton {
         // hypr-dynamic-cursors' shake magnification (`shake.enabled`).
         property bool shakeToFind: true
 
-        // Translations live in `theme/Tr.qml`; missing strings fall back to
-        // English.
-        property string language: "ru"
+        // Translations live in `theme/locales/<lang>.json`; missing strings
+        // fall back to English.
+        property string language: ""
+
+        property bool welcomed: true
+
+        // Focus ambient sound mixer paired with the Pomodoro timer.
+        property string ambientPreset: ""
+        property bool ambientWithTimer: true
+
+        // Automatic day / night theme & wallpaper schedule.
+        property bool autoDayNight: false
+        property string dayPalette: "catppuccin_latte"
+        property string nightPalette: "catppuccin_mocha"
+        property string dayWallpaper: ""
+        property string nightWallpaper: ""
+        property int dayStartHour: 7
+        property int nightStartHour: 20
     }
 }

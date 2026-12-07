@@ -49,12 +49,14 @@ FloatingWindow {
     }
 
     // Matched by the window rule in `windowrules.lua`.
-    title: "Keys"
+    title: Tr.t("Keys")
+
+    readonly property bool themedWindow: true
 
     implicitWidth: 1240
     implicitHeight: 820
 
-    color: Theme.island
+    color: Theme.windowBg
     visible: root.shown
 
     onVisibleChanged: {

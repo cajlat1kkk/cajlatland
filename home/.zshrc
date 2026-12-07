@@ -186,6 +186,18 @@ lava() {
 }
 
 
+# · Lazygit and bat integration with Cajlatland's generated theme files
+if [[ -r "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/lazygit-theme.yml" ]]; then
+    export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/lazygit-theme.yml"
+fi
+if (( $+commands[bat] )); then
+    export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
+if (( $+commands[lazygit] )); then
+    alias lg="lazygit"
+fi
+
+
 # ── LOCAL ───────────────────────────────────────────────────────────────────
 
 # · machine-specific settings, outside the repository

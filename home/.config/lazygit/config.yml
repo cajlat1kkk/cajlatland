@@ -1,0 +1,16 @@
+# ── CAJLATLAND LAZYGIT ───────────────────────────────────────────────────────
+
+gui:
+  nerdFontsVersion: "3"
+  showFileTree: true
+  showRandomTip: false
+  showCommandLog: false
+  border: rounded
+git:
+  pagers:
+    - colorArg: always
+      pager: delta --dark --paging=never
+  autoFetch: true
+  autoRefresh: true
+confirmOnQuit: false
+promptToReturnFromSubprocess: false

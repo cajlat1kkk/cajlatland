@@ -29,7 +29,7 @@ Item {
     signal edited(string value)
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(48, body.implicitHeight + 16)
+    implicitHeight: Math.max(64, body.implicitHeight + 24)
 
     SettingDivider {}
 
@@ -37,8 +37,8 @@ Item {
         id: body
 
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
+        anchors.leftMargin: 20
+        anchors.rightMargin: 20
         spacing: 16
 
         SettingLabel {
@@ -51,11 +51,11 @@ Item {
 
         Rectangle {
             Layout.preferredWidth: 300
-            Layout.preferredHeight: 30
+            Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.radiusSmall
-            color: Theme.island
-            border.color: input.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
+            color: Theme.controlBg
+            border.color: input.activeFocus ? Theme.accent : Theme.cardBorder
             border.width: 1
 
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }

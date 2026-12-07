@@ -39,7 +39,7 @@ def suffix():
     return os.environ.get("CAJLATLAND_CAPTURE_SUFFIX", "_cajlatland")
 
 
-DESTINATIONS = ("file", "clipboard", "editor", "text")
+DESTINATIONS = ("file", "clipboard", "editor", "text", "qr")
 
 
 def run(command, **kwargs):
@@ -111,16 +111,22 @@ def copy_image(path):
 
 
 def languages():
-    """The installed subset of Spanish and English for tesseract.
-
-    Language packs are separate packages, and requesting a missing one fails.
-    """
+    """The installed subset of supported languages for tesseract."""
     result = run(["tesseract", "--list-langs"])
     if result is None or result.returncode != 0:
         return "eng"
     installed = {line.strip() for line in result.stdout.splitlines()[1:]}
-    wanted = [name for name in ("spa", "eng") if name in installed]
+    wanted = [name for name in ("eng", "rus", "fra", "deu", "spa") if name in installed]
     return "+".join(wanted) if wanted else "eng"
+
+
+def read_qr(path):
+    if not shutil.which("zbarimg"):
+        return ""
+    result = run(["zbarimg", "--quiet", "--raw", str(path)])
+    if result is None or result.returncode != 0:
+        return ""
+    return (result.stdout or "").strip()
 
 
 def read_text(path):
@@ -147,6 +153,7 @@ def tools():
         "clipboard": bool(shutil.which("wl-copy")),
         "editor": bool(shutil.which("satty")),
         "text": bool(shutil.which("tesseract")),
+        "qr": bool(shutil.which("zbarimg")),
         "directory": str(directory()),
     })
 
@@ -280,6 +287,10 @@ def finish(source, geometry, destination):
         picture.unlink(missing_ok=True)
         report(error="tesseract is not installed")
         return
+    if destination == "qr" and not shutil.which("zbarimg"):
+        picture.unlink(missing_ok=True)
+        report(error="zbarimg is not installed")
+        return
 
     cut = cut_out(picture, geometry)
     if cut is None:
@@ -324,6 +335,20 @@ def finish(source, geometry, destination):
             report(error=f"satty failed: {error}")
             return
         report(to="editor", path=str(saved))
+        return
+
+    if destination == "qr":
+        qr_text = read_qr(cut)
+        cut.unlink(missing_ok=True)
+        if not qr_text:
+            report(to="qr", text="")
+            return
+        report(
+            to="qr",
+            text=qr_text,
+            copied=copy("--", qr_text),
+            isUrl=qr_text.startswith(("http://", "https://")),
+        )
         return
 
     text = read_text(cut)

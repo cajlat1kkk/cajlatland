@@ -1,11 +1,20 @@
 [Desktop Entry]
 Type=Application
-Name=Настройки cajlatland
-Name[ru]=Настройки cajlatland
-Comment=Настройка оболочки и сочетаний клавиш
-Comment[ru]=Настройка оболочки и сочетаний клавиш
+Name=Cajlatland Settings
+Name[ru]=Настройки Cajlatland
+Name[fr]=Paramètres Cajlatland
+Name[de]=Cajlatland-Einstellungen
+Name[es]=Ajustes de Cajlatland
+Comment=Configure the desktop shell, appearance and shortcuts
+Comment[ru]=Настройка оболочки рабочего стола, оформления и сочетаний клавиш
+Comment[fr]=Configurer le bureau, l'apparence et les raccourcis clavier
+Comment[de]=Desktop-Shell, Erscheinungsbild und Tastenkürzel einrichten
+Comment[es]=Configura el escritorio, la apariencia y los atajos de teclado
 Exec=qs ipc call configuration open
 Icon=cajlatland-settings
 Categories=Settings;DesktopSettings;
-Keywords[ru]=настройки;сочетания;клавиши;конфигурация;
-Keywords=settings;keybind;shortcuts;
+Keywords=settings;keybind;shortcuts;appearance;
+Keywords[ru]=настройки;сочетания;клавиши;оформление;конфигурация;
+Keywords[fr]=paramètres;raccourcis;touches;apparence;configuration;
+Keywords[de]=einstellungen;tastenkürzel;tasten;darstellung;konfiguration;
+Keywords[es]=ajustes;atajos;teclas;apariencia;configuración;

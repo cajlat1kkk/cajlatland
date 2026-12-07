@@ -18,6 +18,7 @@ wl-clipboard reports password-manager offers (`x-kde-passwordManagerHint`) as
     clipboard.py watch [--keep N] [--images | --no-images]
     clipboard.py store [--keep N] [--images | --no-images]
     clipboard.py restore <key>
+    clipboard.py pin <key>
     clipboard.py forget <key>
     clipboard.py wipe
 
@@ -180,8 +181,19 @@ def discard(entry, entries):
 
 
 def evict(entries, keep):
-    while len(entries) > max(1, keep):
-        discard(entries.pop(), entries)
+    limit = max(1, keep)
+    while len([entry for entry in entries if not entry.get("pinned")]) > limit:
+        for idx in range(len(entries) - 1, -1, -1):
+            if not entries[idx].get("pinned"):
+                removed = entries.pop(idx)
+                discard(removed, entries)
+                break
+
+
+def sort_entries(entries):
+    pinned = [entry for entry in entries if entry.get("pinned")]
+    regular = [entry for entry in entries if not entry.get("pinned")]
+    return pinned + regular
 
 
 def store(keep, keep_images):
@@ -213,7 +225,7 @@ def store(keep, keep_images):
             if entry.get("hash") == digest:
                 entry["copied"] = int(time.time() * 1000)
                 entries.insert(0, entries.pop(index))
-                save(entries)
+                save(sort_entries(entries))
                 return
 
         key = f"clip-{digest[:12]}"
@@ -236,7 +248,7 @@ def store(keep, keep_images):
             "copied": int(time.time() * 1000),
         })
         evict(entries, keep)
-        save(entries)
+        save(sort_entries(entries))
 
 
 def entry_for(entries, key):
@@ -282,12 +294,27 @@ def forget(key):
     print(json.dumps({"forgotten": True, "key": key}))
 
 
+def pin(key):
+    with opened():
+        entries = load()
+        entry = entry_for(entries, key)
+        if entry is None:
+            print(json.dumps({"pinned": False}))
+            return
+        state = not bool(entry.get("pinned"))
+        entry["pinned"] = state
+        save(sort_entries(entries))
+    print(json.dumps({"pinned": state, "key": key}))
+
+
 def wipe():
     with opened():
         entries = load()
+        kept = [entry for entry in entries if entry.get("pinned")]
         for entry in entries:
-            discard(entry, [])
-        save([])
+            if not entry.get("pinned"):
+                discard(entry, kept)
+        save(kept)
     # Clear the live selection too, in case it still holds a secret.
     try:
         subprocess.run(["wl-copy", "--clear"], timeout=5)
@@ -364,13 +391,15 @@ def main():
         store(keep, keep_images)
     elif action == "restore" and rest:
         restore(rest[0])
+    elif action == "pin" and rest:
+        pin(rest[0])
     elif action == "forget" and rest:
         forget(rest[0])
     elif action == "wipe":
         wipe()
     else:
         print("usage: clipboard.py [watch | store] [--keep N] "
-              "[--images|--no-images] | restore <key> | forget <key> | wipe",
+              "[--images|--no-images] | restore <key> | pin <key> | forget <key> | wipe",
               file=sys.stderr)
         print(json.dumps({"error": f"No such action: {action}"}))
 
