@@ -1,0 +1,4 @@
+steam
+mangohud
+gamescope
+gamemode

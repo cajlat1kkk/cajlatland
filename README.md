@@ -41,6 +41,35 @@ For the shell and Hyprland configuration, use `./setup install --shell-only` fro
 
 </details>
 
+### Installation profiles
+
+Preview the package list and check prerequisites before choosing a profile. Installation repeats the checks automatically.
+
+```bash
+./setup preflight --profile standard
+./setup install --profile standard
+```
+
+| Profile | Included |
+| --- | --- |
+| `minimal` | Hyprland, Quickshell, Kitty and core dependencies. Same as `--shell-only`. |
+| `standard` | Core, desktop apps, Switcher, system configuration and plugins. Skips AUR and extras. |
+| `developer` | Standard plus Neovim, language tools, Lua, inotify-tools and Docker. |
+| `gaming` | Standard plus Steam, MangoHud, Gamescope and GameMode. Requires the multilib repository. |
+| `full` | The original complete pacman list including QEMU and editor tools, AUR and extras. Docker and the gaming packages are separate. |
+| `custom` | Start with full and select components in the terminal menu with `./setup install --profile custom`, or use skip flags with `--noconfirm`. |
+
+```bash
+./setup install --profile custom --skip-aur --skip-plugins --skip-extras
+./setup install --profile minimal --portable
+```
+
+Use `--skip-packages` or `--skip-system` to omit package installation or system files. Portable mode skips both, plugins and extras. Install desktop dependencies yourself in this mode. A portable installation outside the minimal profile still uses Git to fetch Oh My Zsh and its plugins.
+
+On a fresh Arch installation, `./install.sh` and the release installer use the full pacman list with AUR and extras disabled. Both accept `--profile NAME`. Run `./setup preflight` to inspect the saved choices. A value of `1` on the skip line means that step is disabled.
+
+The installer remembers the profile, portable mode, skip flags and AUR helper in `$XDG_STATE_HOME/cajlatland/install-plan` (normally under `~/.local/state`). Selecting a profile explicitly resets these choices. Switching profiles leaves previously installed packages in place. Older installations recorded only shell-only mode. Repeat any previous skip flags or `--portable` on the first install or update with this version.
+
 ## Gallery
 
 | Settings | Keyboard shortcuts |
@@ -95,7 +124,7 @@ Open **Cajlatland Switcher** from the app launcher to test typing and manage app
 
 ## Updates and local changes
 
-Use **Settings → System → Updates**, or run `./setup update` from the checkout. The command pulls from the checkout's upstream branch and reapplies the installation. If an installed file has your edits, the updater saves the incoming copy beside it with a `.new` suffix. Look in `~/.local/state/cajlatland/backups/` for files saved during installation.
+Use **Settings → System → Updates**, or run `./setup update` from the checkout. Git installations pull from the checkout's upstream branch. Standalone installations check GitHub Releases and download the latest stable installer when a newer release is available. The updater verifies its SHA-256 checksum and release tag before applying the saved choices. Older standalone installers need a one-time manual upgrade using the release instructions above. If an installed file has your edits, the updater saves the incoming copy beside it with a `.new` suffix. Look in `~/.local/state/cajlatland/backups/` for files saved during installation.
 
 | Customize | Source |
 | --- | --- |

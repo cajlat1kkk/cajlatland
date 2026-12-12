@@ -35,7 +35,16 @@ esac
 (( EUID != 0 )) || { echo "$msg_root" >&2; exit 1; }
 
 if command -v pacman >/dev/null; then
-    exec ./setup install --full --noconfirm --skip-aur --skip-extras "$@"
+    if [[ -f ${XDG_STATE_HOME:-$HOME/.local/state}/cajlatland/install-plan ]]; then
+        exec ./setup install --noconfirm "$@"
+    fi
+    for option in "$@"; do
+        case $option in
+            --profile|--profile=*|--full|--shell-only|--portable)
+                exec ./setup install --noconfirm "$@" ;;
+        esac
+    done
+    exec ./setup install --noconfirm --skip-aur --skip-extras "$@"
 fi
 
 echo "$msg_portable"

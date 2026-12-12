@@ -15,5 +15,13 @@ if [[ ! -d $dest ]]; then
     payload | tar -xzf - -C "$work"
     mv -T -- "$work" "$dest" || [[ -d $dest ]]
 fi
+if [[ ${1:-} == --setup-install ]]; then
+    [[ -n ${2:-} && $(< "$dest/.cajlatland-version") == "$2" ]] || {
+        echo 'Release version mismatch' >&2
+        exit 1
+    }
+    shift 2
+    exec bash "$dest/setup" install "$@"
+fi
 exec bash "$dest/install.sh" "$@"
 __CAJLATLAND_ARCHIVE__

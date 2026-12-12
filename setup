@@ -38,6 +38,7 @@ SKIP_SYSTEM=0
 SKIP_PLUGINS=0
 SKIP_EXTRAS=0
 PORTABLE=0
+PROFILE=full
 # --shell-only: the shell and Hyprland, and nothing else of home/. MODE_GIVEN is
 # whether a flag said so this run; if none did, the mode install last left in
 # the state directory is used.
@@ -192,11 +193,12 @@ Usage: ./setup <command> [options]
               home/ into $HOME, system/ into /, the Hyprland plugins, and
               the extras below once each — one that has to wait is tried
               again by the next install or update
-  update      git pull, then install again with the same options
+  update      pull from Git or download the latest packaged release
   uninstall   remove every installed file that has not been edited since,
               and put back what was in the way when it was installed
 
-  packages    install what packages/pacman.txt and packages/aur.txt list
+  preflight   check prerequisites and print the effective install plan
+  packages    install packages for the selected profile (default: full)
   sync        copy home/ into $HOME — how a change in the repository lands
   system      copy system/ into /, switch the login screen on where no
               other display manager is, and printing (asks for a password)
@@ -228,6 +230,9 @@ Usage: ./setup <command> [options]
 Run ./setup with no command at a terminal to pick from a menu instead.
 
 Options:
+  --profile NAME      minimal, standard, developer, gaming, full or custom
+                      replaces saved options. Use --skip-* to narrow it
+  --skip-aur          skip optional AUR packages
   --portable          non-Arch / no-root install: implies --skip-packages
                       --skip-system --skip-plugins --skip-extras
   --skip-packages     install, update: leave the packages alone
@@ -238,7 +243,7 @@ Options:
                       and Hyprland (~/.config/hypr, never its custom/ folder),
                       with the shell's data, the wallpapers and the cajlatland
                       command: no /, no plugins, no extras and no other
-                      program's config. The packages are the full list; add
+                      program's config. Uses the minimal package list; add
                       --skip-packages to install none. Remembered, so update,
                       sync and Settings keep to it
   --full              install, update, sync: everything again, and forget
@@ -371,6 +376,48 @@ scoped() {
     done
 }
 
+# Read data only, never source a file from user state. Explicit profiles start
+# fresh, while individual skip flags further restrict the remembered plan.
+load_plan() {
+    local record
+    (( ! MODE_GIVEN )) || return 0
+    [[ -f $STATE/install-plan ]] || return 0
+    record=$(< "$STATE/install-plan")
+    [[ $record =~ ^v1:(minimal|standard|developer|gaming|full|custom):([01])([01])([01])([01])([01])([01]):(yay|paru)?$ ]] ||
+        fail 'invalid install-plan, select an explicit --profile to replace it'
+    PROFILE=${BASH_REMATCH[1]}
+    if [[ ${BASH_REMATCH[2]} == 1 ]]; then PORTABLE=1; fi
+    if [[ ${BASH_REMATCH[3]} == 1 ]]; then SKIP_PACKAGES=1; fi
+    if [[ ${BASH_REMATCH[4]} == 1 ]]; then SKIP_AUR=1; fi
+    if [[ ${BASH_REMATCH[5]} == 1 ]]; then SKIP_SYSTEM=1; fi
+    if [[ ${BASH_REMATCH[6]} == 1 ]]; then SKIP_PLUGINS=1; fi
+    if [[ ${BASH_REMATCH[7]} == 1 ]]; then SKIP_EXTRAS=1; fi
+    HELPER=${HELPER:-${BASH_REMATCH[8]}}
+    MODE_GIVEN=1
+    if [[ $PROFILE == minimal ]]; then SHELL_ONLY=1; fi
+}
+
+select_profile() {
+    (( ! MODE_GIVEN )) || fail 'choose only one profile'
+    MODE_GIVEN=1 PROFILE=$1
+    case $PROFILE in
+        minimal) SHELL_ONLY=1 ;;
+        standard|developer|gaming) SKIP_AUR=1 SKIP_EXTRAS=1 ;;
+        full|custom) ;;
+        *) fail "unknown profile: $PROFILE" ;;
+    esac
+}
+
+save_plan() {
+    (( ! DRY )) || return 0
+    local tmp
+    mkdir -p "$STATE"
+    tmp=$(mktemp "$STATE/.plan.XXXXXXXX")
+    printf 'v1:%s:%s%s%s%s%s%s:%s\n' "$PROFILE" "$PORTABLE" "$SKIP_PACKAGES" \
+        "$SKIP_AUR" "$SKIP_SYSTEM" "$SKIP_PLUGINS" "$SKIP_EXTRAS" "$HELPER" > "$tmp"
+    mv -f -- "$tmp" "$STATE/install-plan"
+}
+
 # The mode is remembered, so the menu, `update`, `sync` and Settings' Update
 # button stay inside the scope the install chose. Called first by every verb
 # that copies home/, after the options and before anything is asked.
@@ -379,9 +426,8 @@ load_install_mode() {
     MODE_LOADED=1
     (( ! MODE_GIVEN )) || return 0
     if [[ -f $STATE/install-mode && $(< "$STATE/install-mode") == shell ]]; then
-        SHELL_ONLY=1
+        SHELL_ONLY=1 PROFILE=minimal
         say 'shell only — as this machine was installed; ./setup install --full does the rest'
-        if (( ! DRY )) && [[ -f $STATE/palette-pending ]]; then quiet_palette; fi
     fi
 }
 
@@ -712,6 +758,7 @@ version() {
 # The tree of the checkout as a sync copies it, edits included: what a later
 # commit of those same edits is recognised by, so it is not offered again.
 synced_tree() {
+    [[ -e $REPO/.git ]] || return 0
     local index
     index=$(mktemp) || return 0
     cp "$(git -C "$REPO" rev-parse --path-format=absolute --git-path index)" "$index" 2>/dev/null
@@ -823,8 +870,9 @@ verb_sync() {
         act cp -n "$REPO/home/.local/share/cajlatland/default-settings.json" "$shell_state/settings.json"
     fi
     deploy home "$HOME" "$STATE/home.manifest" '~/'
-    set_file_manager_default
+    if (( ! SHELL_ONLY )); then set_file_manager_default; fi
     save_install_mode
+    if (( MODE_GIVEN )); then save_plan; fi
     reload_shell
     seed
     # What Settings → System shows: the version, the branch, the checkout
@@ -987,14 +1035,37 @@ aur_helper() {
 # One name a line, `#` starting a comment anywhere.
 names() { sed 's/#.*//' "$1" | tr -s ' \t' '\n' | sed '/^$/d'; }
 
-# `pacman -T` also counts providers, so e.g. fnm-bin satisfies fnm.
+profile_packages() {
+    awk -v profile="$PROFILE" '
+        /^# group / { group=$3; next }
+        /^[[:space:]]*(#|$)/ { next }
+        group=="core" || profile=="full" || profile=="custom" ||
+            (profile!="minimal" && group=="standard") ||
+            (profile=="developer" && group=="developer") { print $1 }
+    ' "$REPO/packages/pacman.txt"
+    case $PROFILE in
+        developer|gaming) names "$REPO/packages/$PROFILE.txt" ;;
+    esac
+}
+
+# pacman -T returns 127 for missing dependencies and counts providers too.
+# Operates on verb_packages' local arrays.
+check_missing_packages() {
+    local result status=0
+    result=$(pacman -T "${want[@]}") || status=$?
+    (( status == 0 || status == 127 )) || fail 'pacman dependency check failed'
+    missing=()
+    if [[ -n $result ]]; then mapfile -t missing <<< "$result"; fi
+}
+
 verb_packages() {
     local -a yes=() want missing
     if (( NOCONFIRM )); then yes=(--noconfirm); fi
 
     section pacman
-    mapfile -t want < <(names "$REPO/packages/pacman.txt")
-    mapfile -t missing < <(pacman -T "${want[@]}" || true)
+    command -v pacman >/dev/null || fail 'pacman is required for packages'
+    mapfile -t want < <(profile_packages)
+    check_missing_packages
     # With the system upgraded in the same transaction: against a stale
     # database a new name is not found, and a file moving between packages
     # (hyprpm out of hyprland) needs both at once.
@@ -1005,10 +1076,10 @@ verb_packages() {
         say "all ${#want[@]} installed"
     fi
 
-    if (( SKIP_AUR )); then return 0; fi
+    if (( SKIP_AUR || SHELL_ONLY )); then return 0; fi
     section aur
     mapfile -t want < <(names "$REPO/packages/aur.txt")
-    mapfile -t missing < <(pacman -T "${want[@]}" || true)
+    check_missing_packages
     if (( ! ${#missing[@]} )); then say "all ${#want[@]} installed"; return 0; fi
     say "missing: ${missing[*]}"
     aur_helper || return 0
@@ -1192,6 +1263,7 @@ verb_report() {
     fi
     local section package comment last names
     for list in pacman aur; do
+        command -v pacman >/dev/null || break
         names=()
         while IFS=$'\t' read -r section package comment; do
             names+=("$package")
@@ -1219,17 +1291,53 @@ verb_report() {
     say "kept     ~/.config/hypr/custom, which no install touches"
 }
 
+verb_preflight() {
+    section preflight
+    load_install_mode
+    MODE_GIVEN=1
+    if (( PORTABLE )); then SKIP_PACKAGES=1 SKIP_AUR=1; fi
+    if (( PORTABLE || SHELL_ONLY )); then SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1; fi
+    if (( SHELL_ONLY )); then SKIP_AUR=1; fi
+    say "profile=$PROFILE portable=$PORTABLE"
+    say "skip: packages=$SKIP_PACKAGES aur=$SKIP_AUR system=$SKIP_SYSTEM plugins=$SKIP_PLUGINS extras=$SKIP_EXTRAS"
+    (( EUID != 0 )) || fail 'run setup as a regular user'
+    local dir=$STATE tool
+    [[ -d $HOME && -w $HOME ]] || fail "cannot write to $HOME"
+    [[ $dir == /* ]] || fail 'XDG_STATE_HOME must be absolute'
+    while [[ ! -e $dir ]]; do dir=${dir%/*}; dir=${dir:-/}; done
+    [[ -d $dir && -w $dir ]] || fail "cannot write state under $dir"
+    local -a required=(flock sha256sum awk)
+    [[ -r $REPO/home/.local/share/cajlatland/default-settings.json ]] || fail 'incomplete installer: missing default settings'
+    if (( SKIP_PACKAGES )); then
+        required+=(python3)
+        if (( ! SHELL_ONLY )); then required+=(git); fi
+        for tool in Hyprland qs kitty; do
+            command -v "$tool" >/dev/null || say "warning: $tool missing, check desktop dependencies"
+        done
+    else
+        required+=(pacman sudo)
+        [[ -s $REPO/packages/pacman.txt ]] || fail 'missing package list'
+        if [[ $PROFILE == gaming || $PROFILE == developer ]]; then
+            [[ -s $REPO/packages/$PROFILE.txt ]] || fail "missing $PROFILE package list"
+        fi
+        if [[ $PROFILE == gaming ]] && ! pacman-conf --repo-list | grep -qx multilib; then
+            fail 'enable the multilib repository for Steam before installing gaming'
+        fi
+        say "repository packages: $(profile_packages | paste -sd ' ' -)"
+        if (( ! SKIP_AUR )); then
+            [[ -s $REPO/packages/aur.txt ]] || fail 'missing AUR package list'
+            say "AUR packages: $(names "$REPO/packages/aur.txt" | paste -sd ' ' -)"
+        fi
+    fi
+    if (( ! SKIP_SYSTEM )) && [[ ! -w ${ROOT:-/} ]]; then required+=(sudo); fi
+    for tool in "${required[@]}"; do
+        command -v "$tool" >/dev/null || fail "missing $tool"
+    done
+}
+
 verb_install() {
     SECONDS=0
-    load_install_mode
-    # Packages are programs, not anyone's configuration, and the shell does
-    # not start without them; --skip-packages still leaves them out.
-    if (( PORTABLE )); then
-        SKIP_PACKAGES=1 SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1
-    fi
-    if (( SHELL_ONLY )); then
-        SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1
-    fi
+    verb_preflight
     note_shell
     if (( ! SKIP_PACKAGES )); then verb_packages; fi
     if (( ! SHELL_ONLY )); then
@@ -1245,7 +1353,6 @@ verb_install() {
         fi
         act python3 "$HOME/.local/share/cajlatland-switcher/configure_yandex.py" || true
     fi
-    save_install_mode
     if (( SHELL_ONLY )); then verb_report; fi
     if (( ! SKIP_SYSTEM )); then verb_system; fi
     if (( ! SKIP_PLUGINS )); then verb_plugins; fi
@@ -1262,6 +1369,20 @@ verb_install() {
 }
 
 verb_update() {
+    if [[ -f $REPO/.cajlatland-version && ! -e $REPO/.git ]]; then
+        section 'GitHub Releases'
+        local -a options=()
+        local option
+        for option in "${ARGS[@]}"; do
+            if [[ $option != update ]]; then options+=("$option"); fi
+        done
+        if (( DRY )); then
+            say 'would check GitHub Releases and install a newer verified release'
+        else
+            python3 "$REPO/home/.config/quickshell/scripts/version.py" update-release "$(version)" "${options[@]}"
+        fi
+        return
+    fi
     section git
     local before arg
     before=$(version)
@@ -1351,12 +1472,12 @@ verb_uninstall() {
     if [[ -d $STATE/backups ]]; then act find "$STATE/backups" -depth -type d -empty -delete; fi
     # The camera effects' module options, written by its verb rather than
     # carried, since they name a module only that verb installs.
-    if [[ -f /etc/modprobe.d/cajlatland-camera.conf || -f /etc/modules-load.d/cajlatland-camera.conf ]]; then
+    if [[ -z $ROOT ]] && [[ -f /etc/modprobe.d/cajlatland-camera.conf || -f /etc/modules-load.d/cajlatland-camera.conf ]]; then
         act sudo rm -f /etc/modprobe.d/cajlatland-camera.conf /etc/modules-load.d/cajlatland-camera.conf
     fi
     # The boot splash: its files went with system/, but the theme stays chosen
     # and the initramfs and grub.cfg already built still carry it.
-    if command -v plymouth-set-default-theme >/dev/null && [[ $(plymouth-set-default-theme) == cajlatland ]]; then
+    if [[ -z $ROOT ]] && command -v plymouth-set-default-theme >/dev/null && [[ $(plymouth-set-default-theme) == cajlatland ]]; then
         act sudo plymouth-set-default-theme --reset
         act sudo mkinitcpio -P >/dev/null || say 'the initramfs did not rebuild: sudo mkinitcpio -P'
         if [[ -f /boot/grub/grub.cfg ]] && command -v grub-mkconfig >/dev/null; then
@@ -1365,7 +1486,7 @@ verb_uninstall() {
         say 'removed  the boot splash · other boot loaders keep the splash argument, which does nothing now'
     fi
     # So an install after this one sets the extras up again, and starts whole.
-    act rm -rf "$APPLIED" "$PLUGINS_PENDING" "$STATE/install-mode" "$STATE/palette-pending"
+    act rm -rf "$STATE/install-plan" "$APPLIED" "$PLUGINS_PENDING" "$STATE/install-mode" "$STATE/palette-pending"
     if (( KEPT )); then say "not put back, the path is taken: $KEPT, kept in $STATE/backups"; fi
 }
 
@@ -1973,16 +2094,18 @@ PARTS=(
 # The screen install opens on. Sets the SKIP_* flags and HELPER, and answers
 # whether to go ahead.
 parts() {
-    local -a on=(1 1 1 1)
+    local -a on=("$((1-SKIP_PACKAGES))" "$((1-SKIP_SYSTEM))" "$((1-SKIP_PLUGINS))" "$((1-SKIP_EXTRAS))")
     local at=0 rows=5 i k name note label box pick pacman aur helper=0 shell=0
     # A shell-only machine opens on its own scope; turning on any of the last
     # three installs everything, as --full does.
-    if (( ! MODE_GIVEN )) && [[ -f $STATE/install-mode && $(< "$STATE/install-mode") == shell ]]; then
-        shell=1 on=(1 0 0 0)
+    load_install_mode
+    if (( SHELL_ONLY )); then
+        shell=1 on=("${on[0]}" 0 0 0)
     fi
     local -a helpers=(yay paru)
-    pacman=$(names "$REPO/packages/pacman.txt" | wc -l)
+    pacman=$(profile_packages | wc -l)
     aur=$(names "$REPO/packages/aur.txt" | wc -l)
+    if (( SKIP_AUR || SHELL_ONLY )); then aur=0; fi
     # The one installed, as `aur_helper` would pick it.
     case $HELPER in
         paru) helper=1 ;;
@@ -2039,8 +2162,9 @@ parts() {
                 SKIP_PLUGINS=$((  1 - on[2] ))
                 SKIP_EXTRAS=$((   1 - on[3] ))
                 HELPER=${helpers[helper]}
+                if (( PORTABLE && (on[0] || on[1] || on[2] || on[3]) )); then PORTABLE=0; fi
                 if (( shell && (on[1] || on[2] || on[3]) )); then
-                    SHELL_ONLY=0 MODE_GIVEN=1
+                    SHELL_ONLY=0 MODE_GIVEN=1 PROFILE=custom
                 fi
                 return 0 ;;
             quit) return 1 ;;
@@ -2131,6 +2255,7 @@ interactive() {
     verb=$CHOSEN
     if [[ -z $verb ]]; then redraw; loud_cursor; return 0; fi
     if [[ $verb == install ]]; then
+        load_plan
         redraw
         parts || { redraw; loud_cursor; return 0; }
     fi
@@ -2161,10 +2286,10 @@ main() {
             --skip-plugins)  SKIP_PLUGINS=1 ;;
             --skip-extras)   SKIP_EXTRAS=1 ;;
             --portable)      PORTABLE=1 SKIP_PACKAGES=1 SKIP_SYSTEM=1 SKIP_PLUGINS=1 SKIP_EXTRAS=1 ;;
-            --shell-only)    (( MODE_GIVEN && ! SHELL_ONLY )) && fail '--shell-only and --full are opposites'
-                             SHELL_ONLY=1 MODE_GIVEN=1 ;;
-            --full)          (( MODE_GIVEN && SHELL_ONLY )) && fail '--shell-only and --full are opposites'
-                             SHELL_ONLY=0 MODE_GIVEN=1 ;;
+            --profile)       (( $# > 1 )) || fail '--profile needs a name'; select_profile "$2"; shift ;;
+            --profile=*)     select_profile "${1#*=}" ;;
+            --shell-only)    select_profile minimal ;;
+            --full)          select_profile full ;;
             --aur-helper)    (( $# > 1 )) || fail '--aur-helper takes yay or paru'; HELPER=$2; shift ;;
             --aur-helper=*)  HELPER=${1#*=} ;;
             --noconfirm)     NOCONFIRM=1 ;;
@@ -2183,6 +2308,10 @@ main() {
         ''|yay|paru) ;;
         *) fail '--aur-helper takes yay or paru' ;;
     esac
+    if [[ $verb == install && $PROFILE == custom && -t 0 ]] && (( ATTY && ! NOCONFIRM && ! DRY )); then
+        parts || return 0
+    fi
+    case $verb in install|update|preflight) load_plan ;; esac
     case $verb in install|update|uninstall) banner ;; esac
     if (( DRY )) && [[ -z ${CAJLATLAND_RELAUNCHED:-} ]]; then
         printf '  %sdry run — nothing on this machine is changed%s\n' "$MUTED" "$OFF"
@@ -2207,6 +2336,7 @@ main() {
         report)    verb_report ;;
         files)     verb_files ;;
         hardware)  verb_hardware ;;
+        preflight) verb_preflight ;;
         check)     verb_check ;;
         help|-h|--help) usage ;;
         *)         fail "unknown command: $verb (./setup help)" ;;

@@ -16,11 +16,18 @@ in. `check` fetches first and `status` answers from what was fetched before.
 The fetch never asks for anything — no terminal prompt, no ssh password — so a
 remote needing credentials is offline rather than a wait.
 
-Nothing is pulled and nothing is installed: the update runs in a terminal the
-shell opens.
+Packaged installs use GitHub Releases. Only update-release downloads and
+runs an installer, from the terminal opened by the shell.
 """
 
+import hashlib
+import http.client
 import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import urllib.request
 import os
 import subprocess
 import sys
@@ -73,7 +80,59 @@ def synced_commit(repo, base, upstream, tree):
     return ""
 
 
+PROJECT = "cajlat1kkk/cajlatland"
+TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
+
+
+def latest_release(current):
+    with urllib.request.urlopen(f"https://api.github.com/repos/{PROJECT}/releases/latest",
+                                timeout=FETCH_TIMEOUT) as response:
+        tag = json.load(response)["tag_name"]
+    if not isinstance(tag, str) or not TAG.fullmatch(tag):
+        raise ValueError("invalid release tag")
+    base = current.partition("-")[0]
+    if TAG.fullmatch(base):
+        if tuple(map(int, tag[1:].split("."))) <= tuple(map(int, base[1:].split("."))):
+            return ""
+    return tag
+
+
+def release_report(current, fetch):
+    result = dict(available=True, upstream="GitHub Releases", behind=0, target="", offline=False)
+    if fetch:
+        try:
+            result["target"] = latest_release(current)
+            result["behind"] = int(bool(result["target"]))
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
+            print(f"Release check failed: {error}", file=sys.stderr)
+            result["offline"] = True
+    return result
+
+
+def update_release(current, args):
+    tag = latest_release(current)
+    if not tag:
+        print(f"Up to date ({current})")
+        return 0
+    print(f"GitHub Releases: {current} → {tag}", flush=True)
+    url = f"https://github.com/{PROJECT}/releases/download/{tag}/cajlatland.run"
+    with tempfile.TemporaryDirectory(prefix="cajlatland-") as work:
+        installer = Path(work) / "cajlatland.run"
+        with urllib.request.urlopen(url + ".sha256", timeout=FETCH_TIMEOUT) as response:
+            checksum = response.read(256).strip()
+        if not re.fullmatch(rb"[0-9a-f]{64}  cajlatland\.run", checksum):
+            raise ValueError("invalid release checksum file")
+        with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT) as response, installer.open("wb") as dest:
+            shutil.copyfileobj(response, dest)
+        with installer.open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest().encode() != checksum[:64]:
+                raise ValueError("release checksum mismatch")
+        return subprocess.run(["bash", str(installer), "--setup-install", tag, *args]).returncode
+
+
 def report(repo, fetch, version="", tree=""):
+    if repo and (Path(repo) / ".cajlatland-version").is_file() and not (Path(repo) / ".git").exists():
+        return release_report(version, fetch)
     if not repo or out(git(repo, "rev-parse", "--is-inside-work-tree")) != "true":
         return {"available": False}
 
@@ -134,6 +193,11 @@ def main():
     repo = sys.argv[2] if len(sys.argv) > 2 else ""
     version = sys.argv[3] if len(sys.argv) > 3 else ""
     tree = sys.argv[4] if len(sys.argv) > 4 else ""
+    if verb == "update-release":
+        try:
+            sys.exit(update_release(sys.argv[2], sys.argv[3:]))
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
+            sys.exit(f"Release update failed: {error}")
     if verb not in ("status", "check"):
         print(f"Unknown verb: {verb}", file=sys.stderr)
         print(json.dumps({"available": False}))

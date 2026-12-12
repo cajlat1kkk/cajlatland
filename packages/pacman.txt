@@ -13,6 +13,7 @@
 # · later one is a feature that disables itself when its packages are missing.
 
 
+# group core
 # ── DESKTOP ─────────────────────────────────────────────────────────────────
 
 hyprland                     # the compositor and hyprctl
@@ -57,6 +58,7 @@ starship
 less                         # kitty's scrollback pager, which base does not bring
 
 
+# group standard
 # ── QUICK CONTROLS ──────────────────────────────────────────────────────────
 
 brightnessctl                # the laptop panel's brightness
@@ -86,8 +88,10 @@ tesseract-data-deu           # OCR · German
 tesseract-data-spa           # OCR · Spanish
 zbar                         # reading QR and bar codes from captures
 wf-recorder                  # recording · wl-screenrec, in aur.txt, goes first
+# group core
 libpulse                     # pactl, which finds the output a recording hears
 pipewire-pulse               # what pactl talks to
+# group standard
 songrec                      # the Song tile, naming what is playing
 
 
@@ -117,6 +121,7 @@ git-delta                    # side-by-side diffs for git and lazygit
 tmux                         # terminal multiplexer themed with Cajlatland
 
 
+# group developer
 # ── EDITOR ──────────────────────────────────────────────────────────────────
 
 neovim
@@ -130,6 +135,7 @@ bash-language-server
 qt6-declarative              # qmlls6 · quickshell brings it anyway
 
 
+# group standard
 # ── FILE MANAGER ────────────────────────────────────────────────────────────
 
 nautilus                   # SUPER + E
@@ -161,17 +167,20 @@ cups-pk-helper               # lets that window do it without root
 
 # ── QT ──────────────────────────────────────────────────────────────────────
 
+# group core
 polkit-kde-agent             # the password dialog when the shell cannot be the agent
 kconfig                      # kreadconfig6, for the KDE half of the palette
 
 
 # ── CURSOR ──────────────────────────────────────────────────────────────────
 
+# group core
 hyprcursor                   # hyprcursor-util, which ./setup cursors compiles with
 
 
 # ── HYPRLAND PLUGINS ────────────────────────────────────────────────────────
 
+# group standard
 hyprpm                       # builds both plugins in ./setup plugins
 base-devel                   # the compiler hyprpm builds with
 cmake
@@ -191,16 +200,19 @@ accountsservice              # the account's full name, which both screens show
 v4l-utils                    # v4l2-ctl, which ./setup face and Settings find the infrared camera with
 
 
+# group full
 # ── VIRTUAL MACHINES ────────────────────────────────────────────────────────
 
 qemu-desktop                 # the qemu quickemu runs · quickemu is from the AUR
 
 
+# group developer
 # ── DEVELOPMENT ─────────────────────────────────────────────────────────────
 
 lua                          # luac, for ./setup check
 inotify-tools                # ./setup sync --watch, which copies every save
 
+# group standard
 rust  # Cajlatland Switcher
 
 python-gobject  # Cajlatland Switcher

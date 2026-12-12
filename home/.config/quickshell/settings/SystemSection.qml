@@ -146,6 +146,8 @@ SettingsSection {
             return `${Tr.t("Up to date")} · ${Tr.t("checked at")} `
                 + Tr.date(new Date(VersionService.checkedAt),
                                 SettingsService.clockFormat)
+        if (VersionService.upstream === "GitHub Releases")
+            return `GitHub Releases · ${VersionService.target}`
         // What it would become is the Update row's, below it.
         return `${VersionService.behind} `
             + Tr.t(VersionService.behind === 1 ? "commit waiting" : "commits waiting")
@@ -579,7 +581,7 @@ SettingsSection {
                 }
 
                 Text {
-                    visible: VersionService.behind > VersionService.commits.length
+                    visible: VersionService.upstream !== "GitHub Releases" && VersionService.behind > VersionService.commits.length
                     text: `+${VersionService.behind - VersionService.commits.length} `
                         + Tr.t("more")
                     font.family: Theme.fontFamily

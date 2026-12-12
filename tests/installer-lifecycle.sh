@@ -88,6 +88,9 @@ from pathlib import Path
 
 path = Path(sys.argv[1])
 settings = json.loads(path.read_text())
+# Model a returning user who has already chosen a language. An empty
+# language triggers first-run detection and a settings rewrite on startup.
+settings["language"] = "en"
 settings["keys"] = {"Shell · Open the launcher": "SUPER + F10"}
 settings["wallpaperFavourites"] = [sys.argv[2]]
 path.write_text(json.dumps(settings, ensure_ascii=False))
@@ -108,7 +111,9 @@ printf '\n-- Upstream edit for the next release\n' >> "$upstream/home/$edited"
 git -C "$upstream" rm -q "home/$retired"
 git -C "$upstream" add "home/$config" "home/$edited"
 commit 'Update managed files'
-./setup update "${install_flags[@]}"
+cp "$state/install-plan" "$work/install-plan"
+./setup update --noconfirm
+same "$work/install-plan" "$state/install-plan"
 
 [[ $(git rev-parse HEAD) == "$(git -C "$upstream" rev-parse HEAD)" ]] || fail 'the updater did not pull the new release'
 same "home/$config" "$HOME/$config"
@@ -140,6 +145,7 @@ fi
 rm -- "$smoke"
 
 ./setup uninstall --noconfirm
+[[ ! -e $state/install-plan ]] || fail 'install plan left behind'
 [[ ! -e $HOME/$config && ! -e $state/home.manifest ]] || fail 'unchanged installed files remain after uninstall'
 [[ ! -e $CAJLATLAND_ROOT/$system_file && ! -e $state/system.manifest ]] || fail 'system files remain in the test root'
 same "$work/preexisting.qml" "$HOME/$preexisting"
