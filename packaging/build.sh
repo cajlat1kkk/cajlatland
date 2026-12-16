@@ -4,7 +4,7 @@ cd -- "$(dirname -- "$0")/.."
 mkdir -p dist
 work=$(mktemp -d dist/.build.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
-version=$(git describe --tags --always --dirty 2>/dev/null || printf unknown)
+version=${RELEASE_TAG:-$(git describe --tags --always --dirty 2>/dev/null || printf unknown)}
 epoch=$(git log -1 --format=%ct 2>/dev/null || printf 0)
 printf '%s\n' "$version" > "$work/.cajlatland-version"
 tar --sort=name --mtime="@$epoch" --numeric-owner --owner=0 --group=0 \

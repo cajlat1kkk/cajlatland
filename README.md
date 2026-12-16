@@ -180,3 +180,10 @@ Recovery can start Quickshell, show a hidden panel and restore missing panel fil
 Cajlatland is an open-source project maintained by **cajlat1kk**. It incorporates work from [M4OS](https://github.com/mylinuxforwork/dotfiles) and Andreu Massanet. The desktop configuration is distributed under [GPL-3.0](LICENSE).
 
 [GitHub](https://github.com/cajlat1kkk) · [VK](https://vk.ru/ilyshalaev) · [Telegram](https://t.me/IlyShalaev)
+
+
+## Release automation
+
+Pushes to `main` run the test suite, verify the installer and test the install, update and uninstall cycle on Arch. After both jobs pass, GitHub Actions publishes the installer and its SHA-256 checksum. An untagged commit increments the patch version. Push an explicit `vMAJOR.MINOR.PATCH` tag together with the commit for a minor or major release.
+
+To retry publication, run **Actions → Release → Run workflow** on `main`. A tagged commit reuses its version. Existing assets must match the verified build. Pull requests and pushes to `dev` only run checks.

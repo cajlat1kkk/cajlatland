@@ -2,9 +2,16 @@ name: Checks
 
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
   workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+    outputs:
+      tag:
+        value: ${{ jobs.check.outputs.tag }}
 
 permissions:
   contents: read
@@ -15,6 +22,8 @@ defaults:
 
 jobs:
   check:
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
@@ -31,26 +40,37 @@ jobs:
       - name: Verify Cajlatland Switcher engine tests
         run: cargo test --locked --manifest-path home/.local/share/cajlatland-switcher/Cargo.toml
 
+      - name: Resolve release version
+        if: inputs.release
+        id: version
+        run: |
+          tag=$(bash packaging/release-tag.sh)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Build and verify the installer
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           ./packaging/build.sh
           bash dist/cajlatland.run --check
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+          if [[ -n "$RELEASE_TAG" ]]; then
             offset=$(awk '/^__CAJLATLAND_ARCHIVE__$/ {print NR + 1; exit}' dist/cajlatland.run)
             version=$(tail -n +"$offset" dist/cajlatland.run | tar -xOzf - .cajlatland-version)
-            test "$version" = "$GITHUB_REF_NAME"
+            test "$version" = "$RELEASE_TAG"
           fi
           cd dist
           sha256sum cajlatland.run > cajlatland.run.sha256
 
       - uses: actions/upload-artifact@v7.0.2
-        if: github.ref_type == 'tag'
+        if: inputs.release
         with:
           name: cajlatland-installer
           path: |
             dist/cajlatland.run
             dist/cajlatland.run.sha256
           if-no-files-found: error
+          overwrite: true
+          compression-level: 0
 
   arch-installer:
     name: Install, update and uninstall on Arch
