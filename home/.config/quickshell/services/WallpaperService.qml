@@ -28,6 +28,7 @@ QtObject {
     id: root
 
     signal applied(string path)
+    signal paletteRequested(string palette)
 
     readonly property string script: Quickshell.shellPath("scripts/theme_manager.py")
 
@@ -160,6 +161,13 @@ QtObject {
                 }
                 if (root.asked !== "") {
                     root.asked = ""
+                    const look = root.pendingLook
+                    root.pendingLook = null
+                    if (state && look && root.currentWallpaper.endsWith("/" + look.file)) {
+                        for (const [key, value] of Object.entries(look.settings))
+                            SettingsService.set(key, value)
+                        root.paletteRequested(look.palette)
+                    }
                     root.applied(root.currentWallpaper)
                 }
             }
@@ -169,12 +177,14 @@ QtObject {
     // A video's poster is only known once the script has made it, so the
     // state is read back before anything repaints.
     property string asked: ""
+    property var pendingLook: null
 
     readonly property Process applyProcess: Process {
         onExited: exitCode => {
             if (exitCode === 0) {
                 root.currentProcess.running = true
             } else {
+                root.pendingLook = null
                 console.warn("Could not apply wallpaper:", root.asked)
                 // the warning alone only reaches the log
                 OsdService.requested("󰀦", Tr.t("Could not apply wallpaper"), -1)
@@ -272,7 +282,7 @@ QtObject {
         return entry && entry.type !== "" ? entry.type : "wipe"
     }
 
-    function apply(path: string): void {
+    function apply(path: string, look = null): void {
         if (!path)
             return
         if (root.isMotion(path)) {
@@ -281,9 +291,10 @@ QtObject {
             root.currentMotion = ""
             root.currentWallpaper = path
         }
+        root.pendingLook = look
         root.asked = path
         root.applyProcess.command = [root.script, "set-wallpaper", path,
-                                     root.transitionType(SettingsService.wallpaperTransition)]
+                                     root.transitionType(look?.settings.wallpaperTransition ?? SettingsService.wallpaperTransition)]
         root.applyProcess.running = true
     }
 }

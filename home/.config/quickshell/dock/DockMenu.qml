@@ -37,6 +37,8 @@ Item {
     required property var item
 
     signal closed()
+    signal minimizeRequested(string address)
+    readonly property var focused: root.item.windows.find(w => w.front && !w.minimized)
 
     readonly property bool multiple: root.item.windows.length > 1
 
@@ -61,6 +63,8 @@ Item {
                 warn: false
             })
         }
+        if (root.focused && DockService.showsRunning)
+            rows.push({ id: "minimize", label: Tr.t("Minimize active window"), warn: false })
         if (root.item.running) {
             rows.push({
                 id: "close",
@@ -99,6 +103,53 @@ Item {
         anchors.fill: parent
         anchors.margins: Theme.dockMenuPadding
         spacing: 0
+
+        GridView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: visible ? Math.min(4, Math.ceil(count / 3)) * cellHeight : 0
+            visible: root.item.utility === "folder"
+            model: visible ? DockService.pinned : []
+            cellWidth: Math.floor(width / 3)
+            cellHeight: 72
+            clip: true
+            delegate: Rectangle {
+                id: app
+                required property string modelData
+                readonly property var entry: DockService.entryOf(modelData)
+                width: GridView.view.cellWidth
+                height: 72
+                radius: Theme.radiusSmall
+                color: pointer.containsMouse ? Theme.veilHoverOf(Theme.dockStyle) : "transparent"
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 7
+                    width: 36
+                    height: 36
+                    source: Theme.appIcon(app.entry?.icon || "application-x-executable")
+                }
+                Text {
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 8
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: app.entry?.name ?? app.modelData
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+                MouseArea {
+                    id: pointer
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        const id = app.modelData
+                        DockService.activate(DockService.describe(id, "", DockService.groupFor(id)))
+                        root.closed()
+                    }
+                }
+            }
+        }
 
         // ── WINDOWS ─────────────────────────────────────────────────────────
 
@@ -228,6 +279,10 @@ Item {
                             break
                         case "pin":
                             DockService.togglePin(root.item.id)
+                            break
+                        case "minimize":
+                            if (root.focused)
+                                root.minimizeRequested(root.focused.address)
                             break
                         case "close":
                             DockService.closeAll(root.item)

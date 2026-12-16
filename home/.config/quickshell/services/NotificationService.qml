@@ -33,6 +33,17 @@ Singleton {
     readonly property int defaultTimeout: SettingsService.notificationTimeout
 
     property var current: null
+
+    function matchesApp(entry: var, app: var): bool {
+        const name = s => (s ?? "").toLowerCase().replace(/\.desktop$/, "")
+        const id = name(entry.desktopEntry)
+        return !!id && id === name(app.id) || !!entry.appName && name(entry.appName) === name(app.name)
+    }
+
+    function progressOf(notification: var): real {
+        const n = notification?.hints?.value
+        return typeof n === "number" && n >= 0 && n <= 100 ? n / 100 : -1
+    }
     property var history: []
     readonly property int historyLimit: 50
 

@@ -14,6 +14,7 @@ import QtQuick.Effects
 import QtQuick.Shapes
 
 import "../theme"
+import "../services"
 
 // Holds a pane's rim and thick edge. In a style lit from one side
 // (`Theme.litOf`) what it holds is shown full at the top-left and
@@ -32,6 +33,12 @@ Item {
         id: holder
 
         anchors.fill: parent
+
+        HoverHandler {
+            id: gleam
+            enabled: root.lit && SettingsService.cursorGlint && Theme.motion > 0
+            blocking: false
+        }
 
         layer.enabled: root.lit
         layer.effect: MultiEffect {
@@ -55,6 +62,11 @@ Item {
         layer.enabled: root.lit
 
         readonly property real corner: Math.atan2(height / 2, width / 2) * 180 / Math.PI
+        property real direction: gleam.hovered && gleam.enabled
+            ? Math.atan2(gleam.point.position.y - height / 2, gleam.point.position.x - width / 2) * 180 / Math.PI
+            : 180 - corner
+        Behavior on direction { RotationAnimation { direction: RotationAnimation.Shortest; duration: Theme.durationFast } }
+
         readonly property color full: Qt.rgba(1, 1, 1, 1)
         readonly property color trace: Qt.rgba(1, 1, 1, Theme.litTrace)
 
@@ -63,7 +75,7 @@ Item {
             fillGradient: ConicalGradient {
                 centerX: light.width / 2
                 centerY: light.height / 2
-                angle: 180 - light.corner
+                angle: light.direction
                 GradientStop { position: 0; color: light.full }
                 GradientStop { position: light.corner / 180; color: light.trace }
                 GradientStop { position: 0.5; color: light.full }

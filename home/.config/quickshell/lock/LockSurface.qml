@@ -209,6 +209,10 @@ Item {
         held: root.held
     }
 
+    readonly property bool depth: SettingsService.lockDepth && !SettingsService.gameMode
+        && LockService.wallpaperSource.endsWith("/japanese-castle-full-moon.jpeg")
+        && root.width > root.height * 1.3
+
     // ── CLOCK ───────────────────────────────────────────────────────────────
     //
     // Just above the middle at rest; awake, it rises under the island and
@@ -218,10 +222,12 @@ Item {
     Item {
         id: face
 
-        readonly property real restY: Math.round((root.height - clock.height) / 2 - 40)
+        readonly property real restY: root.depth ? Math.max(56, root.height * 0.39 - clock.height * 0.82)
+            : Math.round((root.height - clock.height) / 2 - 40)
         readonly property real awakeY: Math.min(face.restY, 170)
         readonly property real plainY: face.restY + (face.awakeY - face.restY) * root.awake
-        readonly property real plainScale: 1 - 0.1 * root.awake
+        readonly property real plainScale: root.depth
+            ? Math.min(1, root.height * 0.35 / Math.max(1, clock.height)) : 1 - 0.1 * root.awake
         // With music, where it is awake whether awake or not — below the
         // island opened for a face — and no taller than 380.
         readonly property real musicY: root.splitMusic ? (music.roomTop + music.roomBottom - clock.height * musicScale) / 2 : face.awakeY
@@ -248,6 +254,38 @@ Item {
         LockClock {
             id: clock
             style: root.splitMusic ? "stacked" : SettingsService.lockClock
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.depth && opacity > 0
+        opacity: (1 - root.musical) * (1 - root.awake) * root.held
+        sourceComponent: CastleDepth { wallpaper: LockService.wallpaperSource }
+    }
+
+    Loader {
+        active: SettingsService.lockSummary && !root.music
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 48
+        opacity: (1 - root.awake) * root.held
+        sourceComponent: Rectangle {
+            Component.onCompleted: WeatherService.subscribe()
+            Component.onDestruction: WeatherService.release()
+            implicitWidth: summary.implicitWidth + 34
+            implicitHeight: 40
+            radius: 20
+            color: "#cc080b12"
+            Text {
+                id: summary
+                anchors.centerIn: parent
+                color: "white"
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeMedium
+                text: (WeatherService.available ? WeatherService.temperature + "°  ·  " : "")
+                    + Tr.t("Notifications") + "  " + NotificationService.history.length
+            }
         }
     }
 

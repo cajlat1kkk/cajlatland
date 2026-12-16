@@ -20,6 +20,8 @@ import "../theme"
 Rectangle {
     id: root
     activeFocusOnTab: true
+    scale: mouse.pressed && Theme.motion > 0 ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
     Accessible.role: Accessible.Button
     Accessible.name: root.caption
     Accessible.onPressAction: root.picked()

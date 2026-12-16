@@ -29,6 +29,23 @@ Item {
     id: root
 
     readonly property var notification: NotificationService.current
+    Rectangle {
+        readonly property real progress: NotificationService.progressOf(root.notification)
+        visible: progress >= 0
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width * 0.82
+        height: 3
+        radius: 1.5
+        color: Theme.islandSurfaceHover
+        Rectangle {
+            width: parent.width * Math.max(0, parent.progress)
+            height: parent.height
+            radius: parent.radius
+            color: Theme.accent
+            Behavior on width { NumberAnimation { duration: Theme.durationMedium } }
+        }
+    }
     readonly property bool critical: NotificationService.critical
     readonly property var defaultAction: NotificationService.defaultAction(root.notification)
     readonly property var buttons: NotificationService.buttonsOf(root.notification)

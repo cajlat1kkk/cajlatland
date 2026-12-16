@@ -160,9 +160,9 @@ banner() {
 
     local LOGO_BODY=$'\e[36m' LOGO_EDGE=$'\e[96m' LOGO_FACE=$'\e[97m'
     if (( TRUECOLOUR )); then
-        LOGO_BODY=$'\e[38;2;39;177;139m'
-        LOGO_EDGE=$'\e[38;2;124;226;191m'
-        LOGO_FACE=$'\e[38;2;221;246;239m'
+        LOGO_BODY=$'\e[38;2;54;166;170m'
+        LOGO_EDGE=$'\e[38;2;129;225;225m'
+        LOGO_FACE=$'\e[38;2;226;250;248m'
     fi
 
     printf '\n'
@@ -177,7 +177,7 @@ banner() {
         logo_row "${BANNER_LOGO[index]}"
         case $index in
             5) printf '   %s%scajlatland%s' "$BOLD" "$LOGO_EDGE" "$OFF" ;;
-            7) printf '   %sArch Linux · Hyprland%s' "$TEXT" "$OFF" ;;
+            7) printf '   %sArch Linux · Hyprland · Quickshell%s' "$TEXT" "$OFF" ;;
             8) printf '   %s%.*s%s' "$MUTED" "$((columns - 35))" "$release" "$OFF" ;;
         esac
         printf '\n'

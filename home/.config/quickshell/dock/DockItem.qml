@@ -88,6 +88,17 @@ Item {
     Item {
         id: slot
 
+        property real lift: 0
+        transform: Translate {
+            x: root.vertical ? (root.edge === "left" ? slot.lift : -slot.lift) : 0
+            y: root.vertical ? 0 : -slot.lift
+        }
+        SequentialAnimation {
+            id: bounce
+            NumberAnimation { target: slot; property: "lift"; to: Theme.dockIcon * 0.32; duration: Theme.durationFast; easing.type: Easing.OutQuad }
+            NumberAnimation { target: slot; property: "lift"; to: 0; duration: Theme.durationMorph; easing.type: Easing.OutBounce }
+        }
+
         width: Theme.dockIcon
         height: Theme.dockIcon
 
@@ -140,6 +151,47 @@ Item {
             font.family: Theme.fontMono
             font.pixelSize: Math.round((Theme.dockIcon - 2 * Theme.dockInset) * 0.6)
             color: Theme.dockMuted
+        }
+    }
+
+    Rectangle {
+        readonly property int count: SettingsService.dockBadges && !root.active && !SettingsService.focusMode
+            ? NotificationService.history.filter(entry => entry.live && NotificationService.matchesApp(entry, root.modelData)).length : 0
+        visible: count > 0
+        anchors.top: parent.top
+        anchors.right: parent.right
+        height: 17
+        width: Math.max(height, digits.implicitWidth + 7)
+        radius: height / 2
+        color: "#cc3348"
+        Text {
+            id: digits
+            anchors.centerIn: parent
+            color: "white"
+            font.pixelSize: 10
+            font.bold: true
+            text: parent.count > 9 ? "9+" : parent.count
+        }
+    }
+
+    Rectangle {
+        readonly property var notice: NotificationService.current
+        readonly property real fraction: notice && NotificationService.matchesApp(notice, root.modelData)
+            ? NotificationService.progressOf(notice) : -1
+        visible: fraction >= 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 3
+        width: parent.width * 0.84
+        height: 4
+        color: "#b3000000"
+        radius: 2
+        Rectangle {
+            width: parent.width * Math.max(0, parent.fraction)
+            height: 4
+            radius: 2
+            color: Theme.accent
+            Behavior on width { NumberAnimation { duration: Theme.durationFast } }
         }
     }
 
@@ -233,10 +285,16 @@ Item {
 
         // A drag takes the grab, so a press that moved never arrives as a tap.
         onSingleTapped: (point, button) => {
-            if (button === Qt.RightButton) {
+            if (root.modelData.utility === "trash") {
+                Quickshell.execDetached(["gio", "open", "trash:///"])
+                return
+            }
+            if (button === Qt.RightButton || root.modelData.utility === "folder") {
                 root.menuRequested(root.key)
                 return
             }
+            if (SettingsService.dockBounce && Theme.motion > 0 && (!root.running || button === Qt.MiddleButton))
+                bounce.restart()
             if (button === Qt.MiddleButton) {
                 DockService.launch(root.modelData)
                 return

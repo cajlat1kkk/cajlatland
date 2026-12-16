@@ -10,6 +10,7 @@
 pragma Singleton
 
 import QtQml
+import Qt.labs.folderlistmodel
 import QtQuick
 import Quickshell
 
@@ -322,17 +323,35 @@ Singleton {
     //
     // Pinned in their order, then other running applications in the order
     // they were opened. A running pinned app stays in its pinned slot.
+    readonly property bool folded: SettingsService.dockFolder && root.pinned.length > 0
+    readonly property FolderListModel trash: FolderListModel {
+        folder: SettingsService.dockTrash ? DesktopService.urlOf((Quickshell.env("XDG_DATA_HOME")
+            || Quickshell.env("HOME") + "/.local/share") + "/Trash/files") : ""
+        showHidden: true
+        showDotAndDotDot: false
+    }
+
+    function utility(kind: string, name: string, icon: string): var {
+        return {key: "utility:" + kind, utility: kind, name, icon, id: "", pinned: false,
+                windows: [], running: false, active: false}
+    }
+
     readonly property var items: {
         const list = []
-        for (const id of root.pinned)
-            list.push(root.describe(id, "", root.groupFor(id)))
-        if (!root.showsRunning)
-            return list
-        for (const group of root.groups) {
-            if (group.id !== "" && root.isPinned(group.id))
-                continue
-            list.push(root.describe(group.id, group.cls, group))
+        if (root.folded)
+            list.push(root.utility("folder", Tr.t("Pinned applications"), "folder"))
+        else
+            for (const id of root.pinned)
+                list.push(root.describe(id, "", root.groupFor(id)))
+        if (root.showsRunning) {
+            for (const group of root.groups) {
+                if (!root.folded && group.id !== "" && root.isPinned(group.id))
+                    continue
+                list.push(root.describe(group.id, group.cls, group))
+            }
         }
+        if (SettingsService.dockTrash)
+            list.push(root.utility("trash", Tr.t("Trash"), root.trash.count ? "user-trash-full" : "user-trash"))
         return list
     }
 
@@ -370,7 +389,7 @@ Singleton {
     readonly property int count: root.items.length
 
     // A divider is drawn only when there are both pinned and unpinned items.
-    readonly property int pinnedCount: root.pinned.length
+    readonly property int pinnedCount: root.folded ? 1 : root.pinned.length
     readonly property bool divides:
         root.pinnedCount > 0 && root.count > root.pinnedCount
 

@@ -296,7 +296,13 @@ Item {
                 barWidth: 2
                 minimum: 2
                 active: MediaService.playing
-                barColor: Theme.indicator
+                readonly property ColorQuantizer artwork: ColorQuantizer {
+                    source: SettingsService.gameMode ? "" : MediaService.artUrl
+                    depth: 2
+                    rescaleSize: 48
+                }
+                barColor: artwork.colors.find(c => Theme.luminance(c) > 0.55) ?? Theme.indicator
+                Behavior on barColor { ColorAnimation { duration: Theme.durationMedium } }
 
                 Component.onCompleted: CavaService.subscribe()
                 Component.onDestruction: CavaService.release()

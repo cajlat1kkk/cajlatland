@@ -156,6 +156,10 @@ Singleton {
     // All mutations go through the script. The list updates through the file
     // watch, so only stderr is read.
     readonly property Process action: Process {
+        onExited: code => {
+            if (code === 0 && command[1] === "restore")
+                OsdService.announce("󰄬", Tr.t("Copied"))
+        }
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "")

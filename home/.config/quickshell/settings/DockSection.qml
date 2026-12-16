@@ -185,6 +185,38 @@ SettingsSection {
             }
         }
 
+        SettingRow {
+            label: Tr.t("Bounce on launch")
+            ToggleSwitch {
+                checked: SettingsService.dockBounce
+                onToggled: value => SettingsService.set("dockBounce", value)
+            }
+        }
+
+        SettingRow {
+            label: Tr.t("Notification badges")
+            ToggleSwitch {
+                checked: SettingsService.dockBadges
+                onToggled: value => SettingsService.set("dockBadges", value)
+            }
+        }
+
+        SettingRow {
+            label: Tr.t("Group pinned apps in a folder")
+            ToggleSwitch {
+                checked: SettingsService.dockFolder
+                onToggled: value => SettingsService.set("dockFolder", value)
+            }
+        }
+
+        SettingRow {
+            label: Tr.t("Show trash")
+            ToggleSwitch {
+                checked: SettingsService.dockTrash
+                onToggled: value => SettingsService.set("dockTrash", value)
+            }
+        }
+
         GroundRow {
             key: "dockGround"
             locked: root.off

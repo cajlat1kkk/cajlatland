@@ -220,6 +220,7 @@ FloatingWindow {
 
                 ColumnLayout {
                     id: step1Col
+                    LookGallery {}
                     width: parent.width
                     spacing: 16
 

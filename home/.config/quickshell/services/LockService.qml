@@ -134,7 +134,7 @@ Singleton {
         FaceService.refresh()
         root.shotReady = false
         root.wallpaperSource = ""
-        if (SettingsService.lockMusicGround === "wallpaper") {
+        if (SettingsService.lockDepth || SettingsService.lockMusicGround === "wallpaper") {
             const wallpaper = SettingsService.lockWallpaper || WallpaperService.currentWallpaper
             root.wallpaperSource = wallpaper !== "" ? DesktopService.urlOf(wallpaper) : ""
             root.engage()

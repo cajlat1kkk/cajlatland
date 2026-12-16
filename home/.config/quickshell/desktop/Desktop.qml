@@ -135,6 +135,15 @@ PanelWindow {
     exclusiveZone: 0
     color: "transparent"
 
+    Loader {
+        anchors.fill: parent
+        active: SettingsService.deskEffect !== "off" && Theme.motion > 0 && !root.editing
+            && !SettingsService.focusMode && !DesktopService.hidden && !LockService.locked
+        sourceComponent: Atmosphere {
+            pointer: pointerOn.hovered ? pointerOn.point.position : Qt.point(width / 2, height / 2)
+        }
+    }
+
     readonly property var menu: DesktopService.menu
 
     // ── INPUT MASK ──────────────────────────────────────────────────────────

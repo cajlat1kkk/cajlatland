@@ -59,6 +59,8 @@ SettingsSection {
         SettingsService.set("themeTargets", kept.length === root.themeApplications.length ? null : kept)
     }
 
+    LookGallery { visible: root.tab === "looks" }
+
     // ── WALLPAPER ───────────────────────────────────────────────────────────
 
     ColumnLayout {
@@ -70,6 +72,29 @@ SettingsSection {
             title: Tr.t("Desktop surfaces")
             note: Tr.t("Apply one style to the bar, widgets and dock.")
             SurfaceGallery {}
+
+            SettingRow {
+                label: Tr.t("Desktop effects")
+                SegmentedControl {
+                    current: SettingsService.deskEffect
+                    options: [
+                        { id: "off", label: Tr.t("Off") },
+                        { id: "rain", label: Tr.t("Rain") },
+                        { id: "snow", label: Tr.t("Snow") },
+                        { id: "glow", label: Tr.t("Glow") },
+                        { id: "parallax", label: Tr.t("Parallax") }
+                    ]
+                    onSelected: id => SettingsService.set("deskEffect", id)
+                }
+            }
+
+            SettingRow {
+                label: Tr.t("Follow the pointer on Liquid edges")
+                ToggleSwitch {
+                    checked: SettingsService.cursorGlint
+                    onToggled: value => SettingsService.set("cursorGlint", value)
+                }
+            }
 
             SettingSlider {
                 label: Tr.t("Corner radius")

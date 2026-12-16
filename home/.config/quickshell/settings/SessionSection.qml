@@ -79,6 +79,26 @@ SettingsSection {
         spacing: root.spacing
 
         SettingGroup {
+            title: Tr.t("Lock screen")
+            note: Tr.t("Depth uses the moonlit castle wallpaper. Only the notification count is shown.")
+            SettingRow {
+                label: Tr.t("Depth effect")
+                ToggleSwitch {
+                    checked: SettingsService.lockDepth
+                    onToggled: value => SettingsService.set("lockDepth", value)
+                }
+            }
+
+            SettingRow {
+                label: Tr.t("Weather and notification count")
+                ToggleSwitch {
+                    checked: SettingsService.lockSummary
+                    onToggled: value => SettingsService.set("lockSummary", value)
+                }
+            }
+        }
+
+        SettingGroup {
             title: Tr.t("You")
             note: Tr.t("Your account's name and picture, on the lock and login screens.")
             hint: Tr.t("The name is your account's full name, and the picture is kept where the login screen reads it too, made square. Click the picture or drop an image on the card to change it.")

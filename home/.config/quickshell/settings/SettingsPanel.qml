@@ -97,6 +97,7 @@ Item {
           tabs: [{ id: "surfaces", label: Tr.t("Desktop surfaces"),
                    terms: [Tr.t("Focus mode"), Tr.t("Corner radius"), Tr.t("Shadow intensity"),
                            Tr.t("Liquid edge light"), Tr.t("Settings palette"), Tr.t("Settings background opacity"), Tr.t("Graphite"), "OLED", Tr.t("Accent saturation")] },
+                 { id: "looks", label: Tr.t("Style gallery") },
                  { id: "wallpaper", label: Tr.t("Wallpaper") },
                  { id: "terminal", label: Tr.t("Terminal") },
                  { id: "file-manager", label: Tr.t("File manager") },
@@ -582,11 +583,14 @@ Item {
                                 anchors.rightMargin: 11
                                 spacing: 11
 
-                                Text {
-                                    text: entry.modelData.icon ?? ""
-                                    font.family: Theme.fontMono
-                                    font.pixelSize: 20
-                                    color: ["#65c9f3", "#9f9bf2", "#5bd1ba", "#f0b165"][Math.max(0, root.sections.findIndex(item => item.id === entry.modelData.id)) % 4]
+                                Image {
+                                    visible: !entry.modelData.child && !entry.modelData.heading
+                                    Layout.preferredWidth: 20
+                                    Layout.preferredHeight: 20
+                                    sourceSize: Qt.size(48, 48)
+                                    source: visible ? Qt.resolvedUrl("../theme/icons/" + entry.modelData.id + ".svg") : ""
+                                    scale: entryMouse.containsMouse ? 1.10 : 1
+                                    Behavior on scale { NumberAnimation { duration: Theme.durationFast } }
                                 }
 
                                 Text {

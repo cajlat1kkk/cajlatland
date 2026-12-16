@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import "../theme"
+import "../theme/Looks.js" as Looks
 import "../services"
 import "../components"
 import "../bar/island/controls"
@@ -49,6 +50,55 @@ SettingsSection {
         title: Tr.t("The panel")
         note: Tr.t("A grid of the size chosen here, arranged on the panel itself.")
         hint: Tr.t("Edit shows the grid, its columns and rows under the island, and a card of every block under them. Drag a block onto the cells, pull a corner or scroll to resize it, and drop it on the card to remove it; a click on a toggles or shortcuts block chooses what it carries. Columns come and go on both sides alike, so the blocks stay centred. Escape leaves, and the right button on the panel enters or leaves without opening settings.")
+
+        SettingBlock {
+            GridLayout {
+                Layout.fillWidth: true
+                columns: width < 540 ? 2 : 5
+                Repeater {
+                    model: Looks.layouts
+                    PreviewTile {
+                        id: preset
+                        required property var modelData
+                        caption: modelData.name
+                        stageHeight: 86
+                        selected: ControlsService.columns === modelData.columns && ControlsService.rows === modelData.rows
+                            && modelData.blocks.length === ControlsService.blocks.length
+                            && modelData.blocks.every((b, i) => {
+                                const other = ControlsService.blocks[i]
+                                return b.id === other.id && b.size === other.size && b.col === other.col && b.row === other.row
+                            })
+                        onPicked: {
+                            SettingsService.set("centreColumns", modelData.columns)
+                            SettingsService.set("centreRows", modelData.rows)
+                            ControlsService.write(ControlsService.normalise(modelData.blocks))
+                            if (modelData.name === "Liquid")
+                                SettingsService.set("surfaceStyle", "liquid")
+                        }
+                        Item {
+                            id: grid
+                            anchors.centerIn: parent
+                            readonly property real unit: Math.min((parent.width - 18) / (preset.modelData.columns * 2), 68 / preset.modelData.rows)
+                            width: unit * preset.modelData.columns * 2
+                            height: unit * preset.modelData.rows
+                            Repeater {
+                                model: preset.modelData.blocks
+                                Rectangle {
+                                    required property var modelData
+                                    readonly property var cells: ControlsService.parse(modelData.size)
+                                    x: modelData.col * grid.unit * 2
+                                    y: modelData.row * grid.unit
+                                    width: Math.max(0, cells.cols * grid.unit * 2 - 2)
+                                    height: Math.max(0, cells.rows * grid.unit - 2)
+                                    radius: 3
+                                    color: modelData.id === "toggles" ? Theme.accent : Qt.alpha(Theme.panelText, 0.28)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // The same picker as under the island while arranging.
         SettingRow {

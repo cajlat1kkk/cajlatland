@@ -48,9 +48,9 @@ Rectangle {
         anchors.fill: parent
         source: painting
         blurEnabled: true
-        blur: 1
+        blur: 0.62 + 0.38 * root.stage
         blurMax: 64
-        brightness: -0.28
+        brightness: -0.20 - 0.08 * root.stage
         saturation: -0.15
     }
 

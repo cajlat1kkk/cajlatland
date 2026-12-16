@@ -72,6 +72,12 @@ The installer remembers the profile, portable mode, skip flags and AUR helper in
 
 ## Personalisation
 
+[What’s new in Cajlatland 2.0](docs/RELEASE-2.0.md)
+
+Open **Appearance → Style gallery** for ten coordinated desktop looks. **Control Centre** includes five ready-made layouts. Each choice updates the current profile.
+
+![Cajlatland style gallery](docs/images/style-gallery.webp)
+
 ![Desktop surface controls in the Light settings palette](docs/images/desktop-surfaces.webp)
 
 Open **Settings → Appearance → Desktop surfaces** to apply Classic, Glass or Liquid to the bar, widgets and dock together. Each layer retains its own controls. Game mode temporarily disables glass. The sliders adjust corner radius, shadow strength, Liquid edge lighting and shell accent saturation. Enable shadows on the layers where you want them.

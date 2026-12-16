@@ -141,6 +141,14 @@ Singleton {
     readonly property alias density: config.density
     readonly property alias cornerSize: config.cornerSize
     readonly property alias settingsOpacity: config.settingsOpacity
+    readonly property alias deskEffect: config.deskEffect
+    readonly property alias dockFolder: config.dockFolder
+    readonly property alias dockTrash: config.dockTrash
+    readonly property alias dockBounce: config.dockBounce
+    readonly property alias dockBadges: config.dockBadges
+    readonly property alias cursorGlint: config.cursorGlint
+    readonly property alias lockDepth: config.lockDepth
+    readonly property alias lockSummary: config.lockSummary
     readonly property alias panelFinish: config.panelFinish
     readonly property alias focusMode: config.focusMode
     readonly property alias surfaceStyle: config.surfaceStyle
@@ -628,6 +636,14 @@ Singleton {
         property string density: "default"
         property int cornerSize: 22
         property int settingsOpacity: 100
+        property string deskEffect: "off"
+        property bool dockFolder: false
+        property bool dockTrash: false
+        property bool dockBounce: true
+        property bool dockBadges: false
+        property bool cursorGlint: true
+        property bool lockDepth: false
+        property bool lockSummary: false
         property string panelFinish: "adaptive"
         property bool focusMode: false
         property string surfaceStyle: "classic"

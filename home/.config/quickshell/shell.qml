@@ -781,6 +781,10 @@ ShellRoot {
     Connections {
         target: WallpaperService
 
+        function onPaletteRequested(palette: string): void {
+            ThemeService.setTheme(palette)
+        }
+
         function onApplied(path: string): void {
             ThemeService.reloadAdaptiveColors()
         }

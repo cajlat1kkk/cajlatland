@@ -215,6 +215,9 @@ if (leaving) {
 
 fun refresh_callback() {
     global.clock += 1 / 50;
+    # A gentle entrance, settling at full brightness when boot completes.
+    glow.sprite.SetOpacity((0.55 + 0.45 * progress) * Math.Min(clock / 0.65, 1));
+    logo.sprite.SetOpacity(Math.Min(clock / 0.28, 1));
     # A fifth of the boot per daub, the last at 5/6, and never two at once.
     if (landed < 5 && progress >= (landed + 1) / 6 && clock - last >= 0.2)
         land(landed);

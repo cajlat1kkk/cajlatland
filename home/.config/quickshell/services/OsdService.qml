@@ -66,6 +66,7 @@ Singleton {
         running: true
         onTriggered: {
             root.wasWifi = NetworkService.wifiEnabled
+            root.connected = BluetoothService.connectedDevices.map(device => device.address)
             root.wasBluetooth = BluetoothService.enabled
             root.micSource = AudioService.source
             root.armed = true
@@ -194,6 +195,20 @@ Singleton {
     // shell next asks nmcli, so it is not announced.
     property bool wasWifi: false
     property bool wasBluetooth: false
+    property var connected: []
+    readonly property Connections deviceChanges: Connections {
+        target: BluetoothService
+        function onConnectedDevicesChanged(): void {
+            const devices = BluetoothService.connectedDevices
+            const added = devices.find(device => !root.connected.includes(device.address))
+            root.connected = devices.map(device => device.address)
+            if (added && root.armed) {
+                const charge = added.batteryAvailable ? Math.round(added.battery * 100) : -1
+                root.requested(BluetoothService.deviceIcon(added),
+                    added.name + (charge >= 0 ? "  " + charge + "%" : ""), charge < 0 ? -1 : charge / 100)
+            }
+        }
+    }
 
     readonly property Timer radiosTimer: Timer {
         interval: 1000

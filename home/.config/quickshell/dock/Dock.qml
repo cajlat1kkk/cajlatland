@@ -213,6 +213,14 @@ PanelWindow {
     visible: DockService.shownOn(root.screenName)
         && (DockService.everywhere || root.live)
 
+    // No capture of window contents. Animate a frame and the application's icon.
+    MinimizeFrame {
+        id: flight
+        z: 50
+        outputX: root.screen?.x ?? 0
+        outputY: root.screen?.y ?? 0
+    }
+
     // ── CONTEXT MENU ────────────────────────────────────────────────────────
     //
     // Tracked by key, not by index: `items` is rebuilt whenever a window opens
@@ -718,6 +726,15 @@ PanelWindow {
         sourceComponent: DockMenu {
             item: root.menuItem
             onClosed: root.closeMenu()
+            onMinimizeRequested: address => {
+                const client = HyprlandService.clients.find(w => w.address === address)
+                if (client && client.at && client.size && Theme.motion > 0) {
+                    const offset = menu.centre
+                    flight.begin(client, root.vertical ? shelf.x + shelf.width / 2 : shelf.x + offset,
+                        root.vertical ? shelf.y + offset : shelf.y + shelf.height / 2, root.menuItem.icon)
+                }
+                HyprlandService.minimizeWindow(address)
+            }
         }
     }
 }

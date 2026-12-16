@@ -24,6 +24,7 @@ ShellRoot {
         property int stage: 0
         readonly property var pages: [
             ["appearance", "surfaces"], ["appearance", "file-manager"],
+            ["appearance", "looks"], ["controls", ""], ["session", "lock"],
             ["appearance", "type"], ["dock", ""], ["island", "notifications"]
         ]
         interval: 100
