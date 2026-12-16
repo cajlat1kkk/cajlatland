@@ -168,7 +168,7 @@ Item {
                 width: parent.width
                 height: title.implicitHeight
 
-                Text {
+                NotificationText {
                     id: title
 
                     width: parent.width - (meta.visible ? meta.implicitWidth + 10 : 0)
@@ -177,12 +177,11 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeMedium
                     font.weight: Font.DemiBold
-                    color: Theme.text
                 }
 
                 // Which app, and that it is now. Not beside buttons, which
                 // already fill the end of the row.
-                Text {
+                NotificationText {
                     id: meta
 
                     anchors.right: parent.right
@@ -192,14 +191,13 @@ Item {
                         .filter(part => part !== "").join("  ·  ")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.barMuted
                 }
             }
 
-            Text {
+            NotificationText {
                 width: parent.width
                 visible: text !== ""
-                text: root.notification ? (root.notification.body ?? "") : ""
+                bodyMarkup: root.notification ? (root.notification.body ?? "") : ""
                 // Applications send Pango markup and the server advertises
                 // support for it, so it is rendered rather than shown as tags.
                 textFormat: Text.StyledText
@@ -208,7 +206,6 @@ Item {
                 maximumLineCount: 2
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.barMuted
             }
         }
 
@@ -235,12 +232,12 @@ Item {
                     height: NotificationService.buttonHeight
                     radius: height / 2
                     color: button.first
-                        ? (press.containsMouse ? Theme.accentHover : Theme.accent)
+                        ? Qt.tint(Theme.island, Qt.alpha(Theme.accent, press.containsMouse ? 0.46 : 0.36))
                         : (press.containsMouse ? Theme.borderIn(QsWindow.window) : Theme.surfaceHoverIn(QsWindow.window))
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
-                    Text {
+                    NotificationText {
                         id: label
 
                         anchors.centerIn: parent
@@ -248,7 +245,6 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall + 1
                         font.weight: Font.Medium
-                        color: button.first ? Theme.accentText : Theme.text
                     }
 
                     MouseArea {
@@ -306,7 +302,7 @@ Item {
                         color: Theme.borderIn(QsWindow.window)
                     }
 
-                    Text {
+                    NotificationText {
                         anchors.centerIn: parent
                         width: parent.width - 12
                         horizontalAlignment: Text.AlignHCenter
@@ -315,8 +311,6 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall + 1
                         font.weight: Font.Medium
-                        color: cell.index === 0 ? Theme.accent
-                            : cellMouse.containsMouse ? Theme.text : Theme.barMuted
                     }
 
                     MouseArea {

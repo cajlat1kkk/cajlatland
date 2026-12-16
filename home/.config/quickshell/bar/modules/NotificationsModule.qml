@@ -169,37 +169,34 @@ Item {
                             }
                         }
 
-                        Text {
+                        NotificationText {
                             Layout.maximumWidth: 150
                             text: entry.modelData.summary
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: Font.DemiBold
-                            color: Theme.text
                         }
 
-                        Text {
+                        NotificationText {
                             Layout.fillWidth: true
-                            text: entry.modelData.body ?? ""
+                            bodyMarkup: entry.modelData.body ?? ""
                             textFormat: Text.StyledText
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.barMuted
                         }
 
                         // The application, or the way to drop the entry
                         // while the pointer is on it.
-                        Text {
+                        NotificationText {
                             Layout.maximumWidth: 80
                             visible: !hover.hovered
                             text: entry.modelData.appName
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.barMuted
                         }
 
                         Text {

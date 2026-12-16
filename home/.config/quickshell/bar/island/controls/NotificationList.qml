@@ -30,12 +30,11 @@ Card {
             Layout.fillWidth: true
             spacing: 8
 
-            Text {
+            NotificationText {
                 text: Tr.t("Notifications")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Font.DemiBold
-                color: Theme.text
             }
 
             Rectangle {
@@ -45,27 +44,25 @@ Card {
                 radius: height / 2
                 color: Theme.surfaceHoverIn(QsWindow.window)
 
-                Text {
+                NotificationText {
                     id: count
                     anchors.centerIn: parent
                     text: NotificationService.history.length
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
-                    color: Theme.barMuted
                 }
             }
 
             Item { Layout.fillWidth: true }
 
-            Text {
+            NotificationText {
                 visible: NotificationService.history.length > 0
                 text: Tr.t("Clear")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: clearMouse.containsMouse ? Theme.accent : Theme.barMuted
 
-                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                font.underline: clearMouse.containsMouse
 
                 MouseArea {
                     id: clearMouse
@@ -78,7 +75,7 @@ Card {
             }
         }
 
-        Text {
+        NotificationText {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: NotificationService.history.length === 0
@@ -87,7 +84,6 @@ Card {
             text: Tr.t("Nothing new")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.barMuted
         }
 
         ListView {
@@ -185,36 +181,32 @@ Card {
                         Layout.alignment: Qt.AlignVCenter
                         spacing: 1
 
-                        Text {
+                        NotificationText {
                             Layout.fillWidth: true
                             text: entry.modelData.summary
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: Font.DemiBold
-                            color: Theme.text
                         }
 
-                        Text {
+                        NotificationText {
                             Layout.fillWidth: true
                             visible: text !== ""
-                            text: entry.modelData.body ?? ""
+                            bodyMarkup: entry.modelData.body ?? ""
                             textFormat: Text.StyledText
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.barMuted
                         }
 
-                        Text {
+                        NotificationText {
                             Layout.fillWidth: true
                             text: entry.modelData.appName
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
-                            color: Theme.barMuted
-                            opacity: 0.7
                         }
                     }
 
