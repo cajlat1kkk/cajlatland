@@ -336,7 +336,7 @@ Singleton {
     }
 
     // Every widget off the picture (`desktopHidden`), except while arranging.
-    readonly property bool hidden: SettingsService.desktopHidden && !root.editing
+    readonly property bool hidden: (SettingsService.desktopHidden || SettingsService.focusMode) && !root.editing
 
     readonly property var grids: {
         const out = {}
@@ -1307,7 +1307,7 @@ Singleton {
     function inkFor(widget: var): var {
         const ink = {
             ground: Theme.island, border: Theme.veilLineOf(Theme.deskStyle),
-            text: Theme.text, muted: Theme.textMuted,
+            text: Theme.text, muted: Theme.deskMuted,
             accent: Theme.accent, accentText: Theme.accentText,
             raised: Theme.veilHoverOf(Theme.deskStyle), dim: Theme.indicatorDim,
             red: Theme.red, green: Theme.green, yellow: Theme.yellow, blue: Theme.blue,

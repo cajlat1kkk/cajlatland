@@ -214,7 +214,7 @@ SettingsSection {
                     text: "~/.local/state/quickshell"
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -327,7 +327,7 @@ SettingsSection {
                             Text {
                                 Layout.fillWidth: true
                                 text: modelData.label
-                                color: Theme.textMuted
+                                color: Theme.panelMuted
                                 font.pixelSize: 12
                                 font.weight: Font.Medium
                                 font.family: Theme.fontFamily
@@ -343,7 +343,7 @@ SettingsSection {
                             font.family: Theme.fontFamily
                             font.pixelSize: 18
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: Theme.panelText
                         }
 
                         Rectangle {
@@ -364,7 +364,7 @@ SettingsSection {
                         Text {
                             Layout.fillWidth: true
                             text: modelData.note
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             elide: Text.ElideRight
@@ -420,7 +420,7 @@ SettingsSection {
                     text: "cajlatland"
                     font.family: Theme.fontSignature
                     font.pixelSize: 30
-                    color: Theme.text
+                    color: Theme.panelText
                 }
 
                 Text {
@@ -428,7 +428,7 @@ SettingsSection {
                     text: Tr.t("A Hyprland shell, and the desk around it")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Text {
@@ -437,7 +437,7 @@ SettingsSection {
                     text: "github.com/cajlat1kkk/cajlatland"
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: repoMouse.containsMouse ? Theme.accent : Theme.textMuted
+                    color: repoMouse.containsMouse ? Theme.accent : Theme.panelMuted
                     opacity: repoMouse.containsMouse ? 1 : 0.6
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -548,7 +548,7 @@ SettingsSection {
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Repeater {
@@ -575,7 +575,7 @@ SettingsSection {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.text
+                            color: Theme.panelText
                         }
                     }
                 }
@@ -586,7 +586,7 @@ SettingsSection {
                         + Tr.t("more")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
         }
@@ -624,7 +624,7 @@ SettingsSection {
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Repeater {
@@ -648,7 +648,7 @@ SettingsSection {
                             elide: Text.ElideMiddle
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.text
+                            color: Theme.panelText
                         }
 
                         Text {
@@ -656,7 +656,7 @@ SettingsSection {
                             text: `${folder.modelData.paths.length} ${Tr.t("files")}`
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         PillButton {
@@ -678,7 +678,7 @@ SettingsSection {
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Repeater {
@@ -702,7 +702,7 @@ SettingsSection {
                             elide: Text.ElideMiddle
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.text
+                            color: Theme.panelText
                         }
 
                         Text {
@@ -737,7 +737,7 @@ SettingsSection {
                         : `${Tr.t("Show all")} ${VersionService.edited.length}`
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: more.containsMouse ? Theme.accent : Theme.textMuted
+                    color: more.containsMouse ? Theme.accent : Theme.panelMuted
 
                     MouseArea {
                         id: more

@@ -127,7 +127,7 @@ ColumnLayout {
                             width: pillText.implicitWidth + 14
                             height: pillText.implicitHeight + 6
                             radius: height / 2
-                            color: Theme.islandSurfaceHover
+                            color: Theme.panelHover
 
                             Text {
                                 id: pillText
@@ -136,7 +136,7 @@ ColumnLayout {
                                 text: `${Tr.t("Volume")} · 40%`
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: Theme.text
+                                color: Theme.panelText
                             }
                         }
                     }
@@ -175,7 +175,7 @@ ColumnLayout {
         implicitWidth: row.implicitWidth + 8
         implicitHeight: Theme.capsuleHeight
         radius: height / 2
-        color: Theme.island
+        color: Theme.panelField
         border.color: Theme.islandBorder
         border.width: 1
 

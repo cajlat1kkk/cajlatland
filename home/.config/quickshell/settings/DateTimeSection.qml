@@ -90,7 +90,7 @@ SettingsSection {
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.fontSizeLabel
                                     font.weight: Font.DemiBold
-                                    color: langChip.taken ? Theme.accent : Theme.textMuted
+                                    color: langChip.taken ? Theme.accent : Theme.panelMuted
                                 }
 
                                 Text {
@@ -99,7 +99,7 @@ SettingsSection {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: langChip.taken ? Font.DemiBold : Font.Normal
-                                    color: langChip.taken ? Theme.text : Theme.text
+                                    color: langChip.taken ? Theme.panelText : Theme.panelText
                                 }
                             }
 
@@ -166,7 +166,7 @@ SettingsSection {
                                 text: locChip.modelData.label
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: locChip.taken ? Theme.accent : Theme.text
+                                color: locChip.taken ? Theme.accent : Theme.panelText
                             }
 
                             MouseArea {
@@ -232,7 +232,7 @@ SettingsSection {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLarge
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: Theme.panelText
                         }
                     }
                 }
@@ -344,7 +344,7 @@ SettingsSection {
                                 text: tzChip.modelData.label
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: tzChip.taken ? Theme.accent : Theme.text
+                                color: tzChip.taken ? Theme.accent : Theme.panelText
                             }
 
                             MouseArea {

@@ -307,7 +307,7 @@ FocusScope {
                 text: Tr.t("No favourites yet. Press Ctrl+D on a wallpaper to keep it here.")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Carousel {
@@ -396,7 +396,7 @@ FocusScope {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 font.weight: card.centred ? Font.DemiBold : Font.Normal
-                                color: card.centred ? Theme.text : Theme.textMuted
+                                color: card.centred ? Theme.text : Theme.barMuted
                             }
                         }
 
@@ -421,7 +421,7 @@ FocusScope {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             // The search, once something is typed: what is typed, then the
@@ -482,7 +482,7 @@ FocusScope {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -494,7 +494,7 @@ FocusScope {
                     : `${root.strip.current + 1}/${root.strip.count}`
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             // Switch pages with the pointer: up, and down, where there is one.
@@ -521,7 +521,7 @@ FocusScope {
         text: door.glyph
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeRegular
-        color: doorMouse.containsMouse ? Theme.text : Theme.textMuted
+        color: doorMouse.containsMouse ? Theme.text : Theme.barMuted
 
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -644,7 +644,7 @@ FocusScope {
                 text: face.entry.kind === "up" ? "󰁝" : "󰉋"
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeWidget
-                color: face.entry.kind === "up" ? Theme.textMuted : Theme.text
+                color: face.entry.kind === "up" ? Theme.barMuted : Theme.text
             }
 
             Text {

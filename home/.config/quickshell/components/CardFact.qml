@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -31,7 +32,7 @@ RowLayout {
         elide: Text.ElideRight
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 
     Text {

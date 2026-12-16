@@ -119,7 +119,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Flow {
@@ -152,7 +152,7 @@ Item {
                             width: sizeTile.shape.cols * 11
                             height: sizeTile.shape.rows * 4
                             radius: 2
-                            color: sizeTile.current ? Theme.accent : Theme.textMuted
+                            color: sizeTile.current ? Theme.accent : Theme.barMuted
                         }
 
                         Text {
@@ -164,7 +164,7 @@ Item {
                             text: ControlsService.label(sizeTile.modelData)
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
-                            color: sizeTile.current ? Theme.text : Theme.textMuted
+                            color: sizeTile.current ? Theme.text : Theme.barMuted
                         }
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -189,7 +189,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Column {
@@ -228,7 +228,7 @@ Item {
                                 height: 14
                                 radius: 4
                                 color: tickRow.on ? Theme.accent : "transparent"
-                                border.color: tickRow.on ? Theme.accent : Theme.textMuted
+                                border.color: tickRow.on ? Theme.accent : Theme.barMuted
                                 border.width: 1.5
 
                                 Text {
@@ -248,7 +248,7 @@ Item {
                                 text: tickRow.modelData.icon
                                 font.family: Theme.fontMono
                                 font.pixelSize: 12
-                                color: tickRow.on ? Theme.accent : Theme.textMuted
+                                color: tickRow.on ? Theme.accent : Theme.barMuted
                             }
 
                             Text {
@@ -258,7 +258,7 @@ Item {
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: tickRow.on ? Theme.text : Theme.textMuted
+                                color: tickRow.on ? Theme.text : Theme.barMuted
                             }
                         }
 

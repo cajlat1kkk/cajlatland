@@ -92,7 +92,7 @@ SettingsSection {
                     anchors.fill: parent
                     anchors.margins: 1
                     radius: Theme.radiusMedium
-                    color: Theme.islandSurfaceHover
+                    color: Theme.panelHover
                     border.color: Theme.accent
                     border.width: 1
                     visible: drop.containsDrag
@@ -322,7 +322,7 @@ SettingsSection {
                             font.family: Theme.fontDisplay
                             font.pixelSize: musicTile.modelData.id === "off" ? 30 : 16
                             font.weight: Font.Bold
-                            color: Theme.text
+                            color: Theme.panelText
                         }
 
                         Row {
@@ -355,7 +355,7 @@ SettingsSection {
                                         width: index === 1 ? 52 : 40
                                         height: 4
                                         radius: 2
-                                        color: Theme.text
+                                        color: Theme.panelText
                                         opacity: modelData
                                     }
                                 }
@@ -488,7 +488,7 @@ SettingsSection {
                                     width: modelData.width * scene.width
                                     height: modelData.height * scene.height
                                     radius: Theme.radiusSmall
-                                    color: Theme.surface
+                                    color: Theme.controlBg
                                     border.color: Theme.border
                                     border.width: 1
                                 }
@@ -532,14 +532,14 @@ SettingsSection {
                             width: 44
                             height: 44
                             radius: 8
-                            color: groundTile.onCover ? Theme.accent : Theme.island
+                            color: groundTile.onCover ? Theme.accent : Theme.panelField
 
                             Text {
                                 anchors.centerIn: parent
                                 text: groundTile.onCover ? "󰎈" : "󰌾"
                                 font.family: Theme.fontMono
                                 font.pixelSize: 18
-                                color: groundTile.onCover ? Theme.accentText : Theme.text
+                                color: groundTile.onCover ? Theme.accentText : Theme.panelText
                             }
                         }
                     }
@@ -560,7 +560,7 @@ SettingsSection {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 150
                     radius: Theme.radiusSmall
-                    color: Theme.island
+                    color: Theme.panelField
                     border.color: Theme.islandBorder
                     border.width: 1
                     contentUnderBorder: true
@@ -591,7 +591,7 @@ SettingsSection {
                         text: Tr.t("No wallpaper to show")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                     }
 
                     // A capsule on top, to judge legibility at this blur.
@@ -601,14 +601,14 @@ SettingsSection {
                         width: 196
                         height: 38
                         radius: height / 2
-                        color: Theme.island
+                        color: Theme.panelField
 
                         Text {
                             anchors.centerIn: parent
                             text: Tr.t("Type to unlock")
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
                     }
                 }
@@ -693,7 +693,7 @@ SettingsSection {
                         text: Tr.t("Confirm with your password, then look at the camera")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.text
+                        color: Theme.panelText
                     }
                 }
             }
@@ -708,7 +708,7 @@ SettingsSection {
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Repeater {
@@ -742,14 +742,14 @@ SettingsSection {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.text
+                            color: Theme.panelText
                         }
 
                         Text {
                             text: Tr.date(new Date(kept.modelData.added.replace(" ", "T")), "d MMM yyyy")
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         PillButton {

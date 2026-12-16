@@ -63,7 +63,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: pill.active ? Font.DemiBold : Font.Normal
-                    color: pill.active ? Theme.accentText : Theme.textMuted
+                    color: pill.active ? Theme.accentText : Theme.mutedIn(QsWindow.window)
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                 }

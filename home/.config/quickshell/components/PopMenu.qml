@@ -79,7 +79,7 @@ Item {
                         font.family: Theme.fontMono
                         font.pixelSize: 12
                         color: row.modelData.warn && rowMouse.containsMouse
-                            ? Theme.red : Theme.textMuted
+                            ? Theme.red : Theme.mutedIn(QsWindow.window)
                     }
 
                     Text {

@@ -225,6 +225,14 @@ Singleton {
     readonly property bool windowShadow: SettingsService.windowShadow
 
     onWindowShadowChanged: root.applyShadow()
+    readonly property Timer shadowUpdate: Timer {
+        interval: 120
+        onTriggered: if (root.windowShadow) root.applyShadow()
+    }
+    readonly property Connections shadowChanges: Connections {
+        target: Theme
+        function onShadowOpacityChanged(): void { root.shadowUpdate.restart() }
+    }
 
 
     readonly property string animationPreset: SettingsService.animationPreset

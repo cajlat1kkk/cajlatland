@@ -15,10 +15,17 @@ import "../theme"
 // Square icon button, transparent until hovered.
 Rectangle {
     id: root
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: root.icon
+    Accessible.onPressAction: root.clicked()
+    Keys.onReturnPressed: root.clicked()
+    Keys.onEnterPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
 
     property string icon: ""
     property int iconSize: 13
-    property color iconColor: Theme.text
+    property color iconColor: Theme.inkIn(QsWindow.window)
     property bool active: false
 
     signal clicked()
@@ -29,9 +36,9 @@ Rectangle {
 
     color: root.active ? Theme.accent
         : (mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Qt.alpha(Theme.surfaceHoverIn(QsWindow.window), 0))
-    border.color: root.active ? Theme.accent
+    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.active ? Theme.accent
         : (mouse.containsMouse ? Theme.borderIn(QsWindow.window) : Qt.alpha(Theme.borderIn(QsWindow.window), 0))
-    border.width: 1
+    border.width: activeFocus ? 2 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }

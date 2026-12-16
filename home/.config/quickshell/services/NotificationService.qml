@@ -416,7 +416,7 @@ Singleton {
 
         // Critical notifications ignore do-not-disturb.
         const isCritical = notification.urgency === NotificationUrgency.Critical
-        if (rule === "silent" || (root.doNotDisturb && !isCritical))
+        if (rule === "silent" || ((root.doNotDisturb || SettingsService.focusMode) && !isCritical))
             return
 
         // Newest wins, except over a critical one. The newcomer is still
@@ -426,6 +426,19 @@ Singleton {
 
         root.current = notification
         root.arrived(notification)
+        if (!notification.hints?.["suppress-sound"] && !root.doNotDisturb && !SettingsService.focusMode)
+            root.playTone(SettingsService.notificationTone)
+    }
+
+    readonly property Process chime: Process {}
+    readonly property Timer quietPeriod: Timer { interval: 1500 }
+
+    function playTone(tone: string): void {
+        if (!["bell", "drop"].includes(tone) || root.chime.running || root.quietPeriod.running)
+            return
+        root.chime.command = ["pw-play", Quickshell.shellPath("theme/" + tone + ".wav")]
+        root.chime.running = true
+        root.quietPeriod.start()
     }
 
     // Takes it off the island without telling the application it was acted on.

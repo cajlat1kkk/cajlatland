@@ -65,7 +65,7 @@ Item {
         CardFact {
             name: StatsService.networkInterface !== "" ? StatsService.networkInterface : Tr.t("Address")
             value: StatsService.networkAddress !== "" ? StatsService.networkAddress : Tr.t("Offline")
-            valueColor: StatsService.networkAddress !== "" ? Theme.text : Theme.textMuted
+            valueColor: StatsService.networkAddress !== "" ? Theme.text : Theme.barMuted
         }
 
         // Down in the accent, up muted, on the one ceiling.
@@ -83,7 +83,7 @@ Item {
                 anchors.fill: parent
                 values: StatsService.upHistory
                 maximum: root.ceiling
-                stroke: Theme.textMuted
+                stroke: Theme.barMuted
                 showDot: false
             }
         }

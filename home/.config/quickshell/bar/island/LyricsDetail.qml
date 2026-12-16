@@ -79,7 +79,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -109,7 +109,7 @@ Item {
                 text: root.clock(MediaService.position)
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Text {
@@ -118,7 +118,7 @@ Item {
                 text: root.clock(MediaService.length)
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             MouseArea {
@@ -195,7 +195,7 @@ Item {
             font.family: Theme.fontDisplay
             font.pixelSize: 26
             font.weight: Font.Bold
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {

@@ -241,7 +241,7 @@ FocusScope {
                 ctx.fillStyle = paintOf(Theme.red, root.lives < 3 ? 0.5 : 0.25)
                 ctx.fillRect(0, height - floor, width, Math.max(1, cell * 0.012))
 
-                ctx.fillStyle = paintOf(Theme.textMuted, 0.65)
+                ctx.fillStyle = paintOf(Theme.barMuted, 0.65)
                 ctx.font = Theme.fontSizeSmall + "px '" + Theme.fontMono + "'"
                 ctx.textAlign = "center"
                 ctx.textBaseline = "middle"

@@ -24,7 +24,7 @@ Rectangle {
 
     implicitHeight: 30
     radius: Theme.radiusSmall
-    color: Theme.island
+    color: Theme.panelField
     border.color: input.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
     border.width: 1
 
@@ -39,7 +39,7 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.text
+        color: Theme.panelText
         selectByMouse: true
         selectionColor: Theme.accent
         selectedTextColor: Theme.accentText
@@ -51,7 +51,7 @@ Rectangle {
             visible: input.text === ""
             text: field.placeholder
             font: input.font
-            color: Theme.textMuted
+            color: Theme.panelMuted
         }
     }
 }

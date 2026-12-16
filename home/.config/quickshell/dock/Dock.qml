@@ -560,7 +560,34 @@ PanelWindow {
             function onHoveredIndexChanged(): void {
                 if (shelf.hoveredIndex !== -1)
                     label.shownIndex = shelf.hoveredIndex
+                label.ready = false
+                if (shelf.hoveredIndex >= 0 && SettingsService.dockPreviews)
+                    delay.restart()
+                else
+                    delay.stop()
             }
+        }
+
+        property bool ready: false
+        Timer {
+            id: delay
+            interval: 380
+            onTriggered: label.ready = true
+        }
+
+        // Match only unambiguous windows. Release the capture on hover exit.
+        readonly property var target: {
+            if (!label.ready || !SettingsService.dockPreviews || !root.out || root.menuItem
+                    || DockService.dragging !== "" || SettingsService.gameMode || LockService.locked
+                    || RecorderService.recording || CaptureService.active || !label.item)
+                return null
+            const windows = label.item.windows.filter(w => !w.minimized)
+            const chosen = windows.find(w => w.front) ?? windows[0]
+            if (!chosen || !chosen.appId || !chosen.title)
+                return null
+            const matches = ToplevelManager.toplevels.values.filter(w =>
+                w.appId === chosen.appId && w.title === chosen.title)
+            return matches.length === 1 ? matches[0] : null
         }
 
         readonly property bool onLauncher:
@@ -618,8 +645,8 @@ PanelWindow {
         Rectangle {
             id: plate
 
-            width: name.implicitWidth + 20
-            height: name.implicitHeight + 12
+            width: Math.max(name.implicitWidth + 20, preview.active ? 224 : 0)
+            height: name.implicitHeight + 12 + (preview.active ? 128 : 0)
             radius: Theme.radiusMedium
             color: Theme.groundOf(Theme.dockStyle)
             border.color: Theme.rimOf(Theme.dockStyle)
@@ -631,10 +658,26 @@ PanelWindow {
                 visible: Theme.dockGlass
             }
 
+            Loader {
+                id: preview
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 8
+                width: 208
+                height: 117
+                active: label.target !== null
+                sourceComponent: ScreencopyView {
+                    captureSource: label.target
+                    live: true
+                    paintCursor: false
+                }
+            }
+
             Text {
                 id: name
 
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6
                 text: label.text
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall

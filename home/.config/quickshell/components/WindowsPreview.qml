@@ -224,9 +224,9 @@ Item {
                 anchors.topMargin: 14
                 spacing: 7
 
-                Rectangle { width: 74; height: 5; radius: 2.5; color: Theme.textMuted; opacity: 0.6 }
-                Rectangle { width: 118; height: 5; radius: 2.5; color: Theme.textMuted; opacity: 0.3 }
-                Rectangle { width: 96; height: 5; radius: 2.5; color: Theme.textMuted; opacity: 0.3 }
+                Rectangle { width: 74; height: 5; radius: 2.5; color: Theme.mutedIn(QsWindow.window); opacity: 0.6 }
+                Rectangle { width: 118; height: 5; radius: 2.5; color: Theme.mutedIn(QsWindow.window); opacity: 0.3 }
+                Rectangle { width: 96; height: 5; radius: 2.5; color: Theme.mutedIn(QsWindow.window); opacity: 0.3 }
             }
         }
     }

@@ -33,7 +33,7 @@ Singleton {
 
     // ── SETTINGS ────────────────────────────────────────────────────────────
 
-    readonly property bool enabled: SettingsService.dockEnabled
+    readonly property bool enabled: SettingsService.dockEnabled && !SettingsService.focusMode
     readonly property string edge: SettingsService.dockEdge
     readonly property string alignment: SettingsService.dockAlignment
     readonly property bool showsRunning: SettingsService.dockRunning
@@ -350,6 +350,7 @@ Singleton {
             // Listed individually for the context menu.
             windows: windows.map(client => ({
                 address: client.address,
+                appId: client.class,
                 title: client.title || client.class,
                 workspace: client.workspace ? client.workspace.id : 0,
                 // The focused window, so a repeat click can cycle to the next

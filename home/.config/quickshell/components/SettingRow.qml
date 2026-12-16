@@ -37,7 +37,7 @@ Item {
     default property alias control: holder.data
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(64, body.implicitHeight + 24)
+    implicitHeight: Math.max(Theme.rowHeight, body.implicitHeight + 24)
     opacity: root.locked ? 0.55 : 1
 
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
@@ -64,6 +64,7 @@ Item {
 
         Item {
             id: holder
+            readonly property string settingLabel: root.label
 
             Layout.alignment: Qt.AlignVCenter
             enabled: !root.locked

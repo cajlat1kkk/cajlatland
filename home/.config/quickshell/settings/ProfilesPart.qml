@@ -128,7 +128,7 @@ Item {
                         Layout.maximumWidth: 64
                         Layout.preferredHeight: 40
                         radius: height * Theme.pictureCorner
-                        color: Theme.island
+                        color: Theme.panelField
 
                         Image {
                             id: thumbnail
@@ -148,7 +148,7 @@ Item {
                             text: "󰸉"
                             font.family: Theme.fontMono
                             font.pixelSize: 16
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
                     }
 
@@ -173,7 +173,7 @@ Item {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 font.weight: Font.Medium
-                                color: Theme.text
+                                color: Theme.panelText
                             }
 
                             Rectangle {
@@ -181,7 +181,7 @@ Item {
                                 Layout.preferredWidth: 220
                                 Layout.preferredHeight: 24
                                 radius: Theme.radiusSmall
-                                color: Theme.island
+                                color: Theme.panelField
                                 border.color: Theme.accent
                                 border.width: 1
 
@@ -200,7 +200,7 @@ Item {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: Font.Medium
-                                    color: Theme.text
+                                    color: Theme.panelText
                                     selectByMouse: true
                                     selectionColor: Theme.accent
                                     selectedTextColor: Theme.accentText
@@ -230,7 +230,7 @@ Item {
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: card.asking ? Theme.red : Theme.textMuted
+                                color: card.asking ? Theme.red : Theme.panelMuted
                             }
                         }
                     }

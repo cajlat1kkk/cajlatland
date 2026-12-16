@@ -83,14 +83,14 @@ FloatingWindow {
                     font.family: Theme.fontFamily
                     font.pixelSize: 22
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.panelText
                 }
 
                 Text {
                     text: Tr.t("A quick setup for language, appearance, weather and shortcuts.")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -164,14 +164,14 @@ FloatingWindow {
                                                 font.family: Theme.fontMono
                                                 font.pixelSize: Theme.fontSizeLabel
                                                 font.weight: Font.DemiBold
-                                                color: wLangChip.taken ? Theme.accent : Theme.textMuted
+                                                color: wLangChip.taken ? Theme.accent : Theme.panelMuted
                                             }
                                             Text {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 text: wLangChip.modelData.label
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeSmall
-                                                color: Theme.text
+                                                color: Theme.panelText
                                             }
                                         }
 

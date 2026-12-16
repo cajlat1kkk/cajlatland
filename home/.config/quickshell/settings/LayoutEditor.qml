@@ -280,7 +280,7 @@ Item {
             Layout.fillWidth: true
             implicitHeight: Theme.capsuleHeight + 2 * root.stagePad
             radius: Theme.radiusMedium
-            color: Theme.islandSurface
+            color: Theme.controlBg
             border.color: root.moved && (root.overSide === "left" || root.overSide === "right")
                 ? Theme.accent : Theme.islandBorder
             border.width: 1
@@ -398,7 +398,7 @@ Item {
             visible: root.picked !== null
             implicitHeight: card.implicitHeight + 28
             radius: Theme.radiusMedium
-            color: Theme.island
+            color: Theme.panelField
             border.color: Theme.accent
             border.width: 1
 
@@ -422,7 +422,7 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeMedium
                         font.weight: Font.DemiBold
-                        color: Theme.text
+                        color: Theme.panelText
                     }
 
                     PillButton {
@@ -452,7 +452,7 @@ Item {
                     text: Tr.t("Nothing to set: it is drawn one way.")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Flow {
@@ -468,7 +468,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         // Shown but disabled for modules with no gauge to
@@ -495,7 +495,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         SegmentedControl {
@@ -519,7 +519,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         SegmentedControl {
@@ -541,7 +541,7 @@ Item {
             Layout.fillWidth: true
             implicitHeight: groups.implicitHeight + 16
             radius: Theme.radiusMedium
-            color: Theme.islandSurface
+            color: Theme.controlBg
             border.color: root.moved && root.overSide === "tray" && root.heldFrom !== "tray"
                 ? Theme.accent : Theme.islandBorder
             border.width: 1
@@ -696,7 +696,7 @@ Item {
                 text: Tr.t("Empty")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.panelMuted
             }
         }
 
@@ -854,7 +854,7 @@ Item {
             anchors.margins: chip.isGap ? 3 : 1
             visible: chip.isGap || chip.picked
             radius: height / 2
-            color: chip.picked ? Theme.islandSurfaceHover : "transparent"
+            color: chip.picked ? Theme.panelHover : "transparent"
             border.color: Theme.accent
             border.width: 1
         }
@@ -865,7 +865,7 @@ Item {
             text: chip.button ? ModuleService.buttons[chip.entryId].glyph : ""
             font.family: Theme.fontMono
             font.pixelSize: Math.round(Theme.capsuleHeight * 0.44)
-            color: Theme.text
+            color: Theme.panelText
         }
 
         ChipFace {
@@ -901,7 +901,7 @@ Item {
             width: 2
             height: Math.round(Theme.capsuleHeight * 0.45)
             radius: 1
-            color: seamTile.picked ? Theme.accent : Theme.textMuted
+            color: seamTile.picked ? Theme.accent : Theme.panelMuted
         }
     }
 
@@ -979,7 +979,7 @@ Item {
                 text: root.trayGlyph
                 font.family: Theme.fontMono
                 font.pixelSize: Math.round(Theme.capsuleHeight * 0.44)
-                color: Theme.textMuted
+                color: Theme.panelMuted
             }
         }
 
@@ -1014,7 +1014,7 @@ Item {
             anchors.fill: parent
             visible: piece.module || piece.entryId === "split"
             radius: height / 2
-            color: Theme.island
+            color: Theme.panelField
             border.color: Theme.accent
             border.width: 1
         }
@@ -1072,7 +1072,7 @@ Item {
         implicitWidth: content.implicitWidth + 16
         implicitHeight: root.tileHeight
         radius: height / 2
-        color: Theme.island
+        color: Theme.panelField
         border.color: Theme.islandBorder
         border.width: 1
 
@@ -1107,7 +1107,7 @@ Item {
                         : visible ? ModuleService.buttons[entry.entryId].glyph : ""
                     font.family: Theme.fontMono
                     font.pixelSize: Math.round(Theme.capsuleHeight * 0.44)
-                    color: Theme.text
+                    color: Theme.panelText
                 }
             }
 
@@ -1142,7 +1142,7 @@ Item {
                     width: 2
                     height: 14
                     radius: 1
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -1152,7 +1152,7 @@ Item {
                 text: root.nameOf(entry.entryId)
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.panelMuted
             }
         }
     }

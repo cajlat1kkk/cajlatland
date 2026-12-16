@@ -138,7 +138,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusSmall
-        color: Theme.island
+        color: Theme.panelField
         border.color: Theme.islandBorder
         border.width: 1
     }
@@ -169,7 +169,7 @@ Item {
                 height: plate.modelData.height * root.factor
 
                 radius: Theme.radiusSmall
-                color: plate.chosen ? Theme.accent : Theme.islandSurfaceHover
+                color: plate.chosen ? Theme.accent : Theme.panelHover
                 border.color: plate.chosen ? Theme.accent : Theme.islandBorder
                 border.width: 1
                 z: drag.active ? 2 : (plate.chosen ? 1 : 0)
@@ -186,7 +186,7 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Font.DemiBold
-                        color: plate.chosen ? Theme.accentText : Theme.text
+                        color: plate.chosen ? Theme.accentText : Theme.panelText
                     }
 
                     Text {
@@ -194,7 +194,7 @@ Item {
                         text: `${plate.modelData.width}×${plate.modelData.height}`
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: plate.chosen ? Theme.accentText : Theme.textMuted
+                        color: plate.chosen ? Theme.accentText : Theme.panelMuted
                         opacity: 0.8
                     }
                 }

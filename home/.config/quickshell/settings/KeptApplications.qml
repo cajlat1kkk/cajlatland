@@ -51,7 +51,7 @@ ColumnLayout {
             text: Tr.t("Nothing kept yet.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.panelMuted
         }
     }
 
@@ -86,7 +86,7 @@ ColumnLayout {
                     text: `${kept.index + 1}`
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Image {
@@ -103,7 +103,7 @@ ColumnLayout {
                     text: "󰀻"
                     font.family: Theme.fontMono
                     font.pixelSize: 18
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 ColumnLayout {
@@ -118,7 +118,7 @@ ColumnLayout {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: Font.Medium
-                        color: Theme.text
+                        color: Theme.panelText
                     }
 
                     // An uninstalled entry keeps its place and says so.
@@ -129,7 +129,7 @@ ColumnLayout {
                         elide: Text.ElideRight
                         font.family: kept.entry ? Theme.fontMono : Theme.fontFamily
                         font.pixelSize: Theme.fontSizeLabel
-                        color: kept.entry ? Theme.textMuted : Theme.yellow
+                        color: kept.entry ? Theme.panelMuted : Theme.yellow
                     }
                 }
 
@@ -152,7 +152,7 @@ ColumnLayout {
             implicitWidth: 300
             implicitHeight: 30
             radius: Theme.radiusSmall
-            color: Theme.island
+            color: Theme.panelField
             border.color: search.activeFocus ? Theme.accent : Theme.islandBorder
             border.width: 1
 
@@ -168,7 +168,7 @@ ColumnLayout {
                     text: "󰍉"
                     font.family: Theme.fontMono
                     font.pixelSize: 12
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 TextInput {
@@ -177,7 +177,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.text
+                    color: Theme.panelText
                     selectByMouse: true
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText
@@ -196,7 +196,7 @@ ColumnLayout {
                         visible: search.text === ""
                         text: Tr.t("Search applications")
                         font: search.font
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                     }
                 }
             }
@@ -227,7 +227,7 @@ ColumnLayout {
             width: ListView.view.width
             height: 34
             radius: Theme.radiusSmall
-            color: optionMouse.containsMouse ? Theme.islandSurfaceHover : Qt.alpha(Theme.islandSurfaceHover, 0)
+            color: optionMouse.containsMouse ? Theme.panelHover : Qt.alpha(Theme.panelHover, 0)
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -253,7 +253,7 @@ ColumnLayout {
                     text: "󰀻"
                     font.family: Theme.fontMono
                     font.pixelSize: 14
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 Text {
@@ -262,7 +262,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.text
+                    color: Theme.panelText
                 }
 
                 Text {

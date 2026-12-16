@@ -107,7 +107,7 @@ Rectangle {
                                 height: 14
                                 radius: 4
                                 color: line.on ? Theme.accent : "transparent"
-                                border.color: line.on ? Theme.accent : Theme.textMuted
+                                border.color: line.on ? Theme.accent : Theme.barMuted
                                 border.width: 1.5
 
                                 Text {
@@ -127,7 +127,7 @@ Rectangle {
                                 text: line.entry ? line.entry.icon : ""
                                 font.family: Theme.fontMono
                                 font.pixelSize: 12
-                                color: line.on ? Theme.accent : Theme.textMuted
+                                color: line.on ? Theme.accent : Theme.barMuted
                             }
 
                             Text {
@@ -137,7 +137,7 @@ Rectangle {
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: line.on ? Theme.text : Theme.textMuted
+                                color: line.on ? Theme.text : Theme.barMuted
                             }
                         }
 

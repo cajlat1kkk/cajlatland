@@ -236,7 +236,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Tr.t("Search…")
                 visible: searchField.text === ""
-                color: Theme.textMuted
+                color: Theme.barMuted
                 font: searchField.font
             }
         }
@@ -323,7 +323,7 @@ ColumnLayout {
         text: root.mode.empty
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     // ── EMOJI ───────────────────────────────────────────────────────────────
@@ -530,7 +530,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -545,7 +545,7 @@ ColumnLayout {
                             text: "󰐃"
                             font.family: Theme.fontMono
                             font.pixelSize: 13
-                            color: row.modelData.pinned ? Theme.accent : (pinMouse.containsMouse ? Theme.text : Theme.textMuted)
+                            color: row.modelData.pinned ? Theme.accent : (pinMouse.containsMouse ? Theme.text : Theme.barMuted)
 
                             MouseArea {
                                 id: pinMouse
@@ -562,7 +562,7 @@ ColumnLayout {
                             text: "󰅖"
                             font.family: Theme.fontMono
                             font.pixelSize: 13
-                            color: forgetMouse.containsMouse ? Theme.red : Theme.textMuted
+                            color: forgetMouse.containsMouse ? Theme.red : Theme.barMuted
 
                             MouseArea {
                                 id: forgetMouse
@@ -584,7 +584,7 @@ ColumnLayout {
                         text: "󱂩"
                         font.family: Theme.fontMono
                         font.pixelSize: 12
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     // A mode row shows its sigil as a keycap, so it also teaches
@@ -660,7 +660,7 @@ ColumnLayout {
                     font.pixelSize: letter.lit ? Theme.fontSizeRegular + 2 : Theme.fontSizeLabel
                     font.weight: letter.lit ? Font.Bold : Font.Medium
                     color: letter.lit ? Theme.accent
-                        : press.containsMouse ? Theme.text : Theme.textMuted
+                        : press.containsMouse ? Theme.text : Theme.barMuted
 
                     Behavior on font.pixelSize { NumberAnimation { duration: Theme.durationFast } }
 

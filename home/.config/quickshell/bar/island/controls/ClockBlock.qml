@@ -64,7 +64,7 @@ Card {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: root.tall ? Theme.fontSizeMedium : Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 }

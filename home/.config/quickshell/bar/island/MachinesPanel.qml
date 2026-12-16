@@ -163,7 +163,7 @@ ColumnLayout {
             text: nudge.glyph
             font.family: Theme.fontMono
             font.pixelSize: 14
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         Text {
@@ -226,7 +226,7 @@ ColumnLayout {
                   + `${VmService.memoryInUse} / ${Math.round(VmService.hostMemory / 1073741824)} GB`
             font.family: Theme.fontFamily
             font.pixelSize: 16
-            color: VmService.running.length === 0 ? Theme.textMuted : Theme.text
+            color: VmService.running.length === 0 ? Theme.barMuted : Theme.text
         }
 
         Text {
@@ -255,7 +255,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: search.text === ""
                 text: Tr.t("Find a system…")
-                color: Theme.textMuted
+                color: Theme.barMuted
                 font: search.font
             }
         }
@@ -298,7 +298,7 @@ ColumnLayout {
             text: Tr.t("Machines need quickemu, which ./setup packages installs.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         Text {
@@ -307,7 +307,7 @@ ColumnLayout {
             text: Tr.t("No machines yet. Pick a system in New.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {
@@ -373,7 +373,7 @@ ColumnLayout {
                             text: `${Tr.t("Downloading")} · ${Math.round((VmService.fetching?.progress ?? 0) * 100)}%`
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -450,7 +450,7 @@ ColumnLayout {
                                 .filter(part => part !== "").join(" · ")
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -476,7 +476,7 @@ ColumnLayout {
                                 : `${Tr.t("Running")} · ${VmService.uptime(machine.modelData.started)}`
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: machine.on ? Theme.text : Theme.textMuted
+                            color: machine.on ? Theme.text : Theme.barMuted
                         }
                     }
 
@@ -604,7 +604,7 @@ ColumnLayout {
                                     text: "󰅖"
                                     font.family: Theme.fontMono
                                     font.pixelSize: 11
-                                    color: kept.armed ? Theme.accentText : Theme.textMuted
+                                    color: kept.armed ? Theme.accentText : Theme.barMuted
 
                                     MouseArea {
                                         anchors.fill: parent
@@ -672,7 +672,7 @@ ColumnLayout {
                 text: Tr.t("Reading the catalogue…")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             delegate: Rectangle {
@@ -723,7 +723,7 @@ ColumnLayout {
                             .map(entry => entry.release).join(" · ")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -797,7 +797,7 @@ ColumnLayout {
                             text: [chosen.release?.release ?? "", chosen.edition].filter(part => part !== "").join(" · ")
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
                 }
@@ -806,7 +806,7 @@ ColumnLayout {
                     text: Tr.t("Version")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 Flow {
@@ -832,7 +832,7 @@ ColumnLayout {
                     text: Tr.t("Edition")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 // Editions can be many (Windows has a language each), so they
@@ -936,6 +936,6 @@ ColumnLayout {
         elide: Text.ElideRight
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: VmService.error !== "" && root.view !== "new" ? Theme.indicatorBad : Theme.textMuted
+        color: VmService.error !== "" && root.view !== "new" ? Theme.indicatorBad : Theme.barMuted
     }
 }

@@ -31,7 +31,7 @@ ColumnLayout {
         font.pixelSize: Theme.fontSizeLabel
         font.weight: Font.DemiBold
         font.capitalization: Font.AllUppercase
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     Column {

@@ -92,7 +92,7 @@ ColumnLayout {
                 text: BluetoothService.icon
                 font.family: Theme.fontMono
                 font.pixelSize: 18
-                color: BluetoothService.enabled ? Theme.indicator : Theme.textMuted
+                color: BluetoothService.enabled ? Theme.indicator : Theme.barMuted
             }
         }
 
@@ -118,7 +118,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -140,7 +140,7 @@ ColumnLayout {
         text: BluetoothService.enabled ? Tr.t("Nothing found yet") : Tr.t("Turn Bluetooth on to see devices")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     ListView {
@@ -184,7 +184,7 @@ ColumnLayout {
                     text: BluetoothService.deviceIcon(entry.modelData)
                     font.family: Theme.fontMono
                     font.pixelSize: 15
-                    color: entry.modelData.connected ? Theme.accent : Theme.textMuted
+                    color: entry.modelData.connected ? Theme.accent : Theme.barMuted
                 }
 
                 ColumnLayout {
@@ -218,7 +218,7 @@ ColumnLayout {
                         elide: Text.ElideRight
                         font.family: Theme.fontFamily
                         font.pixelSize: 9
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -299,7 +299,7 @@ ColumnLayout {
                             font.family: Theme.fontMono
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
-                            color: chosen ? Theme.accentText : Theme.textMuted
+                            color: chosen ? Theme.accentText : Theme.barMuted
                         }
 
                         MouseArea {
@@ -330,7 +330,7 @@ ColumnLayout {
                 text: "󰆴"
                 font.family: Theme.fontMono
                 font.pixelSize: 14
-                color: forgetMouse.containsMouse ? Theme.red : Theme.textMuted
+                color: forgetMouse.containsMouse ? Theme.red : Theme.barMuted
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -362,7 +362,7 @@ ColumnLayout {
                 text: root.showUnnamed ? "󰅃" : "󰅀"
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: unnamedMouse.containsMouse ? Theme.text : Theme.textMuted
+                color: unnamedMouse.containsMouse ? Theme.text : Theme.barMuted
             }
 
             Text {
@@ -371,7 +371,7 @@ ColumnLayout {
                     : Tr.t("%1 unnamed devices nearby").arg(BluetoothService.unnamedCount)
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: unnamedMouse.containsMouse ? Theme.text : Theme.textMuted
+                color: unnamedMouse.containsMouse ? Theme.text : Theme.barMuted
             }
         }
 

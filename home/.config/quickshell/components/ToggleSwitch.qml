@@ -16,6 +16,14 @@ import "../theme"
 // went. Disabled, it fades instead of turning grey.
 Rectangle {
     id: root
+    activeFocusOnTab: true
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: root.parent?.settingLabel ?? ""
+    Accessible.onPressAction: root.toggled(!root.checked)
+    Keys.onReturnPressed: root.toggled(!root.checked)
+    Keys.onEnterPressed: root.toggled(!root.checked)
+    Keys.onSpacePressed: root.toggled(!root.checked)
+    Accessible.checked: root.checked
 
     property bool checked: false
 
@@ -29,8 +37,8 @@ Rectangle {
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
 
     color: root.checked ? Theme.accent : Theme.surfaceHoverIn(QsWindow.window)
-    border.color: root.checked ? Theme.accent : Theme.borderIn(QsWindow.window)
-    border.width: 1
+    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.checked ? Theme.accent : Theme.borderIn(QsWindow.window)
+    border.width: activeFocus ? 2 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -41,7 +49,7 @@ Rectangle {
         width: root.height - 6
         height: width
         radius: width / 2
-        color: root.checked ? Theme.accentText : Theme.textMuted
+        color: root.checked ? Theme.accentText : Theme.mutedIn(QsWindow.window)
 
         Behavior on x {
             NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }

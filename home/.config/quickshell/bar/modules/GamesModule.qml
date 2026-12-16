@@ -94,7 +94,7 @@ Item {
                         text: `${GamesService.bestOf(row.modelData.id)} ${Tr.t(row.modelData.unit)}`
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
             }

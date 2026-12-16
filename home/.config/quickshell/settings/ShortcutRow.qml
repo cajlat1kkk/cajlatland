@@ -106,7 +106,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
-                    color: Theme.text
+                    color: Theme.panelText
                 }
 
                 Text {
@@ -117,7 +117,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -131,7 +131,7 @@ Item {
                 implicitWidth: Math.max(104, shown.implicitWidth + 18)
                 implicitHeight: 22
                 radius: Theme.radiusSmall - 2
-                color: combination.lit ? Theme.islandSurfaceHover : Theme.island
+                color: combination.lit ? Theme.panelHover : Theme.panelField
                 border.color: combination.lit ? Theme.accent : Theme.islandBorder
                 border.width: 1
 
@@ -145,7 +145,7 @@ Item {
                     text: root.current !== "" ? root.displayCombination : Tr.t("unbound")
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: root.current !== "" ? Theme.text : Theme.textMuted
+                    color: root.current !== "" ? Theme.panelText : Theme.panelMuted
                 }
 
                 MouseArea {
@@ -189,7 +189,7 @@ Item {
                         implicitHeight: 28
                         radius: Theme.radiusSmall
                         color: chip.on ? Theme.accent
-                            : (chipMouse.containsMouse ? Theme.islandSurfaceHover : Theme.island)
+                            : (chipMouse.containsMouse ? Theme.panelHover : Theme.panelField)
                         border.color: chip.on ? Theme.accent : Theme.islandBorder
                         border.width: 1
 
@@ -201,7 +201,7 @@ Item {
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: chip.on ? Font.DemiBold : Font.Normal
-                            color: chip.on ? Theme.accentText : Theme.textMuted
+                            color: chip.on ? Theme.accentText : Theme.panelMuted
                         }
 
                         MouseArea {
@@ -218,7 +218,7 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 28
                     radius: Theme.radiusSmall
-                    color: keyInput.activeFocus ? Theme.islandSurfaceHover : Theme.island
+                    color: keyInput.activeFocus ? Theme.panelHover : Theme.panelField
                     border.color: keyInput.activeFocus ? Theme.accent : Theme.islandBorder
                     border.width: 1
 
@@ -236,7 +236,7 @@ Item {
                             ? Theme.fontMono : Theme.fontFamily
                         font.pixelSize: Theme.fontSizeLabel
                         color: keyInput.activeFocus ? Theme.accent
-                            : (root.key !== "" ? Theme.text : Theme.textMuted)
+                            : (root.key !== "" ? Theme.panelText : Theme.panelMuted)
                     }
 
                     Item {
@@ -281,7 +281,7 @@ Item {
                     font.family: root.key === "" || root.clash !== ""
                         ? Theme.fontFamily : Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: root.clash !== "" ? Theme.yellow : Theme.textMuted
+                    color: root.clash !== "" ? Theme.yellow : Theme.panelMuted
                 }
 
                 PillButton {

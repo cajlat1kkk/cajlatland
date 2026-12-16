@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -36,6 +37,6 @@ RowLayout {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLarge
         font.weight: Font.DemiBold
-        color: Theme.text
+        color: Theme.inkIn(QsWindow.window)
     }
 }

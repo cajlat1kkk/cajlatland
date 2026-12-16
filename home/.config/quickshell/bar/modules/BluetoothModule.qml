@@ -56,7 +56,7 @@ Item {
                     text: BluetoothService.icon
                     font.family: Theme.fontMono
                     font.pixelSize: 18
-                    color: BluetoothService.enabled ? Theme.indicator : Theme.textMuted
+                    color: BluetoothService.enabled ? Theme.indicator : Theme.barMuted
                 }
             }
 
@@ -70,7 +70,7 @@ Item {
                     text: Tr.t("Bluetooth")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 ToggleSwitch {

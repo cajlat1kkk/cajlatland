@@ -19,6 +19,13 @@ import "../theme"
 // screenshot would.
 Rectangle {
     id: root
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: root.caption
+    Accessible.onPressAction: root.picked()
+    Keys.onReturnPressed: root.picked()
+    Keys.onEnterPressed: root.picked()
+    Keys.onSpacePressed: root.picked()
 
     property bool selected: false
     property string caption: ""
@@ -42,9 +49,9 @@ Rectangle {
     // still tells the chosen one apart.
     color: root.selected || mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window)
         : Qt.alpha(Theme.surfaceHoverIn(QsWindow.window), 0)
-    border.color: root.selected ? Theme.accent
+    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.selected ? Theme.accent
         : (mouse.containsMouse ? Theme.borderIn(QsWindow.window) : Theme.surfaceHoverIn(QsWindow.window))
-    border.width: 1
+    border.width: activeFocus ? 2 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -68,7 +75,8 @@ Rectangle {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLabel
         font.weight: root.selected ? Font.DemiBold : Font.Normal
-        color: root.selected ? Theme.accent : Theme.textMuted
+        color: root.selected ? (Theme.themedIn(QsWindow.window) ? Theme.panelAccent : Theme.accent)
+            : Theme.mutedIn(QsWindow.window)
     }
 
     MouseArea {

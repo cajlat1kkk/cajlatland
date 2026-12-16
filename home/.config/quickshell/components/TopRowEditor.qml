@@ -115,7 +115,7 @@ Item {
             text: tile.entry ? tile.entry.icon : ""
             font.family: Theme.fontMono
             font.pixelSize: 14
-            color: Theme.text
+            color: Theme.inkIn(QsWindow.window)
         }
 
         MouseArea {
@@ -159,7 +159,7 @@ Item {
             width: parent.width
             height: root.piece + 2 * root.pad
             radius: Theme.radiusLarge
-            color: Theme.island
+            color: (Theme.themedIn(QsWindow.window) ? Theme.panelField : Theme.island)
             border.color: root.overSide === "row" ? Theme.accent : Theme.islandBorder
             border.width: 1
 
@@ -201,7 +201,7 @@ Item {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.mutedIn(QsWindow.window)
         }
 
         Rectangle {
@@ -235,7 +235,7 @@ Item {
                 text: Tr.t("Every button is on the row")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.mutedIn(QsWindow.window)
             }
         }
     }
@@ -258,7 +258,7 @@ Item {
             text: root.held !== "" && root.entryOf(root.held) ? root.entryOf(root.held).icon : ""
             font.family: Theme.fontMono
             font.pixelSize: 14
-            color: Theme.text
+            color: Theme.inkIn(QsWindow.window)
         }
     }
 }

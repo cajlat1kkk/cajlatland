@@ -104,7 +104,7 @@ Item {
                     }
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -139,7 +139,7 @@ Item {
                     text: "󰡨"
                     font.family: Theme.fontMono
                     font.pixelSize: 30
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                     opacity: 0.6
                 }
 
@@ -150,7 +150,7 @@ Item {
                         : Tr.t("No containers found")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeMedium
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
         }
@@ -200,7 +200,7 @@ Item {
                             text: "󰡨"
                             font.family: Theme.fontMono
                             font.pixelSize: 22
-                            color: row.modelData.running ? Theme.accent : Theme.textMuted
+                            color: row.modelData.running ? Theme.accent : Theme.barMuted
                         }
                     }
 
@@ -224,7 +224,7 @@ Item {
                             elide: Text.ElideRight
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {
@@ -235,7 +235,7 @@ Item {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: row.modelData.running ? Theme.accent : Theme.textMuted
+                            color: row.modelData.running ? Theme.accent : Theme.barMuted
                         }
                     }
 

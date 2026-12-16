@@ -48,7 +48,7 @@ Card {
     })
 
     readonly property string title:
-        `${AccountService.user}<font color="${Theme.textMuted}">@</font>${MachineService.host}`
+        `${AccountService.user}<font color="${Theme.barMuted}">@</font>${MachineService.host}`
 
     readonly property string uptime: StatsService.duration(StatsService.uptime)
 
@@ -97,7 +97,7 @@ Card {
             text: `  ${line.note}`
             font.family: Theme.fontMono
             font.pixelSize: root.type
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 

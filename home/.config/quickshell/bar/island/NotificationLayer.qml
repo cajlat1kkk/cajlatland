@@ -175,7 +175,7 @@ Item {
                         .filter(part => part !== "").join("  ·  ")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -191,7 +191,7 @@ Item {
                 maximumLineCount: 2
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -299,7 +299,7 @@ Item {
                         font.pixelSize: Theme.fontSizeSmall + 1
                         font.weight: Font.Medium
                         color: cell.index === 0 ? Theme.accent
-                            : cellMouse.containsMouse ? Theme.text : Theme.textMuted
+                            : cellMouse.containsMouse ? Theme.text : Theme.barMuted
                     }
 
                     MouseArea {

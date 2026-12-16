@@ -67,7 +67,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.mutedIn(QsWindow.window)
                 }
 
                 Rectangle {
@@ -111,7 +111,7 @@ ColumnLayout {
                             visible: named.text === ""
                             text: PetService.speciesOf(member.modelData).label
                             font: named.font
-                            color: Theme.textMuted
+                            color: Theme.mutedIn(QsWindow.window)
                         }
                     }
                 }
@@ -121,7 +121,7 @@ ColumnLayout {
                     text: Tr.t("Lv %1").arg(member.modelData.level)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.mutedIn(QsWindow.window)
                 }
 
                 PillButton {
@@ -191,7 +191,7 @@ ColumnLayout {
                     wrapMode: Text.WordWrap
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.mutedIn(QsWindow.window)
                 }
             }
 

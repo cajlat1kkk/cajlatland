@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -42,7 +43,7 @@ ColumnLayout {
             font.weight: Font.DemiBold
             font.letterSpacing: 0
             font.capitalization: Font.MixedCase
-            color: Theme.textMuted
+            color: Theme.mutedIn(QsWindow.window)
         }
 
         Text {
@@ -50,7 +51,7 @@ ColumnLayout {
             text: "󰋼"
             font.family: Theme.fontMono
             font.pixelSize: 10
-            color: root.opened ? Theme.accent : Theme.textMuted
+            color: root.opened ? Theme.accent : Theme.mutedIn(QsWindow.window)
             opacity: root.opened || hintMouse.containsMouse ? 1 : 0.5
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -79,6 +80,6 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         font.family: Theme.fontFamily
         font.pixelSize: 13
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 }

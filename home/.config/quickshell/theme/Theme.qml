@@ -162,7 +162,7 @@ QtObject {
         return style === "liquid"
     }
 
-    readonly property real litRim: 0.88
+    readonly property real litRim: Math.max(0, Math.min(1, SettingsService.edgeLight / 100))
     readonly property real litTrace: 0.06
 
     function sheenOf(style: string): color {
@@ -200,26 +200,61 @@ QtObject {
     property color border: "#282828"
     property color text: "#ffffff"
     property color paletteMuted: "#8e8e93"
-    // The palette's muted grey, lifted toward the text while any ground is
-    // liquid: over a pale wallpaper that glass measures mid grey, where the
-    // palette's own grey is under 2:1.
-    readonly property color textMuted: root.litOf(root.surfaceStyle)
-            || root.litOf(root.dockStyle) || root.litOf(root.deskStyle)
-        ? Qt.tint(root.paletteMuted, Qt.alpha(root.text, root.mutedLift))
-        : root.paletteMuted
+    readonly property color textMuted: root.paletteMuted
+    function mutedOn(style: string): color {
+        return root.litOf(style) ? Qt.tint(root.paletteMuted, Qt.alpha(root.text, root.mutedLift)) : root.paletteMuted
+    }
+    readonly property color barMuted: root.mutedOn(root.surfaceStyle)
+    readonly property color deskMuted: root.mutedOn(root.deskStyle)
+    readonly property color dockMuted: root.mutedOn(root.dockStyle)
     readonly property real mutedLift: 0.45
-    property color accent: "#0a84ff"
-    property color accentHover: "#409cff"
+    property color paletteAccent: "#0a84ff"
+    property color paletteHover: "#409cff"
+    function saturated(c: color): color {
+        if (SettingsService.accentSaturation === 100 || c.hslHue < 0)
+            return c
+        return Qt.hsla(c.hslHue, Math.max(0, Math.min(1,
+            c.hslSaturation * SettingsService.accentSaturation / 100)), c.hslLightness, c.a)
+    }
+    readonly property color accent: root.saturated(root.paletteAccent)
+    readonly property color accentHover: root.saturated(root.paletteHover)
+    readonly property color panelAccent: lightPanels && luminance(accent) > 0.40
+        ? Qt.darker(accent, luminance(accent) / 0.36) : accent
     property color accentText: "#ffffff"
 
     // Settings & standalone window elevation tokens, subtly tinted by the
     // active accent so cards, sidebars and inputs harmonize with every palette.
-    readonly property color windowBg: Qt.tint("#12141a", Qt.alpha(root.accent, 0.04))
-    readonly property color sidebarBg: Qt.tint("#0d0f14", Qt.alpha(root.accent, 0.03))
-    readonly property color cardBg: Qt.tint("#1a1d24", Qt.alpha(root.accent, 0.055))
-    readonly property color cardBorder: Qt.tint("#2a2f3a", Qt.alpha(root.accent, 0.12))
-    readonly property color controlBg: Qt.tint("#222630", Qt.alpha(root.accent, 0.065))
-    readonly property color controlHover: Qt.tint("#2c313d", Qt.alpha(root.accent, 0.11))
+    readonly property real settingsAlpha: SettingsService.gameMode ? 1
+        : Math.max(0.8, Math.min(1, SettingsService.settingsOpacity / 100))
+    readonly property bool lightPanels: SettingsService.panelFinish === "light"
+    readonly property color panelText: lightPanels ? "#18202c" : root.text
+    readonly property color panelMuted: lightPanels ? "#505d70" : root.textMuted
+    readonly property color panelField: lightPanels ? "#e5ebf3" : root.island
+    readonly property color panelHover: lightPanels ? "#d7e2ee" : root.islandSurfaceHover
+
+    function panelColor(base: color, light: color, oled: color, tint: real): color {
+        switch (SettingsService.panelFinish) {
+        case "light": return light
+        case "oled": return oled
+        case "graphite": return base
+        default: return Qt.tint(base, Qt.alpha(root.accent, tint))
+        }
+    }
+
+    function inkIn(window: var): color {
+        return root.themedIn(window) ? root.panelText : root.text
+    }
+
+    function mutedIn(window: var): color {
+        return root.themedIn(window) ? root.panelMuted : root.mutedOn(root.styleIn(window))
+    }
+
+    readonly property color windowBg: panelColor("#12141a", "#f4f6fb", "#000000", 0.04)
+    readonly property color sidebarBg: panelColor("#0d0f14", "#e9eef6", "#000000", 0.03)
+    readonly property color cardBg: panelColor("#1a1d24", "#ffffff", "#0b0b0b", 0.055)
+    readonly property color cardBorder: panelColor("#2a2f3a", "#cdd6e2", "#313131", 0.12)
+    readonly property color controlBg: panelColor("#222630", "#dce5ef", "#191919", 0.065)
+    readonly property color controlHover: panelColor("#2c313d", "#cbd9ea", "#282828", 0.11)
 
     function luminance(c: color): real {
         return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
@@ -309,8 +344,8 @@ QtObject {
     Behavior on border       { ColorAnimation { duration: root.paletteTransition } }
     Behavior on text         { ColorAnimation { duration: root.paletteTransition } }
     Behavior on paletteMuted { ColorAnimation { duration: root.paletteTransition } }
-    Behavior on accent       { ColorAnimation { duration: root.paletteTransition } }
-    Behavior on accentHover  { ColorAnimation { duration: root.paletteTransition } }
+    Behavior on paletteAccent { ColorAnimation { duration: root.paletteTransition } }
+    Behavior on paletteHover { ColorAnimation { duration: root.paletteTransition } }
     Behavior on accentText   { ColorAnimation { duration: root.paletteTransition } }
 
     // ── METRICS ─────────────────────────────────────────────────────────────
@@ -459,10 +494,13 @@ QtObject {
     readonly property real dockReach: 2.5
 
     // Matches Hyprland's `rounding`: widgets sit among windows.
-    readonly property int desktopRadius: 22
+    readonly property int desktopRadius: Math.max(6, Math.min(32, SettingsService.cornerSize))
     // The screen's own corners, when they are rounded: the same curve.
     readonly property int screenRadius: root.desktopRadius
 
+    readonly property int densityStep: SettingsService.density === "compact" ? 0
+        : SettingsService.density === "comfortable" ? 2 : 1
+    readonly property int rowHeight: 56 + 8 * root.densityStep
     readonly property int radiusSmall: 8
     readonly property int radiusMedium: 12
     readonly property int radiusLarge: 18
@@ -515,7 +553,7 @@ QtObject {
     // bar's own capsule shadow, so both sit at the same height. Only drawn
     // when the setting is on.
     readonly property int shadowRange: 14
-    readonly property real shadowOpacity: 0.5
+    readonly property real shadowOpacity: Math.max(0, Math.min(1, SettingsService.shadowDepth / 100))
     readonly property color shadowColor: "#000000"
 
     // Bar only. A Gaussian is at half strength on the edge of its source
@@ -564,11 +602,11 @@ QtObject {
     readonly property string fontHand: SettingsService.notesHandwriting
         ? root.fontSignature : root.fontFamily
 
-    readonly property int fontSizeLabel: 10
-    readonly property int fontSizeSmall: 11
-    readonly property int fontSizeRegular: 13
-    readonly property int fontSizeMedium: 14
-    readonly property int fontSizeLarge: 16
+    readonly property int fontSizeLabel: 10 + root.densityStep
+    readonly property int fontSizeSmall: 11 + root.densityStep
+    readonly property int fontSizeRegular: 13 + root.densityStep
+    readonly property int fontSizeMedium: 14 + root.densityStep
+    readonly property int fontSizeLarge: 16 + root.densityStep
 
     // Desktop widgets are read from further away. `fontSizeDisplay` is for
     // faces that are a single number (the large clocks).
@@ -651,7 +689,8 @@ QtObject {
             root.paletteText = colors.text
         for (const token of root.tokens) {
             if (colors[token])
-                root[token === "textMuted" ? "paletteMuted" : token] = colors[token]
+                root[token === "textMuted" ? "paletteMuted" : token === "accent" ? "paletteAccent"
+                    : token === "accentHover" ? "paletteHover" : token] = colors[token]
         }
         // Shell windows (Island, Bar, Lock, Settings) are dark surfaces even
         // when a light palette (e.g. Catppuccin Latte) is active for GTK/Qt

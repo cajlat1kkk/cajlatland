@@ -81,7 +81,7 @@ SettingsSection {
                         width: 96
                         height: 54
                         radius: Theme.radiusSmall
-                        color: Theme.island
+                        color: Theme.panelField
                         border.color: Theme.islandBorder
                         border.width: 1
 
@@ -92,7 +92,7 @@ SettingsSection {
                             width: 26
                             height: 4
                             radius: Theme.radiusPill
-                            color: Theme.islandSurfaceHover
+                            color: Theme.panelHover
                         }
 
                         Rectangle {
@@ -172,6 +172,16 @@ SettingsSection {
             ToggleSwitch {
                 checked: SettingsService.dockMagnify
                 onToggled: checked => SettingsService.set("dockMagnify", checked)
+            }
+        }
+
+        SettingRow {
+            label: Tr.t("Live window previews")
+            locked: root.off
+            reason: root.offReason
+            ToggleSwitch {
+                checked: SettingsService.dockPreviews
+                onToggled: checked => SettingsService.set("dockPreviews", checked)
             }
         }
 

@@ -26,7 +26,7 @@ Item {
 
     property string day: ""
     property var ink: ({
-        text: Theme.text, muted: Theme.textMuted, accent: Theme.accent,
+        text: Theme.text, muted: Theme.deskMuted, accent: Theme.accent,
         accentText: Theme.accentText, raised: Theme.surfaceHoverIn(QsWindow.window),
         red: Theme.red, rule: Theme.hairline
     })

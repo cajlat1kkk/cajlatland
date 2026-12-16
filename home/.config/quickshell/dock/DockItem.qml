@@ -139,7 +139,7 @@ Item {
             text: "󰀻"
             font.family: Theme.fontMono
             font.pixelSize: Math.round((Theme.dockIcon - 2 * Theme.dockInset) * 0.6)
-            color: Theme.textMuted
+            color: Theme.dockMuted
         }
     }
 
@@ -188,9 +188,9 @@ Item {
                 width: Theme.dockDot
                 height: Theme.dockDot
                 radius: Theme.radiusPill
-                color: away ? "transparent" : root.active ? Theme.accent : Theme.textMuted
+                color: away ? "transparent" : root.active ? Theme.accent : Theme.dockMuted
                 border.width: away ? 1 : 0
-                border.color: Theme.textMuted
+                border.color: Theme.dockMuted
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }

@@ -137,7 +137,7 @@ ColumnLayout {
                             visible: named.text === ""
                             text: PetService.speciesInfo.label
                             font: named.font
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
                 }
@@ -147,7 +147,7 @@ ColumnLayout {
                     text: Tr.t("Lv %1").arg(PetService.level)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -157,7 +157,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             RowLayout {
@@ -174,7 +174,7 @@ ColumnLayout {
                     text: `${PetService.xp}/${PetService.threshold}`
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
         }

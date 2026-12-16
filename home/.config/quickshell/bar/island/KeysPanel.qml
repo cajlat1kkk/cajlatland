@@ -108,7 +108,7 @@ ColumnLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text === ""
                 text: Tr.t("Find a key, or what it does…")
-                color: Theme.textMuted
+                color: Theme.barMuted
                 font: field.font
             }
         }
@@ -118,7 +118,7 @@ ColumnLayout {
                 : Tr.t("%1 of %2").arg(root.shown).arg(ShortcutService.sheetCount)
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 
@@ -152,7 +152,7 @@ ColumnLayout {
             text: HyprlandService.binds.length === 0 ? Tr.t("Reading the keys…") : Tr.t("No key does that.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         // A few dozen rows, so a plain column rather than a view that builds

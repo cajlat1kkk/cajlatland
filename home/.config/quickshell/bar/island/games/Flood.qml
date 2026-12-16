@@ -50,7 +50,7 @@ FocusScope {
     // list, skipping any too close to one already taken.
     readonly property var candidates: [
         Theme.accent, Theme.green, Theme.red, Theme.yellow, Theme.blue,
-        Theme.textMuted, Theme.accentHover, Theme.indicatorTimer,
+        Theme.barMuted, Theme.accentHover, Theme.indicatorTimer,
         Theme.indicatorWarn, Theme.text
     ]
 

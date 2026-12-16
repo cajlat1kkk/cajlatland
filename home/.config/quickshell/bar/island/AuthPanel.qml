@@ -102,7 +102,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
     }
@@ -202,7 +202,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
                 color: PolkitService.failed || root.flow?.supplementaryIsError
-                    ? Theme.indicatorBad : Theme.textMuted
+                    ? Theme.indicatorBad : Theme.barMuted
             }
         }
 
@@ -224,7 +224,7 @@ Item {
                 text: "󰁔"
                 font.family: Theme.fontMono
                 font.pixelSize: 18
-                color: field.text !== "" && !root.waiting ? Theme.accentText : Theme.textMuted
+                color: field.text !== "" && !root.waiting ? Theme.accentText : Theme.barMuted
             }
 
             MouseArea {
@@ -250,7 +250,7 @@ Item {
         font.family: root.capsLock ? Theme.fontFamily : Theme.fontMono
         font.pixelSize: Theme.fontSizeSmall
         font.weight: root.capsLock ? Font.DemiBold : Font.Normal
-        color: root.capsLock ? Theme.indicatorWarn : Theme.textMuted
+        color: root.capsLock ? Theme.indicatorWarn : Theme.barMuted
     }
 
     Row {

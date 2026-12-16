@@ -47,7 +47,7 @@ ColumnLayout {
             text: Tr.t("Nothing recorded yet")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular - 1
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         Repeater {
@@ -125,7 +125,7 @@ ColumnLayout {
             text: row.aside
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         MouseArea {

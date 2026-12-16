@@ -70,7 +70,7 @@ Card {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -116,7 +116,7 @@ Card {
                     text: `${GamesService.bestOf(row.modelData.id)}`
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
         }

@@ -107,7 +107,7 @@ Item {
                                 }
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: Theme.textMuted
+                                color: Theme.barMuted
                             }
 
                             Text {

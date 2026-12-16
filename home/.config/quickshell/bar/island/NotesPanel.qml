@@ -278,7 +278,7 @@ FocusScope {
                     elide: Text.ElideRight
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 PillButton {

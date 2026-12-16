@@ -20,7 +20,7 @@ Item {
 
     property var event: null
     property var ink: ({
-        text: Theme.text, muted: Theme.textMuted, accent: Theme.accent
+        text: Theme.text, muted: Theme.mutedIn(QsWindow.window), accent: Theme.accent
     })
 
     implicitHeight: 24

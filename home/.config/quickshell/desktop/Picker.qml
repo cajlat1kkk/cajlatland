@@ -173,7 +173,7 @@ Item {
                 elide: Text.ElideLeft
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             PillButton {
@@ -239,7 +239,7 @@ Item {
                             text: placeRow.modelData.glyph
                             font.family: Theme.fontMono
                             font.pixelSize: 14
-                            color: placeRow.current ? Theme.accent : Theme.textMuted
+                            color: placeRow.current ? Theme.accent : Theme.deskMuted
                         }
 
                         Text {
@@ -251,7 +251,7 @@ Item {
                                 : placeRow.modelData.path.split("/").pop()
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: placeRow.current ? Theme.text : Theme.textMuted
+                            color: placeRow.current ? Theme.text : Theme.deskMuted
                         }
                     }
 
@@ -348,7 +348,7 @@ Item {
                         text: "󰉋"
                         font.family: Theme.fontMono
                         font.pixelSize: 34
-                        color: tile.lit ? Theme.accent : Theme.textMuted
+                        color: tile.lit ? Theme.accent : Theme.deskMuted
                     }
                 }
 
@@ -362,7 +362,7 @@ Item {
                     text: tile.fileName
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: tile.lit ? Theme.text : Theme.textMuted
+                    color: tile.lit ? Theme.text : Theme.deskMuted
                 }
 
                 HoverHandler { id: tileHover; cursorShape: Qt.PointingHandCursor }
@@ -385,7 +385,7 @@ Item {
             text: Tr.t("No pictures here")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.deskMuted
         }
     }
 }

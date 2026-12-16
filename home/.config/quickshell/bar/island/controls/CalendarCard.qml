@@ -119,7 +119,7 @@ Card {
                 }
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -256,7 +256,7 @@ Card {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeLabel - 1
                         font.features: { "tnum": 1 }
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Rectangle {
@@ -290,7 +290,7 @@ Card {
                     Rectangle {
                         width: 3
                         height: parent.height
-                        color: block.past ? Theme.textMuted : Theme.accent
+                        color: block.past ? Theme.barMuted : Theme.accent
                     }
 
                     Column {
@@ -306,7 +306,7 @@ Card {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
-                            color: block.past ? Theme.textMuted : Theme.text
+                            color: block.past ? Theme.barMuted : Theme.text
                         }
 
                         Text {
@@ -319,7 +319,7 @@ Card {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel - 1
                             font.features: { "tnum": 1 }
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
                 }
@@ -399,7 +399,7 @@ Card {
                 text: root.year
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMedium
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Item { Layout.fillWidth: true }
@@ -470,7 +470,7 @@ Card {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -528,7 +528,7 @@ Card {
                             color: {
                                 if (cell.isToday)
                                     return Theme.accentText
-                                return cell.inMonth ? Theme.text : Theme.textMuted
+                                return cell.inMonth ? Theme.text : Theme.barMuted
                             }
                             // Days from the neighbouring months are dimmed.
                             opacity: cell.inMonth ? 1 : 0.35
@@ -545,7 +545,7 @@ Card {
                             height: 3
                             radius: 1.5
                             color: cell.isToday ? Theme.accentText
-                                : (cell.pending > 0 || cell.events > 0 ? Theme.accent : Theme.textMuted)
+                                : (cell.pending > 0 || cell.events > 0 ? Theme.accent : Theme.barMuted)
                         }
 
                         // Only days with tasks or events are clickable.

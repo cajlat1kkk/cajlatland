@@ -83,7 +83,7 @@ Rectangle {
                 text: Tr.t("columns × rows")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 

@@ -81,7 +81,7 @@ FocusScope {
     // tint, the rest palette hues, so a palette switch repaints the stack.
     readonly property var paints: [
         null, Theme.blue, Theme.yellow, root.tint, Theme.green, Theme.red,
-        Theme.accentHover, Theme.textMuted
+        Theme.accentHover, Theme.barMuted
     ]
 
     // The active piece: kind, rotated cells and box position. Replaced whole on
@@ -317,7 +317,7 @@ FocusScope {
 
         Text {
             text: reading.caption
-            color: Theme.textMuted
+            color: Theme.barMuted
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeLabel
         }

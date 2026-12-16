@@ -182,7 +182,7 @@ Item {
                 text: root.reading
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall
-                color: readingMouse.containsMouse ? Theme.text : Theme.textMuted
+                color: readingMouse.containsMouse ? Theme.inkIn(QsWindow.window) : Theme.mutedIn(QsWindow.window)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }
@@ -206,7 +206,7 @@ Item {
                 anchors.fill: parent
                 visible: readingSlot.editing
                 radius: Theme.radiusSmall - 2
-                color: Theme.island
+                color: (Theme.themedIn(QsWindow.window) ? Theme.panelField : Theme.island)
                 border.color: Theme.accent
                 border.width: 1
 
@@ -220,7 +220,7 @@ Item {
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.text
+                    color: Theme.inkIn(QsWindow.window)
                     selectByMouse: true
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText

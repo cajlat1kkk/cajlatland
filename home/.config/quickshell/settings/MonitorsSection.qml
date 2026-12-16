@@ -147,7 +147,7 @@ SettingsSection {
                             font.family: Theme.fontMono
                             font.pixelSize: 12
                             color: root.chosen === dark.modelData.description
-                                ? Theme.accent : Theme.textMuted
+                                ? Theme.accent : Theme.panelMuted
                         }
 
                         Text {
@@ -156,7 +156,7 @@ SettingsSection {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
                     }
 
@@ -351,7 +351,7 @@ SettingsSection {
                         height: 32
                         radius: Theme.radiusSmall
                         color: active ? Theme.accent
-                            : (hover.containsMouse ? Theme.islandSurfaceHover : "transparent")
+                            : (hover.containsMouse ? Theme.panelHover : "transparent")
 
                         RowLayout {
                             anchors.fill: parent
@@ -363,14 +363,14 @@ SettingsSection {
                                 text: `${line.modelData.width} × ${line.modelData.height}`
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeSmall
-                                color: line.active ? Theme.accentText : Theme.text
+                                color: line.active ? Theme.accentText : Theme.panelText
                             }
 
                             Text {
                                 text: `${line.modelData.refreshes[0]} Hz`
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: line.active ? Theme.accentText : Theme.textMuted
+                                color: line.active ? Theme.accentText : Theme.panelMuted
                             }
                         }
 
@@ -516,7 +516,7 @@ SettingsSection {
                         && !MonitorService.internal.disabled ? "󰍹" : "󰶐"
                     font.family: Theme.fontMono
                     font.pixelSize: 15
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -535,7 +535,7 @@ SettingsSection {
                         m => m.name !== MonitorService.internalName).length)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
         }

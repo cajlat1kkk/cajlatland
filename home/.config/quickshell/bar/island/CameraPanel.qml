@@ -139,7 +139,7 @@ ColumnLayout {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: pill.lit ? Font.Bold : Font.Normal
-                color: pill.lit ? Theme.text : Theme.textMuted
+                color: pill.lit ? Theme.text : Theme.barMuted
             }
         }
     }
@@ -210,7 +210,7 @@ ColumnLayout {
                     : Tr.t("Waking the camera")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Pill {
@@ -357,7 +357,7 @@ ColumnLayout {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: reaction.on ? Font.DemiBold : Font.Normal
-                                    color: reaction.on ? Theme.text : Theme.textMuted
+                                    color: reaction.on ? Theme.text : Theme.barMuted
                                 }
                             }
                         }
@@ -456,7 +456,7 @@ ColumnLayout {
                 : `${Tr.t("Pick")} “cajlatland camera” ${Tr.t("in any call")}`
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: CameraService.error !== "" ? Theme.indicatorBad : Theme.textMuted
+            color: CameraService.error !== "" ? Theme.indicatorBad : Theme.barMuted
         }
 
         Text {

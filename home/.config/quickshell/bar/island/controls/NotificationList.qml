@@ -52,7 +52,7 @@ Card {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -63,7 +63,7 @@ Card {
                 text: Tr.t("Clear")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: clearMouse.containsMouse ? Theme.accent : Theme.textMuted
+                color: clearMouse.containsMouse ? Theme.accent : Theme.barMuted
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -87,7 +87,7 @@ Card {
             text: Tr.t("Nothing new")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {
@@ -204,7 +204,7 @@ Card {
                             maximumLineCount: 1
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {
@@ -213,7 +213,7 @@ Card {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                             opacity: 0.7
                         }
                     }

@@ -55,7 +55,7 @@ Item {
                         text: AudioService.icon
                         font.family: Theme.fontMono
                         font.pixelSize: Math.round(Theme.capsuleHeight * 0.38)
-                        color: AudioService.muted ? Theme.textMuted : Theme.indicator
+                        color: AudioService.muted ? Theme.barMuted : Theme.indicator
                     }
                 }
             }
@@ -69,7 +69,7 @@ Item {
             title: Tr.t("Sound")
             subtitle: AudioService.ready ? AudioService.outputName(AudioService.sink) : Tr.t("No output")
             figure: AudioService.muted ? Tr.t("Muted") : `${AudioService.volume}%`
-            figureColor: AudioService.muted ? Theme.textMuted : Theme.text
+            figureColor: AudioService.muted ? Theme.barMuted : Theme.text
 
             mark: RingIndicator {
                 anchors.fill: parent
@@ -83,7 +83,7 @@ Item {
                     text: AudioService.icon
                     font.family: Theme.fontMono
                     font.pixelSize: 18
-                    color: AudioService.muted ? Theme.textMuted : Theme.indicator
+                    color: AudioService.muted ? Theme.barMuted : Theme.indicator
                 }
 
                 MouseArea {

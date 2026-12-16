@@ -109,7 +109,7 @@ ColumnLayout {
                         font.family: Theme.fontFamily
                         font.pixelSize: 9
                         font.weight: Font.DemiBold
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Rectangle {
@@ -135,7 +135,7 @@ ColumnLayout {
                         text: StatsService.bytes(StatsService.swapUsed)
                         font.family: Theme.fontMono
                         font.pixelSize: 9
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
             }
@@ -248,7 +248,7 @@ ColumnLayout {
                                     text: Tr.t("%1 free").arg(StatsService.bytes(disk.modelData.total - disk.modelData.used))
                                     font.family: Theme.fontMono
                                     font.pixelSize: 9
-                                    color: Theme.textMuted
+                                    color: Theme.barMuted
                                 }
                             }
 

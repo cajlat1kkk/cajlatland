@@ -94,12 +94,15 @@ Item {
 
         { id: "appearance", category: "desk", icon: "󰏘", label: Tr.t("Appearance"),
           blurb: Tr.t("Wallpaper, terminal, fonts and the shell's motion."),
-          tabs: [{ id: "wallpaper", label: Tr.t("Wallpaper") },
+          tabs: [{ id: "surfaces", label: Tr.t("Desktop surfaces"),
+                   terms: [Tr.t("Focus mode"), Tr.t("Corner radius"), Tr.t("Shadow intensity"),
+                           Tr.t("Liquid edge light"), Tr.t("Settings palette"), Tr.t("Settings background opacity"), Tr.t("Graphite"), "OLED", Tr.t("Accent saturation")] },
+                 { id: "wallpaper", label: Tr.t("Wallpaper") },
                  { id: "terminal", label: Tr.t("Terminal") },
                  { id: "file-manager", label: Tr.t("File manager") },
-                 { id: "type", label: Tr.t("Type") },
+                 { id: "type", label: Tr.t("Type"), terms: [Tr.t("Interface density")] },
                  { id: "motion", label: Tr.t("Motion") }],
-          keywords: "appearance theme colour color palette wallpaper transition fade wipe wave circle random terminal kitty ground glass greeting fastfetch fa scene lava lamp critters koi invaders font family sans mono nerd icons typeface animation speed pace curve easing motion game mode performance file manager nautilus sidebar opacity проводник файлы прозрачность боковая панель apparence thème couleur fond d'écran police transparence gestionnaire fichiers erscheinungsbild farbe hintergrundbild schriftart transparenz dateimanager apariencia tema fondo pantalla fuente transparencia",
+          keywords: "density graphite oled focus mode corner radius плотность графит концентрация радиус appearance theme colour color palette wallpaper transition fade wipe wave circle random terminal kitty ground glass greeting fastfetch fa scene lava lamp critters koi invaders font family sans mono nerd icons typeface animation speed pace curve easing motion game mode performance file manager nautilus sidebar opacity проводник файлы прозрачность боковая панель apparence thème couleur fond d'écran police transparence gestionnaire fichiers erscheinungsbild farbe hintergrundbild schriftart transparenz dateimanager apariencia tema fondo pantalla fuente transparencia",
           page: appearancePage },
 
         { id: "windows", category: "desk", icon: "󰖯", label: Tr.t("Windows"),
@@ -234,16 +237,43 @@ Item {
 
     property string filter: ""
 
+    function highlight(label: string): string {
+        const term = root.filter.trim().toLowerCase()
+        const at = label.toLowerCase().indexOf(term)
+        const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        if (!term || at < 0)
+            return escape(label)
+        return escape(label.slice(0, at)) + "<b><u>" + escape(label.slice(at, at + term.length))
+            + "</u></b>" + escape(label.slice(at + term.length))
+    }
+
+    function tabMatches(tab: var, term: string): bool {
+        return tab.label.toLowerCase().includes(term)
+            || (tab.terms ?? []).some(word => word.toLowerCase().includes(term))
+    }
+
+    function openMatch(): void {
+        const term = root.filter.trim().toLowerCase()
+        if (!term || !root.shown.length)
+            return
+        const entry = root.shown.find(e => e.label.toLowerCase() === term)
+            ?? root.shown.find(e => e.tabs.some(t => root.tabMatches(t, term)))
+            ?? root.shown[0]
+        const part = entry.tabs.find(t => root.tabMatches(t, term))
+        root.go(entry.id, part?.id ?? "")
+        search.clear()
+        root.filter = ""
+    }
+
     function matches(entry: var): bool {
         const term = root.filter.trim().toLowerCase()
         if (term === "")
             return true
         // Labels are translated; keywords are English, so both languages match.
-        const parts = entry.tabs.map(part => part.label).join(" ").toLowerCase()
         return entry.label.toLowerCase().includes(term)
             || entry.keywords.includes(term)
             || entry.blurb.toLowerCase().includes(term)
-            || parts.includes(term)
+            || entry.tabs.some(t => root.tabMatches(t, term))
     }
 
     readonly property var shown: root.sections.filter(entry => root.matches(entry))
@@ -281,7 +311,7 @@ Item {
             Layout.fillWidth: false
             Layout.fillHeight: true
             radius: 0
-            color: Theme.sidebarBg
+            color: Qt.alpha(Theme.sidebarBg, Theme.settingsAlpha)
 
             Rectangle {
                 anchors.top: parent.top
@@ -316,7 +346,7 @@ Item {
                         horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
-                        color: Theme.text
+                        color: Theme.panelText
                         font.family: Theme.fontFamily
                         font.pixelSize: 18
                         font.weight: Font.DemiBold
@@ -360,7 +390,7 @@ Item {
                                 text: (AccountService.name || "C").slice(0,1).toUpperCase()
                                 font.pixelSize: 20
                                 font.weight: Font.DemiBold
-                                color: Theme.text
+                                color: Theme.panelText
                             }
                         }
                         ColumnLayout {
@@ -372,7 +402,7 @@ Item {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 15
                                 font.weight: Font.DemiBold
-                                color: Theme.text
+                                color: Theme.panelText
                                 elide: Text.ElideRight
                             }
                             Text {
@@ -380,7 +410,7 @@ Item {
                                 text: Tr.t("Local account")
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11
-                                color: Theme.textMuted
+                                color: Theme.panelMuted
                                 elide: Text.ElideRight
                             }
                         }
@@ -407,7 +437,7 @@ Item {
                             text: "󰍉"
                             font.family: Theme.fontMono
                             font.pixelSize: 13
-                            color: search.activeFocus ? Theme.accent : Theme.textMuted
+                            color: search.activeFocus ? Theme.panelAccent : Theme.panelMuted
                         }
 
                         TextInput {
@@ -416,7 +446,7 @@ Item {
                             Layout.fillWidth: true
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.text
+                            color: Theme.panelText
                             selectByMouse: true
                             selectionColor: Theme.accent
                             selectedTextColor: Theme.accentText
@@ -424,6 +454,8 @@ Item {
                             focus: true
 
                             onTextEdited: root.filter = text
+                            Keys.onReturnPressed: root.openMatch()
+                            Keys.onEnterPressed: root.openMatch()
 
                             // Escape clears the field first, and closes the
                             // window only once it is empty.
@@ -436,12 +468,6 @@ Item {
                                 root.filter = ""
                             }
 
-                            // Enter opens the first match.
-                            Keys.onReturnPressed: {
-                                if (root.shown.length > 0)
-                                    root.go(root.shown[0].id, "")
-                            }
-
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width
@@ -449,7 +475,7 @@ Item {
                                 text: Tr.t("Search settings")
                                 elide: Text.ElideRight
                                 font: search.font
-                                color: Theme.textMuted
+                                color: Theme.panelMuted
                             }
                         }
 
@@ -458,7 +484,7 @@ Item {
                             text: "󰅖"
                             font.family: Theme.fontMono
                             font.pixelSize: 12
-                            color: clearMouse.containsMouse ? Theme.text : Theme.textMuted
+                            color: clearMouse.containsMouse ? Theme.panelText : Theme.panelMuted
 
                             MouseArea {
                                 id: clearMouse
@@ -525,7 +551,7 @@ Item {
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
                             font.letterSpacing: 0
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                             opacity: 0.7
                         }
 
@@ -565,12 +591,13 @@ Item {
 
                                 Text {
                                     Layout.fillWidth: true
-                                    text: entry.modelData.label
+                                    textFormat: Text.StyledText
+                                    text: root.highlight(entry.modelData.label)
                                     elide: Text.ElideRight
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     font.weight: entry.active ? Font.DemiBold : Font.Normal
-                                    color: Theme.text
+                                    color: Theme.panelText
                                 }
                             }
 
@@ -640,7 +667,7 @@ Item {
                         text: root.current.label + (root.tab ? "  ›  " + (root.current.tabs.find(part => part.id === root.tab)?.label || "") : "")
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        color: Theme.text
+                        color: Theme.panelText
                         font.family: Theme.fontFamily
                         font.pixelSize: 21
                         font.weight: Font.DemiBold
@@ -651,7 +678,7 @@ Item {
                         visible: (root.current.blurb ?? "") !== ""
                         text: root.current.blurb ?? ""
                         elide: Text.ElideRight
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                     }
@@ -773,13 +800,13 @@ Item {
                                     text: "cajlatland"
                                     font.family: Theme.fontSignature
                                     font.pixelSize: 30
-                                    color: Theme.text
+                                    color: Theme.panelText
                                 }
                                 Text {
                                     text: Tr.t("A Hyprland shell, and the desk around it")
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
-                                    color: Theme.textMuted
+                                    color: Theme.panelMuted
                                 }
                             }
                         }
@@ -790,7 +817,7 @@ Item {
                             wrapMode: Text.WordWrap
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeRegular
-                            color: Theme.text
+                            color: Theme.panelText
                         }
                     }
                 }

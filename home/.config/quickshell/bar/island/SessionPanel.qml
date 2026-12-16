@@ -145,7 +145,7 @@ FocusScope {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: tile.isSelected ? Font.DemiBold : Font.Normal
-                            color: tile.isArmed ? Theme.accentText : Theme.textMuted
+                            color: tile.isArmed ? Theme.accentText : Theme.barMuted
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                         }

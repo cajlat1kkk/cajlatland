@@ -351,7 +351,7 @@ FocusScope {
                     height: width
                     radius: width / 2
                     color: "transparent"
-                    border.color: Theme.textMuted
+                    border.color: Theme.barMuted
                     border.width: 2
                     opacity: 0.5
                 }
@@ -361,7 +361,7 @@ FocusScope {
                     anchors.centerIn: parent
                     visible: slot.entry.pile >= root.foundationPile
                     text: root.rankLabels[0]
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                     opacity: 0.5
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLarge

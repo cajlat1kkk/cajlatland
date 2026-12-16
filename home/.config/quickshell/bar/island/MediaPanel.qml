@@ -53,7 +53,7 @@ FocusScope {
         text: Tr.t("Nothing is playing")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeMedium
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     RowLayout {
@@ -104,7 +104,7 @@ FocusScope {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             // The seek bar; a stream without a length has nothing to seek.
@@ -144,7 +144,7 @@ FocusScope {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.features: { "tnum": 1 }
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 Item { Layout.fillWidth: true }
@@ -154,7 +154,7 @@ FocusScope {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.features: { "tnum": 1 }
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -269,7 +269,7 @@ FocusScope {
                 font.family: Theme.fontFamily
                 font.pixelSize: LyricsService.available && !LyricsService.instrumental
                     ? Theme.fontSizeSmall : Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             ListView {
@@ -295,7 +295,7 @@ FocusScope {
                     font.family: Theme.fontFamily
                     font.pixelSize: current ? Theme.fontSizeLarge + 2 : Theme.fontSizeRegular
                     font.weight: current ? Font.DemiBold : Font.Normal
-                    color: current ? Theme.text : Theme.textMuted
+                    color: current ? Theme.text : Theme.barMuted
                     opacity: current ? 1 : Math.max(0.25, 1 - Math.abs(index - LyricsService.current) * 0.2)
 
                     Behavior on font.pixelSize { NumberAnimation { duration: Theme.durationFast } }

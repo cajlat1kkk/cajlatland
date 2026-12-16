@@ -75,7 +75,7 @@ Item {
                 text: root.icon
                 font.family: Theme.fontMono
                 font.pixelSize: 15
-                color: root.dimmed ? Theme.textMuted : Theme.accentText
+                color: root.dimmed ? Theme.mutedIn(QsWindow.window) : Theme.accentText
 
                 MouseArea {
                     anchors.fill: parent
@@ -87,14 +87,14 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            // Theme.text rather than accentText: the fill only reaches the
+            // Theme.inkIn(QsWindow.window) rather than accentText: the fill only reaches the
             // reading at 100%.
             Text {
                 text: `${root.value}${root.unit}`
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
-                color: root.dimmed ? Theme.textMuted : Theme.text
+                color: root.dimmed ? Theme.mutedIn(QsWindow.window) : Theme.inkIn(QsWindow.window)
             }
 
             Text {
@@ -102,7 +102,7 @@ Item {
                 text: "󰅂"
                 font.family: Theme.fontMono
                 font.pixelSize: 13
-                color: more.containsMouse ? Theme.text : Theme.textMuted
+                color: more.containsMouse ? Theme.inkIn(QsWindow.window) : Theme.mutedIn(QsWindow.window)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }

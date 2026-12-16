@@ -17,17 +17,23 @@ import "../theme"
 // Quick Controls show a radio or profile that is currently on.
 Rectangle {
     id: root
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: root.text || root.icon
+    Accessible.onPressAction: root.clicked()
+    Keys.onReturnPressed: root.clicked()
+    Keys.onEnterPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
 
     property string text: ""
     property string icon: ""
     property bool active: false
-    property bool enabled: true
     property int horizontalPadding: 10
 
     signal clicked()
 
     readonly property bool filled: root.active
-    readonly property color foreground: root.filled ? Theme.accentText : Theme.text
+    readonly property color foreground: root.filled ? Theme.accentText : Theme.inkIn(QsWindow.window)
 
     implicitHeight: 28
     implicitWidth: layout.implicitWidth + root.horizontalPadding * 2
@@ -37,9 +43,9 @@ Rectangle {
     color: root.filled
         ? (mouse.containsMouse ? Theme.accentHover : Theme.accent)
         : (mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window))
-    border.color: root.filled ? Theme.accent
+    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.filled ? Theme.accent
         : (mouse.containsMouse ? Theme.accent : Theme.borderIn(QsWindow.window))
-    border.width: 1
+    border.width: activeFocus ? 2 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }

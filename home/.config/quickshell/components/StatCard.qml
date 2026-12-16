@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -84,7 +85,7 @@ Card {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.textMuted
+            color: Theme.mutedIn(QsWindow.window)
         }
 
         Item { Layout.fillHeight: true }

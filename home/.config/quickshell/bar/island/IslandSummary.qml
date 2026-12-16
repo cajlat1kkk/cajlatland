@@ -255,7 +255,7 @@ Item {
             maximumLineCount: 2
             font.family: root.face === "timer" ? Theme.fontMono : Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: root.lyric !== "" ? Theme.text : Theme.textMuted
+            color: root.lyric !== "" ? Theme.text : Theme.barMuted
 
             onTextChanged: {
                 if (root.lyric !== "")
@@ -421,7 +421,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Bold
-                    color: day.today ? Theme.accent : Theme.textMuted
+                    color: day.today ? Theme.accent : Theme.barMuted
                     opacity: day.today ? 1 : 0.7
                 }
 
@@ -431,7 +431,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: day.today ? 34 : 22
                     font.weight: day.today ? Font.Black : Font.DemiBold
-                    color: day.today ? Theme.text : Theme.textMuted
+                    color: day.today ? Theme.text : Theme.barMuted
                     opacity: day.today ? 1 : 0.55
                 }
             }
@@ -551,7 +551,7 @@ Item {
                         font.family: chip.modelData === "recorder" || chip.modelData === "timer"
                             ? Theme.fontMono : Theme.fontFamily
                         font.pixelSize: Theme.fontSizeRegular
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
             }
@@ -609,7 +609,7 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: 15
             font.weight: Font.Black
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 

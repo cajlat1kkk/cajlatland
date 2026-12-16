@@ -135,7 +135,7 @@ Item {
                 font.family: root.unfolded ? Theme.fontMono : Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             MouseArea {

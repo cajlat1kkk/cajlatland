@@ -83,7 +83,7 @@ Item {
         text: root.name
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeRegular - 1
-        color: root.dimmed ? Theme.textMuted : Theme.text
+        color: root.dimmed ? Theme.barMuted : Theme.text
     }
 
     SliderRow {

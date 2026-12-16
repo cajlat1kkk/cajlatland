@@ -606,7 +606,7 @@ ColumnLayout {
                             text: HyprlandService.overviewBlocks[Math.floor(cell.index / 10)]?.label ?? ""
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -921,7 +921,7 @@ ColumnLayout {
                         text: pad.modelData.keys ?? ""
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 

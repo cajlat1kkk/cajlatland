@@ -97,7 +97,7 @@ FocusScope {
                 text: "󰅁"
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeRegular
-                color: back.containsMouse ? Theme.text : Theme.textMuted
+                color: back.containsMouse ? Theme.text : Theme.barMuted
             }
 
             TrayIcon {
@@ -198,7 +198,7 @@ FocusScope {
                 text: row.modelData.text
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: row.modelData.enabled ? Theme.text : Theme.textMuted
+                color: row.modelData.enabled ? Theme.text : Theme.barMuted
             }
 
             Text {
@@ -209,7 +209,7 @@ FocusScope {
                 text: row.modelData.hasChildren ? "󰅂" : "󰄬"
                 font.family: Theme.fontMono
                 font.pixelSize: 14
-                color: row.modelData.hasChildren ? Theme.textMuted : Theme.accent
+                color: row.modelData.hasChildren ? Theme.barMuted : Theme.accent
             }
 
             MouseArea {

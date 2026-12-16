@@ -64,6 +64,80 @@ SettingsSection {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: root.spacing
+        visible: root.tab === "surfaces"
+
+        SettingGroup {
+            title: Tr.t("Desktop surfaces")
+            note: Tr.t("Apply one style to the bar, widgets and dock.")
+            SurfaceGallery {}
+
+            SettingSlider {
+                label: Tr.t("Corner radius")
+                from: 6
+                to: 32
+                unit: " px"
+                value: SettingsService.cornerSize
+                onMoved: value => SettingsService.set("cornerSize", Math.round(value))
+            }
+            SettingSlider {
+                label: Tr.t("Shadow intensity")
+                from: 0
+                to: 100
+                unit: "%"
+                value: SettingsService.shadowDepth
+                onMoved: value => SettingsService.set("shadowDepth", Math.round(value))
+            }
+            SettingSlider {
+                label: Tr.t("Liquid edge light")
+                from: 0
+                to: 100
+                unit: "%"
+                value: SettingsService.edgeLight
+                onMoved: value => SettingsService.set("edgeLight", Math.round(value))
+            }
+            SettingSlider {
+                label: Tr.t("Accent saturation")
+                value: SettingsService.accentSaturation
+                from: 0
+                to: 150
+                unit: "%"
+                onMoved: value => SettingsService.set("accentSaturation", Math.round(value))
+            }
+            SettingRow {
+                label: Tr.t("Settings palette")
+                SegmentedControl {
+                    options: [
+                        { id: "adaptive", label: Tr.t("Adaptive") },
+                        { id: "graphite", label: Tr.t("Graphite") },
+                        { id: "light", label: Tr.t("Light") },
+                        { id: "oled", label: "OLED" }
+                    ]
+                    current: SettingsService.panelFinish
+                    onSelected: id => SettingsService.set("panelFinish", id)
+                }
+            }
+            SettingSlider {
+                label: Tr.t("Settings background opacity")
+                value: SettingsService.settingsOpacity
+                from: 80
+                to: 100
+                unit: "%"
+                onMoved: value => SettingsService.set("settingsOpacity", Math.round(value))
+            }
+            SettingRow {
+                label: Tr.t("Focus mode")
+                reading: Tr.t("Hide widgets and the dock. Silence non-critical notifications.")
+                ToggleSwitch {
+                    checked: SettingsService.focusMode
+                    onToggled: value => SettingsService.set("focusMode", value)
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: root.spacing
         visible: root.tab === "wallpaper"
 
         FileDialog {
@@ -406,9 +480,7 @@ SettingsSection {
             title: Tr.t("File manager")
             note: Tr.t("Background and sidebar in Nautilus. Changes apply to open windows.")
 
-            GroundRow {
-                key: "fileManagerGround"
-            }
+            SurfaceGallery { files: true }
 
             SettingSlider {
                 label: Tr.t("Background opacity")
@@ -446,6 +518,19 @@ SettingsSection {
         SettingGroup {
             title: Tr.t("Interface")
             note: Tr.t("Everything Quickshell draws.")
+
+            SettingRow {
+                label: Tr.t("Interface density")
+                SegmentedControl {
+                    options: [
+                        { id: "compact", label: Tr.t("Compact") },
+                        { id: "default", label: Tr.t("Default") },
+                        { id: "comfortable", label: Tr.t("Comfortable") }
+                    ]
+                    current: SettingsService.density
+                    onSelected: id => SettingsService.set("density", id)
+                }
+            }
 
             SettingBlock {
                 padding: 6

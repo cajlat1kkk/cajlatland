@@ -64,7 +64,7 @@ Item {
                     text: "󰏖"
                     font.family: Theme.fontMono
                     font.pixelSize: 18
-                    color: UpdatesService.count > 0 ? Theme.indicator : Theme.textMuted
+                    color: UpdatesService.count > 0 ? Theme.indicator : Theme.barMuted
                 }
             }
 
@@ -91,7 +91,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 PillButton {

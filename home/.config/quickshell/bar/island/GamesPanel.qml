@@ -149,7 +149,7 @@ FocusScope {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.weight: card.centred ? Font.DemiBold : Font.Normal
-                                    color: card.centred ? Theme.text : Theme.textMuted
+                                    color: card.centred ? Theme.text : Theme.barMuted
                                 }
                             }
                         }
@@ -170,14 +170,14 @@ FocusScope {
                         elide: Text.ElideRight
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Text {
                         text: strip.count === 0 ? "" : `${strip.current + 1}/${strip.count}`
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
             }
@@ -276,7 +276,7 @@ FocusScope {
                     text: Tr.t("Best %1").arg(GamesService.bestOf(root.playing))
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 
@@ -367,7 +367,7 @@ FocusScope {
                                     : Tr.t(round.byMoves ? "Moves %1" : "Score %1").arg(round.score)
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeMedium
-                                color: round.beaten ? Theme.indicatorWarn : Theme.textMuted
+                                color: round.beaten ? Theme.indicatorWarn : Theme.barMuted
                             }
 
                             PillButton {

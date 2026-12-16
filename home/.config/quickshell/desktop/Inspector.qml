@@ -165,7 +165,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Row {
@@ -197,7 +197,7 @@ Item {
                             width: shapeTile.shape.cols * 9
                             height: shapeTile.shape.rows * 9
                             radius: 3
-                            color: shapeTile.current ? Theme.accent : Theme.textMuted
+                            color: shapeTile.current ? Theme.accent : Theme.deskMuted
                         }
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -223,7 +223,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Row {
@@ -272,7 +272,7 @@ Item {
                                 text: whereTile.modelData.icon
                                 font.family: Theme.fontMono
                                 font.pixelSize: 14
-                                color: whereTile.current ? Theme.accent : Theme.textMuted
+                                color: whereTile.current ? Theme.accent : Theme.deskMuted
                             }
 
                             Text {
@@ -280,7 +280,7 @@ Item {
                                 text: whereTile.modelData.label
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: whereTile.current ? Theme.text : Theme.textMuted
+                                color: whereTile.current ? Theme.text : Theme.deskMuted
                             }
                         }
 
@@ -376,7 +376,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Heading {
@@ -456,7 +456,7 @@ Item {
                             text: lowsTile.modelData.label
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: lowsTile.current ? Theme.text : Theme.textMuted
+                            color: lowsTile.current ? Theme.text : Theme.deskMuted
                         }
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -510,7 +510,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Row {
@@ -544,7 +544,7 @@ Item {
                             text: alongTile.modelData.label
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: alongTile.current ? Theme.text : Theme.textMuted
+                            color: alongTile.current ? Theme.text : Theme.deskMuted
                         }
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -587,7 +587,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Column {
@@ -632,7 +632,7 @@ Item {
                                 height: 14
                                 radius: 4
                                 color: tickRow.on ? Theme.accent : "transparent"
-                                border.color: tickRow.on ? Theme.accent : Theme.textMuted
+                                border.color: tickRow.on ? Theme.accent : Theme.deskMuted
                                 border.width: 1.5
 
                                 Text {
@@ -660,7 +660,7 @@ Item {
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: tickRow.on ? Theme.text : Theme.textMuted
+                                color: tickRow.on ? Theme.text : Theme.deskMuted
                             }
 
                             Text {
@@ -671,7 +671,7 @@ Item {
                                 text: tickRow.elsewhere === "grid" ? "󰕰" : "󰞘"
                                 font.family: Theme.fontMono
                                 font.pixelSize: 10
-                                color: Theme.textMuted
+                                color: Theme.deskMuted
                             }
                         }
 
@@ -696,7 +696,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Flow {
@@ -754,7 +754,7 @@ Item {
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: noteTile.current ? Theme.text : Theme.textMuted
+                                color: noteTile.current ? Theme.text : Theme.deskMuted
                             }
                         }
 
@@ -780,7 +780,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Row {
@@ -810,7 +810,7 @@ Item {
                         text: "󰋩"
                         font.family: Theme.fontMono
                         font.pixelSize: 18
-                        color: Theme.textMuted
+                        color: Theme.deskMuted
                     }
                 }
 
@@ -841,7 +841,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Rectangle {
@@ -884,7 +884,7 @@ Item {
                         text: Tr.t("Written under the picture")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.deskMuted
                     }
                 }
             }
@@ -900,7 +900,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             Row {
@@ -941,7 +941,7 @@ Item {
                             width: 6
                             height: 6
                             radius: 3
-                            color: Theme.textMuted
+                            color: Theme.deskMuted
                         }
 
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -967,7 +967,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.deskMuted
             }
 
             // ── OPACITY ─────────────────────────────────────────────────────
@@ -1012,7 +1012,7 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLabel
         font.weight: Font.DemiBold
-        color: Theme.textMuted
+        color: Theme.deskMuted
     }
 
     // This strip with one thing changed, as a tile.
@@ -1166,7 +1166,7 @@ Item {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.textMuted
+            color: Theme.deskMuted
         }
 
         SliderRow {

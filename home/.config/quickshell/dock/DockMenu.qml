@@ -154,7 +154,7 @@ Item {
                         text: window.modelData.minimized ? "󰖰" : `${window.modelData.workspace}`
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.textMuted
+                        color: Theme.dockMuted
                     }
                 }
 

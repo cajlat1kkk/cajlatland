@@ -81,7 +81,7 @@ Card {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         Text {
@@ -89,7 +89,7 @@ Card {
             text: `${WeatherService.high}° / ${WeatherService.low}°`
             font.family: Theme.fontMono
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 
@@ -153,7 +153,7 @@ Card {
                         text: `${WeatherService.high}° / ${WeatherService.low}°`
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -165,7 +165,7 @@ Card {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 // Location and age share the line under the conditions to save
@@ -178,7 +178,7 @@ Card {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                     opacity: 0.75
                 }
             }
@@ -232,7 +232,7 @@ Card {
                             }
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {

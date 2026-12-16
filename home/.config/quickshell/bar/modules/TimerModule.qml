@@ -77,7 +77,7 @@ Item {
                 return TimerService.paused ? Tr.t("Held") : Tr.t("Running")
             }
             figure: TimerService.running ? TimerService.display : root.preview
-            figureColor: TimerService.paused ? Theme.textMuted : Theme.text
+            figureColor: TimerService.paused ? Theme.barMuted : Theme.text
 
             mark: TimerWidget {
                 anchors.fill: parent

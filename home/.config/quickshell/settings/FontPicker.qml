@@ -38,7 +38,7 @@ Rectangle {
         text: Tr.t("Reading installed fonts…")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.panelMuted
     }
 
     ColumnLayout {
@@ -66,7 +66,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 30
                 radius: Theme.radiusSmall
-                color: row.active ? Theme.islandSurfaceHover
+                color: row.active ? Theme.panelHover
                     : (rowMouse.containsMouse ? Theme.islandBorder : Qt.alpha(Theme.islandBorder, 0))
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -81,7 +81,7 @@ Rectangle {
                         text: row.modelData
                         font.family: row.modelData
                         font.pixelSize: Theme.fontSizeSmall
-                        color: row.active ? Theme.accent : Theme.text
+                        color: row.active ? Theme.panelAccent : Theme.panelText
                     }
 
                     Item { Layout.fillWidth: true }
@@ -90,7 +90,7 @@ Rectangle {
                         text: root.sample
                         font.family: row.modelData
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                         elide: Text.ElideRight
                     }
 
@@ -99,7 +99,7 @@ Rectangle {
                         text: "󰄬"
                         font.family: Theme.fontMono
                         font.pixelSize: 12
-                        color: Theme.accent
+                        color: Theme.panelAccent
                     }
                 }
 
@@ -118,7 +118,7 @@ Rectangle {
             Layout.preferredHeight: root.warning === "" ? 0 : 24
             visible: root.warning !== ""
             radius: Theme.radiusSmall
-            color: Theme.islandSurfaceHover
+            color: Theme.panelHover
 
             Text {
                 anchors.fill: parent

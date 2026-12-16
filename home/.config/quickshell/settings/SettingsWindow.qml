@@ -55,7 +55,7 @@ FloatingWindow {
     implicitWidth: 1240
     implicitHeight: 820
 
-    color: Theme.windowBg
+    color: Qt.alpha(Theme.windowBg, Theme.settingsAlpha)
     visible: root.shown
 
     onVisibleChanged: {

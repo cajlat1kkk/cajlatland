@@ -52,7 +52,7 @@ Item {
                     text: NetworkService.icon
                     font.family: Theme.fontMono
                     font.pixelSize: 18
-                    color: NetworkService.online ? Theme.indicator : Theme.textMuted
+                    color: NetworkService.online ? Theme.indicator : Theme.barMuted
                 }
             }
 
@@ -66,7 +66,7 @@ Item {
                     text: Tr.t("Wi-Fi")
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 Text {

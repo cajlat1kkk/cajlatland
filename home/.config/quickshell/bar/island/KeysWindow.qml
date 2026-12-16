@@ -89,7 +89,7 @@ FloatingWindow {
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.fontSizeWidget
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: Theme.panelText
                 }
 
                 // cajlatland's keys and the user's own, when there are any of
@@ -108,7 +108,7 @@ FloatingWindow {
                     Layout.preferredWidth: 320
                     Layout.preferredHeight: ShortcutService.sheetFieldHeight
                     radius: Theme.radiusPill
-                    color: Theme.islandSurface
+                    color: Theme.controlBg
 
                     TextInput {
                         id: field
@@ -119,7 +119,7 @@ FloatingWindow {
                         verticalAlignment: TextInput.AlignVCenter
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.text
+                        color: Theme.panelText
                         clip: true
                         onTextEdited: root.filter = text
                         // The first Escape clears the filter, the next closes.
@@ -137,7 +137,7 @@ FloatingWindow {
                             visible: field.text === ""
                             text: Tr.t("Find a key, or what it does…")
                             font: field.font
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
                     }
                 }
@@ -178,7 +178,7 @@ FloatingWindow {
                                     width: stack.width
                                     height: cardColumn.implicitHeight + 2 * 16
                                     radius: Theme.radiusLarge
-                                    color: Theme.islandSurface
+                                    color: Theme.controlBg
 
                                     ColumnLayout {
                                         id: cardColumn
@@ -216,7 +216,7 @@ FloatingWindow {
                                                     wrapMode: Text.WordWrap
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: Theme.fontSizeSmall
-                                                    color: Theme.text
+                                                    color: Theme.panelText
                                                 }
 
                                                 Row {
@@ -231,7 +231,7 @@ FloatingWindow {
                                                             width: Math.max(26, capLabel.implicitWidth + 14)
                                                             height: 24
                                                             radius: Theme.radiusSmall
-                                                            color: Theme.islandSurfaceHover
+                                                            color: Theme.panelHover
                                                             border.color: Theme.islandBorder
 
                                                             Text {
@@ -245,7 +245,7 @@ FloatingWindow {
                                                                 font.family: glyph ? Theme.fontMono : Theme.fontFamily
                                                                 font.pixelSize: glyph ? Theme.fontSizeRegular : Theme.fontSizeLabel
                                                                 font.weight: Font.DemiBold
-                                                                color: Theme.text
+                                                                color: Theme.panelText
                                                             }
                                                         }
                                                     }

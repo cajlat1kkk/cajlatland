@@ -176,7 +176,7 @@ SettingsSection {
                             height: 30
                             radius: height / 2
                             color: chipMouse.containsMouse
-                                ? Theme.islandSurfaceHover : Theme.island
+                                ? Theme.panelHover : Theme.panelField
                             border.color: colourChip.taken ? Theme.accent : Theme.islandBorder
                             border.width: 1
 
@@ -207,7 +207,7 @@ SettingsSection {
                                     text: colourChip.modelData.label
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeLabel
-                                    color: colourChip.taken ? Theme.accent : Theme.text
+                                    color: colourChip.taken ? Theme.accent : Theme.panelText
                                 }
                             }
 
@@ -337,11 +337,11 @@ SettingsSection {
                                 text: "󰅀"
                                 font.family: Theme.fontMono
                                 font.pixelSize: 12
-                                color: Theme.textMuted
+                                color: Theme.panelMuted
                             }
                             contentItem: Text {
                                 text: gestureChoice.displayText
-                                color: Theme.text
+                                color: Theme.panelText
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 verticalAlignment: Text.AlignVCenter
@@ -366,7 +366,7 @@ SettingsSection {
                                 width: gestureChoice.width - 12
                                 height: 38
                                 text: modelData.label
-                                contentItem: Text { text: modelData.label; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
+                                contentItem: Text { text: modelData.label; color: Theme.panelText; font.family: Theme.fontFamily; font.pixelSize: 13; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
                                 background: Rectangle { radius: 8; color: parent.hovered || gestureChoice.currentIndex === parent.index ? Qt.alpha(Theme.accent, 0.22) : "transparent" }
                             }
                             implicitWidth: 220

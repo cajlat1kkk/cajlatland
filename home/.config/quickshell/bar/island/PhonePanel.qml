@@ -72,7 +72,7 @@ ColumnLayout {
                 : Tr.t("No paired phones found. Pair a device in KDE Connect.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {
@@ -104,7 +104,7 @@ ColumnLayout {
                         text: dev.modelData.reachable ? "󰄜" : "󰄝"
                         font.family: Theme.fontMono
                         font.pixelSize: 18
-                        color: dev.modelData.reachable ? Theme.accent : Theme.textMuted
+                        color: dev.modelData.reachable ? Theme.accent : Theme.barMuted
                     }
 
                     ColumnLayout {
@@ -135,7 +135,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 

@@ -108,7 +108,7 @@ ColumnLayout {
                 visible: field.text === ""
                 text: Tr.t(root.view === "find" ? "Find a package…"
                     : (root.view === "updates" ? "Filter the updates…" : "Filter what is installed…"))
-                color: Theme.textMuted
+                color: Theme.barMuted
                 font: field.font
             }
         }
@@ -163,7 +163,7 @@ ColumnLayout {
             }
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {
@@ -236,7 +236,7 @@ ColumnLayout {
                             font.pixelSize: 13
                             color: row.update || row.aur
                                 || (root.view === "find" && row.isInstalled)
-                                ? Theme.accent : Theme.textMuted
+                                ? Theme.accent : Theme.barMuted
                         }
                     }
 
@@ -263,7 +263,7 @@ ColumnLayout {
                                 text: row.modelData.version ?? ""
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSizeLabel
-                                color: Theme.textMuted
+                                color: Theme.barMuted
                             }
 
                             // The source, when known: the repository a search
@@ -278,7 +278,7 @@ ColumnLayout {
                                 font.pixelSize: Theme.fontSizeLabel
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 0.4
-                                color: row.aur ? Theme.accent : Theme.textMuted
+                                color: row.aur ? Theme.accent : Theme.barMuted
                             }
 
                             Text {
@@ -299,7 +299,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -314,14 +314,14 @@ ColumnLayout {
                             text: row.modelData.from ?? ""
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {
                             text: "→"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {
@@ -342,7 +342,7 @@ ColumnLayout {
                             : (row.aur ? Tr.t("%1 votes").arg(row.modelData.votes ?? 0) : "")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Text {
@@ -441,7 +441,7 @@ ColumnLayout {
             horizontalAlignment: root.view === "installed" ? Text.AlignRight : Text.AlignLeft
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         PillButton {

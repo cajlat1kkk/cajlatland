@@ -70,7 +70,7 @@ Item {
                 text: root.value
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.text
+                color: Theme.inkIn(QsWindow.window)
                 selectByMouse: true
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.accentText
@@ -86,7 +86,7 @@ Item {
                     text: root.placeholder
                     elide: Text.ElideRight
                     font: input.font
-                    color: Theme.textMuted
+                    color: Theme.mutedIn(QsWindow.window)
                 }
             }
         }

@@ -84,7 +84,7 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
             font.weight: Font.DemiBold
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 
@@ -237,7 +237,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
                 font.weight: Font.DemiBold
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -263,7 +263,7 @@ Item {
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
-                color: TimerService.paused ? Theme.textMuted : Theme.text
+                color: TimerService.paused ? Theme.barMuted : Theme.text
             }
         }
 
@@ -326,7 +326,7 @@ Item {
                 text: VmService.mark(VmService.running[0]?.os ?? "")
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeMedium
-                color: VmService.running[0]?.paused ? Theme.textMuted : Theme.text
+                color: VmService.running[0]?.paused ? Theme.barMuted : Theme.text
             }
         }
 
@@ -357,7 +357,7 @@ Item {
                 text: "󰕰"
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeRegular + 1
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -427,7 +427,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeRegular
                     font.weight: Font.DemiBold
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 Text {
@@ -440,7 +440,7 @@ Item {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeRegular
                     font.weight: Font.DemiBold
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
         }

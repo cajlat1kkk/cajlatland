@@ -85,7 +85,7 @@ ColumnLayout {
             text: Tr.t("Start a server inside a project and its port appears here.")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeRegular
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         ListView {
@@ -170,7 +170,7 @@ ColumnLayout {
                                 .filter(part => part !== "").join(" · ")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -191,7 +191,7 @@ ColumnLayout {
                         text: Tr.t(server.modelData.network ? "the network too" : "this machine")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeLabel
-                        color: server.modelData.network ? Theme.indicatorWarn : Theme.textMuted
+                        color: server.modelData.network ? Theme.indicatorWarn : Theme.barMuted
                     }
                 }
 
@@ -250,6 +250,6 @@ ColumnLayout {
                   ? ` · ${ServersService.exposed} ${Tr.t("open to the network")}` : "")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: ServersService.error !== "" ? Theme.indicatorBad : Theme.textMuted
+        color: ServersService.error !== "" ? Theme.indicatorBad : Theme.barMuted
     }
 }

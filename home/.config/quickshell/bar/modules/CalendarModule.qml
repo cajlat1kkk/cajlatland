@@ -100,7 +100,7 @@ Item {
                         text: Tr.date(root.clock.date, "dddd d")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -129,7 +129,7 @@ Item {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeLabel
                                 font.weight: Font.DemiBold
-                                color: Theme.textMuted
+                                color: Theme.barMuted
                             }
                         }
                     }
@@ -189,7 +189,7 @@ Item {
                                 height: 3
                                 radius: 1.5
                                 color: cell.today ? Theme.accentText
-                                    : (cell.pending > 0 ? Theme.accent : Theme.textMuted)
+                                    : (cell.pending > 0 ? Theme.accent : Theme.barMuted)
                             }
 
                             MouseArea {
@@ -230,7 +230,7 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeLabel
                         font.weight: Font.DemiBold
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Repeater {
@@ -275,7 +275,7 @@ Item {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.strikeout: row.done
-                                    color: row.done ? Theme.textMuted : Theme.text
+                                    color: row.done ? Theme.barMuted : Theme.text
                                 }
                             }
 

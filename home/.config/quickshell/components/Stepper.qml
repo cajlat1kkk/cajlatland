@@ -41,7 +41,7 @@ Rectangle {
         text: `${root.value < 10 ? "0" : ""}${root.value} ${root.unit}`
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.text
+        color: Theme.inkIn(QsWindow.window)
     }
 
     Column {
@@ -64,7 +64,7 @@ Rectangle {
                     text: parent.modelData.glyph
                     font.family: Theme.fontMono
                     font.pixelSize: 10
-                    color: arrow.containsMouse ? Theme.accent : Theme.textMuted
+                    color: arrow.containsMouse ? Theme.accent : Theme.mutedIn(QsWindow.window)
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                 }

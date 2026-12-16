@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -23,5 +24,5 @@ Text {
     font.weight: Font.DemiBold
     font.letterSpacing: 0.8
     font.capitalization: Font.AllUppercase
-    color: Theme.textMuted
+    color: Theme.mutedIn(QsWindow.window)
 }

@@ -255,7 +255,7 @@ FocusScope {
                                     text: `${lane.cards.length}`
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.fontSizeLabel
-                                    color: Theme.textMuted
+                                    color: Theme.barMuted
                                 }
                             }
 
@@ -413,7 +413,7 @@ FocusScope {
                                                 height: 15
                                                 radius: 7.5
                                                 color: card.done ? Theme.green : "transparent"
-                                                border.color: card.done ? Theme.green : Theme.textMuted
+                                                border.color: card.done ? Theme.green : Theme.barMuted
                                                 border.width: 1.5
 
                                                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -449,7 +449,7 @@ FocusScope {
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeSmall
                                                 font.strikeout: card.done
-                                                color: card.done ? Theme.textMuted : Theme.text
+                                                color: card.done ? Theme.barMuted : Theme.text
                                             }
 
                                             // The first line of the notes.
@@ -460,7 +460,7 @@ FocusScope {
                                                 elide: Text.ElideRight
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeLabel
-                                                color: Theme.textMuted
+                                                color: Theme.barMuted
                                             }
 
                                             Text {
@@ -468,7 +468,7 @@ FocusScope {
                                                 text: `󰃭 ${TasksService.dueLabel(card.task.due)}`
                                                 font.family: Theme.fontMono
                                                 font.pixelSize: Theme.fontSizeLabel
-                                                color: card.overdue ? Theme.red : Theme.textMuted
+                                                color: card.overdue ? Theme.red : Theme.barMuted
                                             }
                                         }
                                     }
@@ -563,7 +563,7 @@ FocusScope {
                 elide: Text.ElideRight
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeSmall
-                color: TasksService.overdue.length > 0 ? Theme.red : Theme.textMuted
+                color: TasksService.overdue.length > 0 ? Theme.red : Theme.barMuted
             }
         }
     }
@@ -635,7 +635,7 @@ FocusScope {
                             visible: line.text === ""
                             text: Tr.t("What has to be done")
                             font: line.font
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -649,7 +649,7 @@ FocusScope {
                         }
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
                 }
 
@@ -700,7 +700,7 @@ FocusScope {
                             visible: more.text === ""
                             text: Tr.t("Anything else about it")
                             font: more.font
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
                 }

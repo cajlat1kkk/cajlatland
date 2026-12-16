@@ -76,7 +76,7 @@ Rectangle {
                 text: root.icon
                 font.family: Theme.fontMono
                 font.pixelSize: 16
-                color: root.active ? Theme.accentText : Theme.textMuted
+                color: root.active ? Theme.accentText : Theme.mutedIn(QsWindow.window)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }
@@ -106,7 +106,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: root.active ? Theme.accent : Theme.textMuted
+                color: root.active ? Theme.accent : Theme.mutedIn(QsWindow.window)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }
@@ -135,7 +135,7 @@ Rectangle {
             text: "󰅂"
             font.family: Theme.fontMono
             font.pixelSize: 13
-            color: chevron.containsMouse ? Theme.accent : Theme.textMuted
+            color: chevron.containsMouse ? Theme.accent : Theme.mutedIn(QsWindow.window)
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
         }

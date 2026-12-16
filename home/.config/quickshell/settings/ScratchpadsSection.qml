@@ -85,7 +85,7 @@ SettingsSection {
                     anchors.verticalCenter: parent.verticalCenter
                     value: card.modelData.glyph ?? ""
                     size: 22
-                    color: Theme.text
+                    color: Theme.panelText
                 }
             }
 

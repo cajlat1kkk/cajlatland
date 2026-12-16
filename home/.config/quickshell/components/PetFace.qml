@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 
 import "../theme"
 import "../services"
@@ -131,6 +132,6 @@ Item {
         text: "z"
         font.family: Theme.fontMono
         font.pixelSize: Math.round(root.size * 0.24)
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 }

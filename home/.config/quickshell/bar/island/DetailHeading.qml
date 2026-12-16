@@ -49,7 +49,7 @@ RowLayout {
             text: root.detail
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
     }
 

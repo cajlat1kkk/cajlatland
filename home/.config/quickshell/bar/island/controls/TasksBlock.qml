@@ -62,7 +62,7 @@ Card {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         Column {
@@ -87,7 +87,7 @@ Card {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: root.late > 0 ? Theme.red : Theme.textMuted
+                color: root.late > 0 ? Theme.red : Theme.barMuted
             }
         }
 
@@ -147,7 +147,7 @@ Card {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: root.late > 0 ? Theme.red : Theme.textMuted
+                    color: root.late > 0 ? Theme.red : Theme.barMuted
                 }
             }
 

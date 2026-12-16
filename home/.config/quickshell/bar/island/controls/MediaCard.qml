@@ -31,7 +31,7 @@ Card {
         text: Tr.t("Nothing playing")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     ColumnLayout {
@@ -77,7 +77,7 @@ Card {
                     elide: Text.ElideRight
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
         }
@@ -113,7 +113,7 @@ Card {
                 visible: MediaService.seekable
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
 
             Item { Layout.fillWidth: true }
@@ -147,7 +147,7 @@ Card {
                 visible: MediaService.seekable
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
     }

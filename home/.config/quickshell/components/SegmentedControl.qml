@@ -56,6 +56,15 @@ Rectangle {
 
             Rectangle {
                 id: segment
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: segment.modelData.label ?? ""
+                Accessible.onPressAction: root.selected(segment.modelData.id)
+                Keys.onReturnPressed: root.selected(segment.modelData.id)
+                Keys.onEnterPressed: root.selected(segment.modelData.id)
+                Keys.onSpacePressed: root.selected(segment.modelData.id)
+                border.width: activeFocus ? 2 : 0
+                border.color: Theme.inkIn(QsWindow.window)
 
                 required property var modelData
                 readonly property bool active: segment.modelData.id === root.current
@@ -78,8 +87,8 @@ Rectangle {
                     id: content
 
                     readonly property color ink: segment.active ? Theme.accentText
-                        : (segment.glyph && segmentMouse.containsMouse ? Theme.text
-                                                                        : Theme.textMuted)
+                        : (segment.glyph && segmentMouse.containsMouse ? Theme.inkIn(QsWindow.window)
+                                                                        : Theme.mutedIn(QsWindow.window))
 
                     anchors.centerIn: parent
                     spacing: 6
@@ -147,7 +156,7 @@ Rectangle {
         width: tipText.implicitWidth + 20
         height: 26
         radius: height / 2
-        color: Theme.island
+        color: (Theme.themedIn(QsWindow.window) ? Theme.panelField : Theme.island)
         border.color: Theme.borderIn(QsWindow.window)
         border.width: 1
 
@@ -164,7 +173,7 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
-            color: Theme.text
+            color: Theme.inkIn(QsWindow.window)
         }
     }
 }

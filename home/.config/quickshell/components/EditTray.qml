@@ -305,7 +305,7 @@ Item {
                         font.weight: Font.DemiBold
                         font.capitalization: Font.AllUppercase
                         font.letterSpacing: 0.8
-                        color: Theme.textMuted
+                        color: Theme.mutedIn(QsWindow.window)
                     }
                 }
 
@@ -617,7 +617,7 @@ Item {
                 text: "󰆴"
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fontSizeLarge
-                color: root.receiving ? Theme.red : Theme.textMuted
+                color: root.receiving ? Theme.red : Theme.mutedIn(QsWindow.window)
             }
 
             Text {

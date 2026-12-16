@@ -98,7 +98,7 @@ FocusScope {
                 text: root.year
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeRegular
-                color: Theme.textMuted
+                color: Theme.mutedIn(QsWindow.window)
             }
 
             Item { Layout.fillWidth: true }
@@ -145,7 +145,7 @@ FocusScope {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
                     font.weight: Font.DemiBold
-                    color: Theme.textMuted
+                    color: Theme.mutedIn(QsWindow.window)
                 }
             }
 
@@ -196,7 +196,7 @@ FocusScope {
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: day.chosen || day.isToday ? Font.DemiBold : Font.Normal
                         color: day.chosen ? Theme.accentText
-                            : (day.inMonth ? Theme.text : Theme.textMuted)
+                            : (day.inMonth ? Theme.text : Theme.mutedIn(QsWindow.window))
                         opacity: day.inMonth || day.chosen ? 1 : 0.5
                     }
 
@@ -209,7 +209,7 @@ FocusScope {
                         radius: 1.5
                         visible: day.tasks > 0
                         color: day.chosen ? Theme.accentText
-                            : (day.pending > 0 ? Theme.accent : Theme.textMuted)
+                            : (day.pending > 0 ? Theme.accent : Theme.mutedIn(QsWindow.window))
                     }
 
                     HoverHandler {

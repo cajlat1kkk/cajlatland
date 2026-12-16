@@ -41,7 +41,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: list.implicitHeight
-        radius: 12
+        radius: Theme.radiusMedium
         color: root.bare ? "transparent" : Theme.cardBg
         border.color: Theme.cardBorder
         border.width: root.bare ? 0 : 1

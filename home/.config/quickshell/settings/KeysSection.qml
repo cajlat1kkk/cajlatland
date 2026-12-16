@@ -46,7 +46,7 @@ SettingsSection {
         Layout.leftMargin: 4
         implicitHeight: 26
         radius: Theme.radiusSmall
-        color: field.activeFocus ? Theme.island : "transparent"
+        color: field.activeFocus ? Theme.panelField : "transparent"
         border.color: field.activeFocus ? Theme.accent : Theme.hairline
         border.width: 1
 
@@ -62,7 +62,7 @@ SettingsSection {
                 text: "󰍉"
                 font.family: Theme.fontMono
                 font.pixelSize: 11
-                color: Theme.textMuted
+                color: Theme.panelMuted
             }
 
             TextInput {
@@ -72,7 +72,7 @@ SettingsSection {
                 text: root.filter
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.text
+                color: Theme.panelText
                 selectByMouse: true
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.accentText
@@ -86,7 +86,7 @@ SettingsSection {
                     visible: field.text === ""
                     text: Tr.t("Find a key or an action")
                     font: field.font
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
             }
 
@@ -95,7 +95,7 @@ SettingsSection {
                 text: "󰅖"
                 font.family: Theme.fontMono
                 font.pixelSize: 10
-                color: Theme.textMuted
+                color: Theme.panelMuted
 
                 MouseArea {
                     anchors.fill: parent
@@ -129,7 +129,7 @@ SettingsSection {
         text: Tr.t("No binding matches that")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.panelMuted
     }
 
     function matches(row: var): bool {
@@ -209,7 +209,7 @@ SettingsSection {
 
                     background: Rectangle {
                         radius: Theme.radiusSmall
-                        color: chooser.hovered ? Theme.islandSurfaceHover : Theme.island
+                        color: chooser.hovered ? Theme.panelHover : Theme.panelField
                         border.color: chooser.activeFocus ? Theme.accent : Theme.islandBorder
                         border.width: 1
                     }
@@ -222,7 +222,7 @@ SettingsSection {
                         contentItem: Text {
                             text: modelData.label
                             textFormat: Text.PlainText
-                            color: Theme.text
+                            color: Theme.panelText
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             verticalAlignment: Text.AlignVCenter
@@ -230,7 +230,7 @@ SettingsSection {
                         }
                         background: Rectangle {
                             radius: Theme.radiusSmall
-                            color: parent.highlighted || parent.hovered ? Theme.islandSurfaceHover : "transparent"
+                            color: parent.highlighted || parent.hovered ? Theme.panelHover : "transparent"
                         }
                     }
 
@@ -240,7 +240,7 @@ SettingsSection {
                         padding: 5
                         background: Rectangle {
                             radius: Theme.radiusSmall
-                            color: Theme.island
+                            color: Theme.panelField
                             border.color: Theme.islandBorder
                         }
                         contentItem: ListView {
@@ -254,7 +254,7 @@ SettingsSection {
                     contentItem: Text {
                         text: chooser.displayText
                         textFormat: Text.PlainText
-                        color: Theme.text
+                        color: Theme.panelText
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -292,7 +292,7 @@ SettingsSection {
             : Tr.t("Could not read Hyprland shortcuts.")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.panelMuted
     }
 
     PillButton {

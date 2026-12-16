@@ -64,6 +64,7 @@ Singleton {
     readonly property alias dockEdge: config.dockEdge
     readonly property alias dockAlignment: config.dockAlignment
     readonly property alias dockIconSize: config.dockIconSize
+    readonly property alias dockPreviews: config.dockPreviews
     readonly property alias dockMagnify: config.dockMagnify
     readonly property alias dockOpacity: config.dockOpacity
     readonly property alias dockGround: config.dockGround
@@ -137,6 +138,11 @@ Singleton {
     readonly property alias dockShadow: config.dockShadow
     readonly property alias widgetShadow: config.widgetShadow
     readonly property alias windowGlass: config.windowGlass
+    readonly property alias density: config.density
+    readonly property alias cornerSize: config.cornerSize
+    readonly property alias settingsOpacity: config.settingsOpacity
+    readonly property alias panelFinish: config.panelFinish
+    readonly property alias focusMode: config.focusMode
     readonly property alias surfaceStyle: config.surfaceStyle
     readonly property alias desktopGround: config.desktopGround
     readonly property alias barSides: config.barSides
@@ -144,6 +150,10 @@ Singleton {
     readonly property alias greeting: config.greeting
     readonly property alias fontFamily: config.fontFamily
     readonly property alias fontMono: config.fontMono
+    readonly property alias accentSaturation: config.accentSaturation
+    readonly property alias shadowDepth: config.shadowDepth
+    readonly property alias edgeLight: config.edgeLight
+    readonly property alias notificationTone: config.notificationTone
     readonly property alias notificationTimeout: config.notificationTimeout
     readonly property alias compositor: config.compositor
     readonly property alias keyboard: config.keyboard
@@ -392,7 +402,7 @@ Singleton {
         "displays", "lidPolicy", "workspaceMode", "workspaceNumbers",
         "userName", "userAvatar", "language", "keyboard", "weatherPlace", "githubUser", "markets",
         "emojiTone",
-        "doNotDisturb", "nightLight", "nightTemperature", "barHidden", "desktopHidden",
+        "focusMode", "doNotDisturb", "nightLight", "nightTemperature", "barHidden", "desktopHidden",
         "gameMode", "powerTileProfile", "brightnessBelowFloor", "themeTargets", "calendarLinks",
         "cameraEnabled", "cameraEffect", "cameraReactions", "wallpaperFavourites",
         "recorderAudio", "captureShape", "captureKind"
@@ -615,6 +625,11 @@ Singleton {
         // The island's and the bar's ground: "classic" solid black,
         // "glass", the terminal's ground over the compositor's blur, or
         // "liquid", a clear frost over it (`Theme.islandGround`).
+        property string density: "default"
+        property int cornerSize: 22
+        property int settingsOpacity: 100
+        property string panelFinish: "adaptive"
+        property bool focusMode: false
         property string surfaceStyle: "classic"
 
         // The desktop widgets' ground, as above.
@@ -791,6 +806,10 @@ Singleton {
         property string fontFamily: "Inter, SF Pro Text, sans-serif"
         property string fontMono: "JetBrainsMono Nerd Font Mono, monospace"
 
+        property int accentSaturation: 100
+        property int shadowDepth: 50
+        property int edgeLight: 88
+        property string notificationTone: "off"
         property int notificationTimeout: 5000
 
         // ── COMPOSITOR ──────────────────────────────────────────────────
@@ -924,6 +943,7 @@ Singleton {
         property int dockIconSize: 44
 
         // The icons swell under the pointer and the neighbours make room.
+        property bool dockPreviews: false
         property bool dockMagnify: true
 
         // Percent; the compositor blurs behind the layer.

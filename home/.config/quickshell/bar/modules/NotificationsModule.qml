@@ -60,7 +60,7 @@ Item {
                     text: NotificationService.doNotDisturb ? "󰂛" : "󰂚"
                     font.family: Theme.fontMono
                     font.pixelSize: 20
-                    color: NotificationService.doNotDisturb ? Theme.textMuted : Theme.indicator
+                    color: NotificationService.doNotDisturb ? Theme.barMuted : Theme.indicator
                 }
             }
 
@@ -187,7 +187,7 @@ Item {
                             maximumLineCount: 1
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         // The application, or the way to drop the entry
@@ -199,7 +199,7 @@ Item {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
 
                         Text {
@@ -207,7 +207,7 @@ Item {
                             text: "󰅖"
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: dropMouse.containsMouse ? Theme.accent : Theme.textMuted
+                            color: dropMouse.containsMouse ? Theme.accent : Theme.barMuted
 
                             MouseArea {
                                 id: dropMouse

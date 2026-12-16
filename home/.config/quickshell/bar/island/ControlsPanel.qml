@@ -151,7 +151,7 @@ ColumnLayout {
             text: Tr.t("The top row: click to choose its buttons")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: Theme.textMuted
+            color: Theme.barMuted
         }
 
         // Outlined and chosen like a block while arranging.

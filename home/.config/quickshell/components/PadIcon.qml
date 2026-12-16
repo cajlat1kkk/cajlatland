@@ -22,7 +22,7 @@ Item {
 
     property string value: ""
     property int size: 20
-    property color color: Theme.textMuted
+    property color color: Theme.mutedIn(QsWindow.window)
 
     readonly property string home: Quickshell.env("HOME") ?? ""
     readonly property string trimmed: String(root.value ?? "").trim()

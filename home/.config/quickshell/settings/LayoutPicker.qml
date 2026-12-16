@@ -85,7 +85,7 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
-                color: Theme.text
+                color: Theme.panelText
             }
 
             Text {
@@ -93,7 +93,7 @@ Rectangle {
                 text: Tr.t("· the first is the one you start on")
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: Theme.textMuted
+                color: Theme.panelMuted
             }
 
             Item { Layout.fillWidth: true }
@@ -128,7 +128,7 @@ Rectangle {
                     width: chipRow.implicitWidth + 20
                     height: 26
                     radius: height / 2
-                    color: chipMouse.containsMouse ? Theme.islandSurfaceHover : Theme.island
+                    color: chipMouse.containsMouse ? Theme.panelHover : Theme.panelField
                     border.color: chip.index === 0 ? Theme.accent : Theme.islandBorder
                     border.width: 1
 
@@ -145,7 +145,7 @@ Rectangle {
                             text: CompositorService.labelForLayout(chip.modelData)
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: chip.index === 0 ? Theme.accent : Theme.text
+                            color: chip.index === 0 ? Theme.accent : Theme.panelText
                         }
 
                         Text {
@@ -153,7 +153,7 @@ Rectangle {
                             text: "󰅖"
                             font.family: Theme.fontMono
                             font.pixelSize: 9
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
                     }
 
@@ -173,7 +173,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             radius: Theme.radiusSmall
-            color: Theme.island
+            color: Theme.panelField
             border.color: search.activeFocus ? Theme.accent : Theme.islandBorder
             border.width: 1
 
@@ -189,7 +189,7 @@ Rectangle {
                     text: "󰍉"
                     font.family: Theme.fontMono
                     font.pixelSize: 12
-                    color: Theme.textMuted
+                    color: Theme.panelMuted
                 }
 
                 TextInput {
@@ -198,7 +198,7 @@ Rectangle {
                     Layout.fillWidth: true
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.text
+                    color: Theme.panelText
                     selectByMouse: true
                     selectionColor: Theme.accent
                     selectedTextColor: Theme.accentText
@@ -213,7 +213,7 @@ Rectangle {
                         text: Tr.t("Search {} layouts")
                             .replace("{}", CompositorService.layouts.length)
                         font: search.font
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                     }
                 }
             }
@@ -239,7 +239,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 28
                 radius: Theme.radiusSmall - 2
-                color: rowMouse.containsMouse ? Theme.islandSurfaceHover : Qt.alpha(Theme.islandSurfaceHover, 0)
+                color: rowMouse.containsMouse ? Theme.panelHover : Qt.alpha(Theme.panelHover, 0)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -263,14 +263,14 @@ Rectangle {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         font.weight: row.taken ? Font.DemiBold : Font.Normal
-                        color: row.taken ? Theme.accent : Theme.text
+                        color: row.taken ? Theme.accent : Theme.panelText
                     }
 
                     Text {
                         text: row.modelData.id
                         font.family: Theme.fontMono
                         font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.textMuted
+                        color: Theme.panelMuted
                     }
                 }
 

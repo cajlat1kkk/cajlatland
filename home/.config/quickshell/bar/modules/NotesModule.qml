@@ -107,14 +107,14 @@ Item {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: NotesService.isEmpty(row.modelData) ? Theme.textMuted : Theme.text
+                            color: NotesService.isEmpty(row.modelData) ? Theme.barMuted : Theme.text
                         }
 
                         Text {
                             text: NotesService.ageOf(row.modelData.edited)
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 

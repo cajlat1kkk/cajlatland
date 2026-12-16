@@ -86,6 +86,6 @@ RowLayout {
         elide: Text.ElideRight
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLabel
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 }

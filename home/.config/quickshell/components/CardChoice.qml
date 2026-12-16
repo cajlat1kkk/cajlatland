@@ -47,7 +47,7 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
         font.weight: root.chosen ? Font.DemiBold : Font.Normal
-        color: root.chosen ? Theme.text : Theme.textMuted
+        color: root.chosen ? Theme.inkIn(QsWindow.window) : Theme.mutedIn(QsWindow.window)
     }
 
     Text {

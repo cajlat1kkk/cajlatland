@@ -95,7 +95,7 @@ SettingsSection {
                 Layout.preferredWidth: 250
                 implicitHeight: rows.implicitHeight + 20
                 radius: Theme.radiusMedium
-                color: Theme.island
+                color: Theme.panelField
                 border.color: Theme.islandBorder
                 border.width: 1
 
@@ -117,14 +117,14 @@ SettingsSection {
                             text: "󰍉"
                             font.family: Theme.fontMono
                             font.pixelSize: 10
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                         }
 
                         Rectangle {
                             Layout.preferredWidth: 52
                             Layout.preferredHeight: 4
                             radius: 2
-                            color: Theme.textMuted
+                            color: Theme.panelMuted
                             opacity: 0.5
                         }
 
@@ -146,7 +146,7 @@ SettingsSection {
                             Layout.fillWidth: true
                             implicitHeight: 18
                             radius: Theme.radiusSmall - 2
-                            color: index === 0 ? Theme.islandSurfaceHover : "transparent"
+                            color: index === 0 ? Theme.panelHover : "transparent"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -158,7 +158,7 @@ SettingsSection {
                                     Layout.preferredWidth: 9
                                     Layout.preferredHeight: 9
                                     radius: 3
-                                    color: Theme.islandSurfaceHover
+                                    color: Theme.panelHover
                                     border.color: Theme.islandBorder
                                     border.width: 1
                                 }
@@ -169,7 +169,7 @@ SettingsSection {
                                     Layout.preferredWidth: 48 + (index * 37) % 76
                                     Layout.preferredHeight: 4
                                     radius: 2
-                                    color: Theme.textMuted
+                                    color: Theme.panelMuted
                                     opacity: index === 0 ? 0.8 : 0.4
                                 }
 
@@ -224,7 +224,7 @@ SettingsSection {
                     implicitWidth: 34
                     implicitHeight: 28
                     radius: Theme.radiusSmall
-                    color: Theme.island
+                    color: Theme.panelField
                     border.color: sigil.activeFocus ? Theme.accent : Theme.islandBorder
                     border.width: 1
 

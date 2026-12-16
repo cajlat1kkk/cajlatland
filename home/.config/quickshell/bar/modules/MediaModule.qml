@@ -156,7 +156,7 @@ Item {
                     text: root.clock(MediaService.position)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 UsageBar {
@@ -190,7 +190,7 @@ Item {
                     text: root.clock(MediaService.length)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 MouseArea {

@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -25,7 +26,7 @@ ColumnLayout {
     // A figure on the right of the heading, for the one number the card is
     // about.
     property string figure: ""
-    property color figureColor: Theme.text
+    property color figureColor: Theme.inkIn(QsWindow.window)
 
     default property alias rows: body.data
 
@@ -56,7 +57,7 @@ ColumnLayout {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Font.DemiBold
-                color: Theme.text
+                color: Theme.inkIn(QsWindow.window)
             }
 
             Text {
@@ -66,7 +67,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.mutedIn(QsWindow.window)
             }
         }
 

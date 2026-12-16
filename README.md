@@ -70,6 +70,24 @@ On a fresh Arch installation, `./install.sh` and the release installer use the f
 
 The installer remembers the profile, portable mode, skip flags and AUR helper in `$XDG_STATE_HOME/cajlatland/install-plan` (normally under `~/.local/state`). Selecting a profile explicitly resets these choices. Switching profiles leaves previously installed packages in place. Older installations recorded only shell-only mode. Repeat any previous skip flags or `--portable` on the first install or update with this version.
 
+## Personalisation
+
+![Desktop surface controls in the Light settings palette](docs/images/desktop-surfaces.webp)
+
+Open **Settings → Appearance → Desktop surfaces** to apply Classic, Glass or Liquid to the bar, widgets and dock together. Each layer retains its own controls. Game mode temporarily disables glass. The sliders adjust corner radius, shadow strength, Liquid edge lighting and shell accent saturation. Enable shadows on the layers where you want them.
+
+- **Settings palette** changes the settings windows and Switcher. Adaptive follows the accent. Graphite, Light and OLED use fixed surfaces.
+- **Settings background opacity** adjusts the window backdrop from 80% to 100%. Cards stay opaque. Blur depends on Hyprland.
+- **Appearance → Type** offers Compact, Default and Comfortable density. Compact uses the original font sizes.
+- **Appearance → File manager** previews Nautilus with the current wallpaper, opacity and sidebar shading. The preview approximates compositor blur.
+- **Focus mode** hides the dock and widgets and silences non-critical notifications. Switching it off restores their previous settings.
+- **Dock → Live window previews** shows one unambiguous running window after a short hover. This is off by default. It pauses during shell recording, capture, screen lock and game mode.
+- **Island → Notifications** offers two optional PipeWire sounds. The default is silent.
+
+Use Tab and Shift+Tab to move between controls, then Enter or Space to activate a focused button, switch or style tile. Press Enter in settings search to jump to a matching section or tab.
+
+![Notification sounds in the Graphite settings palette](docs/images/notification-tones.webp)
+
 ## Gallery
 
 | Settings | Keyboard shortcuts |

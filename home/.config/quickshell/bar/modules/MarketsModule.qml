@@ -79,7 +79,7 @@ Item {
                     text: root.lead ? root.lead.span : ""
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 

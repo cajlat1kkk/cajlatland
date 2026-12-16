@@ -549,6 +549,22 @@ def detect_theme():
     pal["control"] = "#e2e6ee" if is_light else _tint("#222630", pal["accent"], 0.07)
     pal["control_hover"] = "#d5dbe6" if is_light else _tint("#2c313d", pal["accent"], 0.12)
     pal["header_bg"] = "#e6e9ef" if is_light else _tint("#0d0f14", pal["accent"], 0.03)
+    try:
+        settings = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
+        finish = settings.get("panelFinish") if isinstance(settings, dict) else None
+    except (OSError, ValueError):
+        finish = None
+    finishes = {
+        "light": ("#f4f6fb", "#e9eef6", "#ffffff", "#cdd6e2", "#dce5ef", "#cbd9ea"),
+        "graphite": ("#12141a", "#0d0f14", "#1a1d24", "#2a2f3a", "#222630", "#2c313d"),
+        "oled": ("#000000", "#000000", "#0b0b0b", "#313131", "#191919", "#282828"),
+    }
+    if isinstance(finish, str) and finish in finishes:
+        keys = ("bg", "header_bg", "card", "border", "control", "control_hover")
+        pal.update(zip(keys, finishes[finish]))
+        is_light = finish == "light"
+        pal["text"] = "#18202c" if is_light else "#eef2f7"
+        pal["muted"] = "#505d70" if is_light else "#9aa3b2"
     pal["is_light"] = is_light
     return pal
 

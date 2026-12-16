@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -23,16 +24,16 @@ ColumnLayout {
     property bool locked: false
     property string reason: ""
 
-    spacing: 1
+    spacing: 3
 
     Text {
         Layout.fillWidth: true
         text: root.label
         wrapMode: Text.WordWrap
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: Theme.fontSizeRegular
         font.weight: Font.Medium
-        color: Theme.text
+        color: Theme.inkIn(QsWindow.window)
     }
 
     RowLayout {
@@ -45,7 +46,7 @@ ColumnLayout {
             text: "󰌾"
             font.family: Theme.fontMono
             font.pixelSize: 9
-            color: Theme.textMuted
+            color: Theme.mutedIn(QsWindow.window)
         }
 
         Text {
@@ -53,8 +54,8 @@ ColumnLayout {
             text: root.locked ? root.reason : root.reading
             wrapMode: Text.WordWrap
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeLabel
-            color: root.alarm && !root.locked ? Theme.red : Theme.textMuted
+            font.pixelSize: Theme.fontSizeSmall
+            color: root.alarm && !root.locked ? Theme.red : Theme.mutedIn(QsWindow.window)
         }
     }
 }

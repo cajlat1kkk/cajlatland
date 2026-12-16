@@ -111,7 +111,7 @@ RowLayout {
                     width: slider.handle.x + slider.handle.width / 2
                     height: parent.height
                     radius: parent.radius
-                    color: root.dimmed ? Theme.textMuted : Theme.accent
+                    color: root.dimmed ? Theme.mutedIn(QsWindow.window) : Theme.accent
                 }
             }
         }
@@ -140,6 +140,6 @@ RowLayout {
         text: root.dimmed ? Tr.t("off") : `${root.value}%`
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeSmall
-        color: root.dimmed ? Theme.textMuted : Theme.text
+        color: root.dimmed ? Theme.mutedIn(QsWindow.window) : Theme.text
     }
 }

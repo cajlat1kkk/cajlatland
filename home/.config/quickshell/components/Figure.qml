@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 import "../theme"
@@ -30,7 +31,7 @@ ColumnLayout {
         font.pixelSize: Theme.fontSizeLabel
         font.weight: Font.DemiBold
         font.letterSpacing: 0.6
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 
     Text {
@@ -50,6 +51,6 @@ ColumnLayout {
         elide: Text.ElideRight
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLabel
-        color: Theme.textMuted
+        color: Theme.mutedIn(QsWindow.window)
     }
 }

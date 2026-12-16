@@ -130,7 +130,7 @@ SettingsSection {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLarge
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: Theme.panelText
                         }
                     }
                 }
@@ -209,6 +209,22 @@ SettingsSection {
         title: Tr.t("Notifications")
         note: Tr.t("New notifications appear briefly in the island.")
         hint: Tr.t("The shell is the notification daemon: notifications without their own timeout use the time below, and critical ones stay until dismissed. Do not disturb only keeps them off the screen; they still collect in the control centre until the shell restarts.")
+
+        SettingRow {
+            label: Tr.t("Notification tone")
+            SegmentedControl {
+                options: [
+                    { id: "off", label: Tr.t("Off") },
+                    { id: "bell", label: Tr.t("Bell") },
+                    { id: "drop", label: Tr.t("Drop") }
+                ]
+                current: SettingsService.notificationTone
+                onSelected: id => {
+                    SettingsService.set("notificationTone", id)
+                    NotificationService.playTone(id)
+                }
+            }
+        }
 
         // Locked while Do not disturb is on, since nothing is shown.
         SettingSlider {

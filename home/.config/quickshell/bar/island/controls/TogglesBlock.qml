@@ -61,7 +61,7 @@ Item {
             text: step.glyph
             font.family: Theme.fontMono
             font.pixelSize: 11
-            color: press.containsMouse ? Theme.text : Theme.textMuted
+            color: press.containsMouse ? Theme.text : Theme.barMuted
             opacity: step.usable ? 1 : 0
 
             Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
@@ -251,7 +251,7 @@ Item {
                     height: 6
                     radius: 3
                     color: dot.index === pager.currentIndex ? Theme.text
-                        : (spot.containsMouse ? Theme.textMuted : Theme.borderIn(QsWindow.window))
+                        : (spot.containsMouse ? Theme.barMuted : Theme.borderIn(QsWindow.window))
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                 }

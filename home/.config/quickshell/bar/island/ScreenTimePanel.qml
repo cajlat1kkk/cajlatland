@@ -50,13 +50,13 @@ ColumnLayout {
         font.weight: Font.DemiBold
         font.letterSpacing: 0.8
         font.capitalization: Font.AllUppercase
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     component Muted: Text {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeLabel
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     // ── WORDS ───────────────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ ColumnLayout {
                     visible: !root.daily || (root.report?.baseline ?? 0) > 0
                     text: root.rising ? "↑" : "↓"
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
 
                 Muted {
@@ -295,7 +295,7 @@ ColumnLayout {
                             required property bool modelData
 
                             text: Tr.t(choice.modelData ? "Groups" : "Apps")
-                            color: root.byGroup === choice.modelData ? Theme.text : Theme.textMuted
+                            color: root.byGroup === choice.modelData ? Theme.text : Theme.barMuted
 
                             MouseArea {
                                 anchors.fill: parent
@@ -465,7 +465,7 @@ ColumnLayout {
                     text: ScreenTimeService.duration(usage.entry.seconds)
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.textMuted
+                    color: Theme.barMuted
                 }
             }
 

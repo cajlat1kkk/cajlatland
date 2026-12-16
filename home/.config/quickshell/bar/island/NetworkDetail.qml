@@ -90,7 +90,7 @@ ColumnLayout {
                 text: NetworkService.icon
                 font.family: Theme.fontMono
                 font.pixelSize: 18
-                color: NetworkService.radioOn ? Theme.indicator : Theme.textMuted
+                color: NetworkService.radioOn ? Theme.indicator : Theme.barMuted
             }
         }
 
@@ -116,7 +116,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.textMuted
+                color: Theme.barMuted
             }
         }
 
@@ -125,7 +125,7 @@ ColumnLayout {
             text: Tr.t("Rescan")
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: rescanMouse.containsMouse ? Theme.accent : Theme.textMuted
+            color: rescanMouse.containsMouse ? Theme.accent : Theme.barMuted
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -157,7 +157,7 @@ ColumnLayout {
             : Tr.t("Turn Wi-Fi on to see what is around")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: Theme.textMuted
+        color: Theme.barMuted
     }
 
     ListView {
@@ -207,7 +207,7 @@ ColumnLayout {
                         text: NetworkService.strengthIcon(entry.modelData.signal)
                         font.family: Theme.fontMono
                         font.pixelSize: 15
-                        color: entry.modelData.active ? Theme.accent : Theme.textMuted
+                        color: entry.modelData.active ? Theme.accent : Theme.barMuted
                     }
 
                     ColumnLayout {
@@ -237,7 +237,7 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: 9
-                            color: Theme.textMuted
+                            color: Theme.barMuted
                         }
                     }
 
@@ -246,7 +246,7 @@ ColumnLayout {
                         text: "󰌾"
                         font.family: Theme.fontMono
                         font.pixelSize: 11
-                        color: Theme.textMuted
+                        color: Theme.barMuted
                     }
 
                     Text {
@@ -298,7 +298,7 @@ ColumnLayout {
                                 visible: password.text === ""
                                 text: Tr.t("Password")
                                 font: password.font
-                                color: Theme.textMuted
+                                color: Theme.barMuted
                             }
                         }
                     }
