@@ -50,6 +50,13 @@ ShellRoot {
                         || Theme.desktopRadius < 6 || Theme.desktopRadius > 32
                         || Theme.shadowOpacity < 0 || Theme.shadowOpacity > 1)
                     throw new Error("Invalid surface theme")
+                const fixed = ThemeService.colorsFor("cyberpunk", null)
+                const wallpaper = {accent: "#ce8e36", accentHover: "#fcb050", accentText: "#000000"}
+                const mixed = ThemeService.colorsFor("cyberpunk", wallpaper)
+                if (mixed.background !== fixed.background || mixed.accent !== wallpaper.accent
+                        || mixed.accentHover !== wallpaper.accentHover || mixed.accentText !== wallpaper.accentText
+                        || fixed.accent === mixed.accent || String(Theme.text) !== "#ffffff")
+                    throw new Error("Wallpaper accents must preserve the fixed palette and white shell text")
                 console.log("CAJLATLAND_SETTINGS_SMOKE_OK")
                 Qt.quit()
             }

@@ -82,6 +82,7 @@ Open **Appearance → Style gallery** for ten coordinated desktop looks. **Contr
 
 Open **Settings → Appearance → Desktop surfaces** to apply Classic, Glass or Liquid to the bar, widgets and dock together. Each layer retains its own controls. Game mode temporarily disables glass. The sliders adjust corner radius, shadow strength, Liquid edge lighting and shell accent saturation. Enable shadows on the layers where you want them.
 
+- **Highlights and selections** follow the current wallpaper, even with a fixed palette. Launcher and notification text stays white.
 - **Settings palette** changes the settings windows and Switcher. Adaptive follows the accent. Graphite, Light and OLED use fixed surfaces.
 - **Settings background opacity** adjusts the window backdrop from 80% to 100%. Cards stay opaque. Blur depends on Hyprland.
 - **Appearance → Type** offers Compact, Default and Comfortable density. Compact uses the original font sizes.

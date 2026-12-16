@@ -57,18 +57,24 @@ QtObject {
         }
     }
 
+    // If the wallpaper changes during extraction, discard the stale result and
+    // read the latest wallpaper once the backend has exited.
+    property bool extractAgain: false
     readonly property Process extractProcess: Process {
+        onExited: {
+            if (root.extractAgain) {
+                root.extractAgain = false
+                Qt.callLater(root.reloadAdaptiveColors)
+            }
+        }
         command: [root.script, "extract-colors"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const colors = root.parseJson(text, "wallpaper colours")
-                if (!colors)
+                if (root.extractAgain)
                     return
                 root.dynamicColors = colors
-                if (root.activeId === "adaptive") {
-                    Theme.apply(colors, root.adaptiveTheme.name)
-                    root.pushTerminal(colors)
-                }
+                root.applyCurrent()
             }
         }
     }
@@ -266,9 +272,31 @@ QtObject {
 
     // The colours on screen, for a push that is not a change of palette.
     function currentColors(): var {
-        if (root.activeId === "adaptive")
-            return root.dynamicColors
-        return Palettes.byId(root.activeId)?.colors ?? null
+        return root.colorsFor(root.activeId, root.dynamicColors)
+    }
+
+    function colorsFor(id: string, wallpaper: var): var {
+        if (id === "adaptive")
+            return wallpaper
+        const base = Palettes.byId(id)?.colors
+        if (!base || !wallpaper?.accent)
+            return base ?? null
+        // Preserve the chosen surfaces and semantic colours. Selections follow
+        // the wallpaper in the shell and in every enabled application target.
+        return Object.assign({}, base, {
+            accent: wallpaper.accent,
+            accentHover: wallpaper.accentHover,
+            accentText: wallpaper.accentText
+        })
+    }
+
+    function applyCurrent(): void {
+        const colors = root.currentColors()
+        if (!colors)
+            return
+        const name = root.activeId === "adaptive" ? root.adaptiveTheme.name : Palettes.byId(root.activeId).name
+        Theme.apply(colors, name)
+        root.pushTerminal(colors)
     }
 
     // A program switched back on in Settings is painted at once rather than
@@ -295,29 +323,23 @@ QtObject {
     }
 
     function reloadAdaptiveColors(): void {
-        root.extractProcess.running = true
+        if (root.extractProcess.running)
+            root.extractAgain = true
+        else
+            root.extractProcess.running = true
     }
 
     function setTheme(themeId: string, persist = true): void {
+        if (themeId !== "adaptive" && !Palettes.byId(themeId)) {
+            console.warn("Unknown palette:", themeId)
+            return
+        }
         root.activeId = themeId
         Theme.activeId = themeId
-
-        if (themeId === "adaptive") {
-            if (root.dynamicColors) {
-                Theme.apply(root.dynamicColors, root.adaptiveTheme.name)
-                root.pushTerminal(root.dynamicColors)
-            } else {
-                root.reloadAdaptiveColors()
-            }
-        } else {
-            const palette = Palettes.byId(themeId)
-            if (palette) {
-                Theme.apply(palette.colors, palette.name)
-                root.pushTerminal(palette.colors)
-            } else {
-                console.warn("Unknown palette:", themeId)
-            }
-        }
+        if (root.dynamicColors)
+            root.applyCurrent()
+        else if (!root.extractProcess.running)
+            root.reloadAdaptiveColors()
 
         if (persist) {
             root.persistProcess.command = [root.script, "set-theme", themeId]

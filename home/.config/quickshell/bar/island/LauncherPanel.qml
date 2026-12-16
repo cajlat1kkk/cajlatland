@@ -360,7 +360,7 @@ ColumnLayout {
             width: LauncherService.emojiCell
             height: LauncherService.emojiCell
             radius: Theme.radiusSmall
-            color: cell.selected ? Theme.surfaceHoverIn(QsWindow.window) : "transparent"
+            color: cell.selected ? Theme.selectionFill : "transparent"
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -421,7 +421,7 @@ ColumnLayout {
                 width: ListView.view.width
                 height: LauncherService.rowHeight
                 radius: Theme.radiusSmall
-                color: row.selected ? Theme.surfaceHoverIn(QsWindow.window) : "transparent"
+                color: row.selected ? Theme.selectionFill : "transparent"
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -514,6 +514,7 @@ ColumnLayout {
                         Text {
                             Layout.fillWidth: true
                             text: row.modelData.name
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: row.modelData.kind === "calculation"
                                 ? Theme.fontMono : Theme.fontFamily
@@ -526,11 +527,12 @@ ColumnLayout {
                         Text {
                             Layout.fillWidth: true
                             text: row.modelData.subtitle
+                            textFormat: Text.PlainText
                             visible: row.modelData.subtitle !== ""
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.barMuted
+                            color: Theme.text
                         }
                     }
 

@@ -4193,7 +4193,7 @@ def sample_colors(image_path):
     magick = shutil.which("magick") or shutil.which("convert")
     if not magick:
         return []
-    command = [magick, image_path, "-resize", "120x120", "-colors", "24", "-unique-colors", "txt:-"]
+    command = [magick, image_path, "-resize", "120x120", "-colors", "24", "-unique-colors", "-depth", "8", "txt:-"]
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.SubprocessError) as error:
@@ -4245,7 +4245,7 @@ def build_palette(image_path):
         "textMuted": "#94a1b2",
         "accent": accent["hex"],
         "accentHover": rgb_to_hex(red * 1.15 + 15, green * 1.15 + 15, blue * 1.15 + 15),
-        "accentText": "#11111b" if luminance(red, green, blue) > 0.45 else "#ffffff",
+        "accentText": "#000000" if relative_luminance(red, green, blue) > CONTRAST_PIVOT else "#ffffff",
         "red": "#f38ba8",
         "green": "#a6e3a1",
         "yellow": "#f9e2af",

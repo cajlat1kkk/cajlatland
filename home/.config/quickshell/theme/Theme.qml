@@ -79,7 +79,8 @@ QtObject {
             : style === "glass" ? Qt.rgba(1, 1, 1, 0.20) : "#262626"
     }
     readonly property color islandSurface: "#141414"
-    readonly property color islandSurfaceHover: "#1f1f1f"
+    readonly property color islandSurfaceHover: Qt.tint(root.islandSurface, Qt.alpha(root.accent, 0.18))
+    readonly property color selectionFill: Qt.alpha(root.accent, 0.24)
     readonly property color islandBorder: "#262626"
 
     // The desk's widgets have a ground of their own
@@ -105,8 +106,7 @@ QtObject {
     }
 
     function veilHoverOf(style: string): color {
-        return style === "liquid" ? Qt.rgba(1, 1, 1, 0.13)
-            : style === "glass" ? Qt.rgba(1, 1, 1, 0.14) : root.islandSurfaceHover
+        return root.seeThrough(style) ? Qt.alpha(root.accent, 0.20) : root.islandSurfaceHover
     }
 
     function veilLineOf(style: string): color {
@@ -198,8 +198,8 @@ QtObject {
     property color surface: "#141414"
     property color surfaceHover: "#202020"
     property color border: "#282828"
-    property color text: "#ffffff"
-    property color paletteMuted: "#8e8e93"
+    readonly property color text: "#ffffff"
+    readonly property color paletteMuted: "#b8b8b8"
     readonly property color textMuted: root.paletteMuted
     function mutedOn(style: string): color {
         return root.litOf(style) ? Qt.tint(root.paletteMuted, Qt.alpha(root.text, root.mutedLift)) : root.paletteMuted
@@ -230,7 +230,7 @@ QtObject {
     readonly property color panelText: lightPanels ? "#18202c" : root.text
     readonly property color panelMuted: lightPanels ? "#505d70" : root.textMuted
     readonly property color panelField: lightPanels ? "#e5ebf3" : root.island
-    readonly property color panelHover: lightPanels ? "#d7e2ee" : root.islandSurfaceHover
+    readonly property color panelHover: Qt.tint(root.panelField, Qt.alpha(root.panelAccent, 0.18))
 
     function panelColor(base: color, light: color, oled: color, tint: real): color {
         switch (SettingsService.panelFinish) {
@@ -254,7 +254,7 @@ QtObject {
     readonly property color cardBg: panelColor("#1a1d24", "#ffffff", "#0b0b0b", 0.055)
     readonly property color cardBorder: panelColor("#2a2f3a", "#cdd6e2", "#313131", 0.12)
     readonly property color controlBg: panelColor("#222630", "#dce5ef", "#191919", 0.065)
-    readonly property color controlHover: panelColor("#2c313d", "#cbd9ea", "#282828", 0.11)
+    readonly property color controlHover: Qt.tint(root.controlBg, Qt.alpha(root.panelAccent, 0.20))
 
     function luminance(c: color): real {
         return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
@@ -342,8 +342,6 @@ QtObject {
     Behavior on surface      { ColorAnimation { duration: root.paletteTransition } }
     Behavior on surfaceHover { ColorAnimation { duration: root.paletteTransition } }
     Behavior on border       { ColorAnimation { duration: root.paletteTransition } }
-    Behavior on text         { ColorAnimation { duration: root.paletteTransition } }
-    Behavior on paletteMuted { ColorAnimation { duration: root.paletteTransition } }
     Behavior on paletteAccent { ColorAnimation { duration: root.paletteTransition } }
     Behavior on paletteHover { ColorAnimation { duration: root.paletteTransition } }
     Behavior on accentText   { ColorAnimation { duration: root.paletteTransition } }
@@ -671,7 +669,7 @@ QtObject {
     // ── APPLICATION ─────────────────────────────────────────────────────────
 
     readonly property var tokens: [
-        "background", "surface", "surfaceHover", "border", "text", "textMuted",
+        "background", "surface", "surfaceHover", "border",
         "accent", "accentHover", "accentText", "red", "green", "yellow", "blue"
     ]
 
@@ -689,15 +687,8 @@ QtObject {
             root.paletteText = colors.text
         for (const token of root.tokens) {
             if (colors[token])
-                root[token === "textMuted" ? "paletteMuted" : token === "accent" ? "paletteAccent"
+                root[token === "accent" ? "paletteAccent"
                     : token === "accentHover" ? "paletteHover" : token] = colors[token]
-        }
-        // Shell windows (Island, Bar, Lock, Settings) are dark surfaces even
-        // when a light palette (e.g. Catppuccin Latte) is active for GTK/Qt
-        // apps, so keep shell text legible instead of applying dark ink.
-        if (colors.text && root.luminance(colors.text) < 0.45) {
-            root.text = "#f2f4f8"
-            root.paletteMuted = "#9ca3b0"
         }
         if (colors.accent) {
             const accentLum = root.luminance(colors.accent)

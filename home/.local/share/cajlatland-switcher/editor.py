@@ -2,6 +2,7 @@
 import configparser
 import json
 import os
+import re
 import subprocess
 import tempfile
 import tomllib
@@ -507,31 +508,16 @@ def detect_theme():
     except (OSError, ValueError):
         pass
 
-    pal = None
-    if active_id in PALETTES:
-        pal = dict(PALETTES[active_id])
-    elif active_id == "adaptive":
-        try:
-            dyn = json.loads(DYNAMIC_COLORS_JSON.read_text(encoding="utf-8"))
-            if isinstance(dyn, dict) and dyn.get("accent"):
-                accent = dyn["accent"]
-                pal = {
-                    "bg": _tint("#12141a", accent, 0.04),
-                    "card": _tint("#1a1d24", accent, 0.055),
-                    "border": _tint("#2a2f3a", accent, 0.12),
-                    "text": "#eef2f7",
-                    "muted": "#9aa3b2",
-                    "accent": accent,
-                    "accent_text": "#111318" if _luminance(accent) > 0.55 else "#ffffff",
-                    "red": dyn.get("red", "#ff5c5c"),
-                    "green": dyn.get("green", "#3dd68c"),
-                    "yellow": dyn.get("yellow", "#ffd166"),
-                }
-        except (OSError, ValueError):
-            pass
+    try:
+        dyn = json.loads(DYNAMIC_COLORS_JSON.read_text(encoding="utf-8"))
+        if not isinstance(dyn, dict) or not re.fullmatch(r"#[0-9a-fA-F]{6}", str(dyn.get("accent"))):
+            dyn = {}
+    except (OSError, ValueError):
+        dyn = {}
 
+    pal = dict(PALETTES[active_id]) if active_id in PALETTES else None
     if pal is None:
-        accent = "#10b981"
+        accent = dyn.get("accent") or "#10b981"
         pal = {
             "bg": _tint("#12141a", accent, 0.04),
             "card": _tint("#1a1d24", accent, 0.055),
@@ -540,14 +526,17 @@ def detect_theme():
             "muted": "#9aa3b2",
             "accent": accent,
             "accent_text": "#ffffff",
-            "red": "#ff5c5c",
-            "green": "#3dd68c",
-            "yellow": "#ffd166",
+            "red": dyn.get("red", "#ff5c5c"),
+            "green": dyn.get("green", "#3dd68c"),
+            "yellow": dyn.get("yellow", "#ffd166"),
         }
+
+    if dyn.get("accent"):
+        pal["accent"] = dyn["accent"]
+        pal["accent_text"] = dyn.get("accentText") or ("#111318" if _luminance(pal["accent"]) > 0.55 else "#ffffff")
 
     is_light = _luminance(pal["bg"]) > 0.5
     pal["control"] = "#e2e6ee" if is_light else _tint("#222630", pal["accent"], 0.07)
-    pal["control_hover"] = "#d5dbe6" if is_light else _tint("#2c313d", pal["accent"], 0.12)
     pal["header_bg"] = "#e6e9ef" if is_light else _tint("#0d0f14", pal["accent"], 0.03)
     try:
         settings = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
@@ -555,16 +544,17 @@ def detect_theme():
     except (OSError, ValueError):
         finish = None
     finishes = {
-        "light": ("#f4f6fb", "#e9eef6", "#ffffff", "#cdd6e2", "#dce5ef", "#cbd9ea"),
-        "graphite": ("#12141a", "#0d0f14", "#1a1d24", "#2a2f3a", "#222630", "#2c313d"),
-        "oled": ("#000000", "#000000", "#0b0b0b", "#313131", "#191919", "#282828"),
+        "light": ("#f4f6fb", "#e9eef6", "#ffffff", "#cdd6e2", "#dce5ef"),
+        "graphite": ("#12141a", "#0d0f14", "#1a1d24", "#2a2f3a", "#222630"),
+        "oled": ("#000000", "#000000", "#0b0b0b", "#313131", "#191919"),
     }
     if isinstance(finish, str) and finish in finishes:
-        keys = ("bg", "header_bg", "card", "border", "control", "control_hover")
+        keys = ("bg", "header_bg", "card", "border", "control")
         pal.update(zip(keys, finishes[finish]))
         is_light = finish == "light"
         pal["text"] = "#18202c" if is_light else "#eef2f7"
         pal["muted"] = "#505d70" if is_light else "#9aa3b2"
+    pal["control_hover"] = _tint(pal["control"], pal["accent"], 0.20)
     pal["is_light"] = is_light
     return pal
 

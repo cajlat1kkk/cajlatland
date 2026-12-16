@@ -365,8 +365,8 @@ FocusScope {
                         color: Theme.paperInk
                         clip: true
                         selectByMouse: true
-                        selectionColor: Theme.paperInk
-                        selectedTextColor: sheet.paper
+                        selectionColor: Theme.accent
+                        selectedTextColor: Theme.accentText
                         enabled: !sheet.archived
 
                         onTextEdited: NotesService.update(sheet.key, { title: heading.text })
@@ -431,8 +431,8 @@ FocusScope {
                         font.pixelSize: 21
                         color: Theme.paperInk
                         selectByMouse: true
-                        selectionColor: Theme.paperInk
-                        selectedTextColor: sheet.paper
+                        selectionColor: Theme.accent
+                        selectedTextColor: Theme.accentText
                         enabled: !sheet.archived
 
                         onTextChanged: {
