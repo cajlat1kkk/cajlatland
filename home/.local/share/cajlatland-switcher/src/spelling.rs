@@ -10,6 +10,7 @@ enum Edit {
     Swap,
     Replace(char, char),
 }
+
 fn edit(input: &[char], target: &[char]) -> Option<Edit> {
     let i = input.iter().zip(target).take_while(|(a, b)| a == b).count();
     match target.len() as isize - input.len() as isize {
@@ -32,7 +33,9 @@ fn edit(input: &[char], target: &[char]) -> Option<Edit> {
 static ERRORS: LazyLock<HashMap<Edit, u32>> = LazyLock::new(|| {
     let mut counts = HashMap::new();
     for line in include_str!("../dictionaries/typos.tsv").lines() {
-        let (a, b) = line.split_once('\t').unwrap();
+        let Some((a, b)) = line.split_once('\t') else {
+            continue;
+        };
         if let Some(key) = edit(
             &a.chars().collect::<Vec<_>>(),
             &b.chars().collect::<Vec<_>>(),
@@ -43,11 +46,15 @@ static ERRORS: LazyLock<HashMap<Edit, u32>> = LazyLock::new(|| {
     counts
 });
 
-pub fn known(word: &str) -> Option<&'static str> {
+static KNOWN_TYPOS: LazyLock<HashMap<&'static str, &'static str>> = LazyLock::new(|| {
     include_str!("../dictionaries/typos.tsv")
         .lines()
         .filter_map(|s| s.split_once('\t'))
-        .find_map(|(a, b)| (word == a).then_some(b))
+        .collect()
+});
+
+pub fn known(word: &str) -> Option<&'static str> {
+    KNOWN_TYPOS.get(word).copied()
 }
 
 pub fn predict(
@@ -61,7 +68,11 @@ pub fn predict(
     }
     let mut candidates = HashMap::new();
     for seed in seeds {
-        if let Some(op) = edit(&chars, &seed.chars().collect::<Vec<_>>()) {
+        let seed_chars: Vec<_> = seed.chars().collect();
+        if seed_chars.len().abs_diff(chars.len()) > 1 {
+            continue;
+        }
+        if let Some(op) = edit(&chars, &seed_chars) {
             candidates.insert(seed.clone(), op);
         }
     }
@@ -102,7 +113,7 @@ pub fn predict(
         .collect();
     ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
     let best = ranked.first()?;
-    if best.0 < 1.0 || ranked.get(1).is_some_and(|next| best.0 - next.0 < 1.1) {
+    if best.0 < 1.0 || ranked.get(1).is_some_and(|next| best.0 - next.0 < 1.2) {
         return None;
     }
     Some(best.1.clone())

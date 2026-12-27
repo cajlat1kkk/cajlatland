@@ -1,25 +1,5 @@
-// Columns correspond to the same physical key in XKB Latin layouts and ru (йцукен).
-#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
-pub enum LatinLayout {
-    #[default]
-    Us,
-    Fr,
-    De,
-    Es,
-}
-
-impl LatinLayout {
-    pub fn from_code(code: &str) -> Self {
-        match code.trim().to_ascii_lowercase().as_str() {
-            "fr" | "azerty" => Self::Fr,
-            "de" | "qwertz" => Self::De,
-            "es" => Self::Es,
-            _ => Self::Us,
-        }
-    }
-}
-
-const US_ROWS: [(&str, &str); 2] = [
+// Columns correspond to the same physical key in XKB us and ru (йцукен).
+const ROWS: [(&str, &str); 2] = [
     (
         "`qwertyuiop[]asdfghjkl;'zxcvbnm,./",
         "ёйцукенгшщзхъфывапролджэячсмитьбю.",
@@ -30,58 +10,72 @@ const US_ROWS: [(&str, &str); 2] = [
     ),
 ];
 
-const FR_ROWS: [(&str, &str); 2] = [
-    (
-        "²azertyuiop^$qsdfghjklmùwxcvbn,;:!",
-        "ёйцукенгшщзхъфывапролджэячсмитьбю.",
-    ),
-    (
-        "~AZERTYUIOP¨£QSDFGHJKLM%WXCVBN?./§",
-        "ЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,",
-    ),
-];
-
-const DE_ROWS: [(&str, &str); 2] = [
-    (
-        "^qwertzuiopü+asdfghjklöäyxcvbnm,.-",
-        "ёйцукенгшщзхъфывапролджэячсмитьбю.",
-    ),
-    (
-        "°QWERTZUIOPÜ*ASDFGHJKLÖÄYXCVBNM;:_",
-        "ЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,",
-    ),
-];
-
-const ES_ROWS: [(&str, &str); 2] = [
-    (
-        "ºqwertyuiop`+asdfghjklñ´zxcvbnm,.-",
-        "ёйцукенгшщзхъфывапролджэячсмитьбю.",
-    ),
-    (
-        "ªQWERTYUIOP^*ASDFGHJKLÑ¨ZXCVBNM;:_",
-        "ЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,",
-    ),
-];
-
-pub fn convert_with(word: &str, to_russian: bool, layout: LatinLayout) -> Option<String> {
-    let rows = match layout {
-        LatinLayout::Us => &US_ROWS,
-        LatinLayout::Fr => &FR_ROWS,
-        LatinLayout::De => &DE_ROWS,
-        LatinLayout::Es => &ES_ROWS,
-    };
-    word.chars()
-        .map(|c| {
-            rows.iter().find_map(|&(latin, ru)| {
-                let (from, to) = if to_russian { (latin, ru) } else { (ru, latin) };
-                from.chars()
-                    .zip(to.chars())
-                    .find_map(|(a, b)| (a == c).then_some(b))
-            })
-        })
-        .collect()
+pub fn convert(word: &str, to_russian: bool) -> Option<String> {
+    let mut out = String::with_capacity(word.len() * 2);
+    for c in word.chars() {
+        if c == '-' {
+            out.push('-');
+            continue;
+        }
+        let mapped = ROWS.iter().find_map(|&(en, ru)| {
+            let (from, to) = if to_russian { (en, ru) } else { (ru, en) };
+            from.chars()
+                .zip(to.chars())
+                .find_map(|(a, b)| (a == c).then_some(b))
+        })?;
+        out.push(mapped);
+    }
+    Some(out)
 }
 
-pub fn convert(word: &str, to_russian: bool) -> Option<String> {
-    convert_with(word, to_russian, LatinLayout::Us)
+#[inline]
+pub fn is_us_punct_letter(c: char) -> bool {
+    matches!(
+        c,
+        '`' | '~' | '[' | '{' | ']' | '}' | ';' | ':' | '\'' | '"' | ',' | '<' | '.' | '>'
+    )
+}
+
+#[inline]
+pub fn is_us_shifted_punct_letter(c: char) -> bool {
+    matches!(c, '~' | '{' | '}' | ':' | '"' | '<' | '>')
+}
+
+pub fn has_us_punct_letter(word: &str) -> bool {
+    word.chars().any(is_us_punct_letter)
+}
+
+#[inline]
+pub fn is_cyrillic_letter(c: char) -> bool {
+    matches!(c, 'а'..='я' | 'А'..='Я' | 'ё' | 'Ё')
+}
+
+/// Returns true iff `word` is all-lowercase or TitleCase (first char uppercase,
+/// all subsequent alphabetic characters lowercase). Rejects ALL-CAPS (len > 1)
+/// and internal uppercase (camelCase / PascalCase / mixed case).
+pub fn is_valid_case_shape(word: &str) -> bool {
+    let mut chars = word.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    let mut alpha_count = usize::from(first.is_alphabetic());
+    let upper_count = usize::from(first.is_uppercase());
+    for c in chars {
+        if c.is_alphabetic() {
+            alpha_count += 1;
+            if c.is_uppercase() {
+                return false;
+            }
+        }
+    }
+    if alpha_count == 0 {
+        return false;
+    }
+    // Single uppercase letter (e.g. "Я", "I") is valid TitleCase; 2+ letters all-caps is not.
+    if alpha_count > 1 && upper_count == alpha_count {
+        return false;
+    }
+    // Disallow non-alphabetic first char followed by anything that wasn't already checked
+    let _ = upper_count;
+    true
 }

@@ -151,3 +151,35 @@ done:
     g_object_unref(iface);
     return ok;
 }
+
+// Verify that the text immediately before the caret matches expected_utf8
+// byte-for-byte, then select that exact range so an IBus commit replaces it.
+gboolean select_trailing_text(const Focus *expected, const char *expected_utf8) {
+    if (!expected || !expected_utf8 || !*expected_utf8 ||
+        !g_utf8_validate(expected_utf8, -1, NULL))
+        return FALSE;
+    AtspiAccessible *field = focused_field(expected->pid);
+    if (!field)
+        return FALSE;
+    AtspiText *iface = atspi_accessible_get_text_iface(field);
+    g_object_unref(field);
+    if (!iface)
+        return FALSE;
+    gboolean ok = FALSE;
+    int end = atspi_text_get_caret_offset(iface, NULL);
+    glong chars = g_utf8_strlen(expected_utf8, -1);
+    g_autofree char *actual = NULL;
+    if (chars <= 0 || end < chars || atspi_text_get_n_selections(iface, NULL) != 0)
+        goto done;
+    int start = end - (int)chars;
+    actual = atspi_text_get_text(iface, start, end, NULL);
+    if (!actual || strcmp(actual, expected_utf8) != 0)
+        goto done;
+    if (!same_focus(expected, FALSE) || atspi_text_get_caret_offset(iface, NULL) != end ||
+        atspi_text_get_n_selections(iface, NULL) != 0)
+        goto done;
+    ok = atspi_text_add_selection(iface, start, end, NULL);
+done:
+    g_object_unref(iface);
+    return ok;
+}

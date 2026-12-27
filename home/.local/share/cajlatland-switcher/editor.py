@@ -1,8 +1,8 @@
-"""Controls for the Cajlatland Wayland input method."""
+"""Modern Libadwaita interface for Cajlatland Switcher."""
 import configparser
 import json
 import os
-import re
+import sqlite3
 import subprocess
 import tempfile
 import tomllib
@@ -11,22 +11,38 @@ from pathlib import Path
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gtk, GLib, Gdk, Gio
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 import excluded
 
-unit = "cajlatland-switcher.service"
-path = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "cajlatland-switcher" / "switcher.ini"
-DICT_FILE = path.parent / "dictionary.txt"
-SNIPPETS_FILE = path.parent / "snippets.json"
-LATIN_LAYOUTS = [("us", "US · QWERTY"), ("fr", "FR · AZERTY"), ("de", "DE · QWERTZ"), ("es", "ES · QWERTY")]
-SHELL_STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "quickshell"
-SETTINGS_JSON = SHELL_STATE_DIR / "settings.json"
-STATE_JSON = SHELL_STATE_DIR / "state.json"
-DYNAMIC_COLORS_JSON = SHELL_STATE_DIR / "dynamic-colors.json"
-
+UNIT = "cajlatland-switcher.service"
 REPO = "https://github.com/cajlat1kkk/cajlatland-switcher"
 CAJLATLAND_REPO = "https://github.com/cajlat1kkk/cajlatland"
+CONFIG_PATH = (
+    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    / "cajlatland-switcher"
+    / "switcher.ini"
+)
+STATE_DB = (
+    Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+    / "cajlatland-switcher"
+    / "exceptions.sqlite3"
+)
+SHELL_SETTINGS = (
+    Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+    / "quickshell"
+    / "settings.json"
+)
+ENGINE_BIN = (
+    Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    / "cajlatland-switcher"
+    / "build"
+    / "release"
+    / "cajlatland-switcher"
+)
+ICON_PATH = Path(__file__).with_name("integration") / "cajlatland-switcher.svg"
+
 try:
     with Path(__file__).with_name("Cargo.toml").open("rb") as manifest:
         VERSION = tomllib.load(manifest)["package"]["version"]
@@ -42,877 +58,738 @@ LANGUAGES = [
 ]
 SUPPORTED_LANGS = {code for code, _, _ in LANGUAGES}
 
-PALETTES = {
-    "catppuccin_mocha": {"bg": "#1e1e2e", "card": "#181825", "border": "#45475a", "text": "#cdd6f4", "muted": "#a6adc8", "accent": "#89b4fa", "accent_text": "#11111b", "red": "#f38ba8", "green": "#a6e3a1", "yellow": "#f9e2af"},
-    "catppuccin_latte": {"bg": "#eff1f5", "card": "#ffffff", "border": "#ccd0da", "text": "#4c4f69", "muted": "#6c6f85", "accent": "#1e66f5", "accent_text": "#eff1f5", "red": "#d20f39", "green": "#40a02b", "yellow": "#df8e1d"},
-    "tokyo_night": {"bg": "#1a1b26", "card": "#16161e", "border": "#292e42", "text": "#c0caf5", "muted": "#7982a9", "accent": "#7aa2f7", "accent_text": "#15161e", "red": "#f7768e", "green": "#9ece6a", "yellow": "#e0af68"},
-    "gruvbox_dark": {"bg": "#282828", "card": "#1d2021", "border": "#504945", "text": "#ebdbb2", "muted": "#a89984", "accent": "#d79921", "accent_text": "#282828", "red": "#fb4934", "green": "#b8bb26", "yellow": "#fabd2f"},
-    "nord": {"bg": "#2e3440", "card": "#242933", "border": "#434c5e", "text": "#eceff4", "muted": "#d8dee9", "accent": "#88c0d0", "accent_text": "#2e3440", "red": "#bf616a", "green": "#a3be8c", "yellow": "#ebcb8b"},
-    "rose_pine": {"bg": "#191724", "card": "#1f1d2e", "border": "#403d52", "text": "#e0def4", "muted": "#908caa", "accent": "#ebbcba", "accent_text": "#191724", "red": "#eb6f92", "green": "#31748f", "yellow": "#f6c177"},
-    "cyberpunk": {"bg": "#0d0f18", "card": "#141726", "border": "#2d3250", "text": "#e0f7fa", "muted": "#7fd8e8", "accent": "#ff007f", "accent_text": "#ffffff", "red": "#ff1744", "green": "#00e676", "yellow": "#ffea00"},
-    "bauhaus": {"bg": "#1a1a1a", "card": "#242424", "border": "#444444", "text": "#f5f5f5", "muted": "#a0a0a0", "accent": "#e52521", "accent_text": "#ffffff", "red": "#e52521", "green": "#2b82d9", "yellow": "#f5a623"},
-    "crimson": {"bg": "#120a0d", "card": "#1c1015", "border": "#4a2133", "text": "#f7e1ea", "muted": "#ad8394", "accent": "#e63946", "accent_text": "#ffffff", "red": "#e63946", "green": "#52b788", "yellow": "#ee9b00"},
-}
-
 STRINGS = {
     "en": {
-        "title": "Cajlatland Switcher",
-        "subtitle": "Automatic layout & typo correction",
-        "back_tip": "Back",
         "about_tip": "About",
-        "status_on": "Active",
-        "status_paused": "Paused",
-        "status_off": "Disabled",
-        "master_title": "Automatic correction",
-        "master_sub": "Runs locally in the background for Wayland and IBus text fields",
-        "tile_test": "Test input",
-        "tile_test_sub": "Try layout conversion and local typo correction",
-        "tile_settings": "Preferences",
-        "tile_settings_sub": "Correction rules, Shift gestures and app exclusions",
-        "gestures_title": "Shift gestures",
-        "g_single_key": "Shift",
-        "g_single_desc": "Switch the active keyboard layout",
-        "g_double_key": "Shift × 2",
-        "g_double_desc": "Convert the selected text or last typed word",
-        "g_chord_key": "LShift + RShift",
-        "g_chord_desc": "Pause or resume automatic correction",
-        "g_hold_key": "Hold Shift",
-        "g_hold_desc": "Capitalization and shortcuts work as usual",
-        "test_title": "Test input",
-        "test_hint": "Type «ghbdtn» in English layout and press Space — Switcher turns it into «привет». Typos like «teh» also fix to «the».",
+        "about_comments": "Offline layout auto-switching (US ↔ Cyrillic) and careful typo correction for Hyprland with a full wordform lexicon and n-gram model.",
+        "hero_sub": "Universal Hyprland input · US ↔ RU · 1.6M wordforms",
+        "status_on": "● Active",
+        "status_paused": "● Paused",
+        "status_off": "● Off",
+        "pause": "Pause",
+        "resume": "Resume",
+        "master_tip": "Enable or stop the service",
+        "toast_enabled": "Auto-switching enabled",
+        "toast_stopped": "Service stopped",
+        "toast_resumed": "Auto-switching resumed",
+        "toast_paused": "Auto-switching paused",
+        "toast_pause_err": "Could not update pause state",
+        "play_title": "Input test",
+        "play_sub": "Type a word in the wrong layout and press Space — or click a sample below.",
         "clear": "Clear",
-        "settings_title": "Preferences",
-        "opt_layout": "Fix keyboard layout",
-        "opt_layout_sub": "Convert words typed in the wrong RU/EN layout",
-        "opt_typos": "Fix typos using local model",
-        "opt_typos_sub": "Correct common misspellings and transposed letters offline",
-        "opt_single": "Single Shift — switch layout",
-        "opt_single_sub": "Tap Left or Right Shift alone to toggle RU/EN",
-        "opt_double": "Double Shift — convert text",
-        "opt_double_sub": "Tap Shift twice to convert the selection or previous word",
-        "opt_chord": "Both Shift keys — pause auto-switching",
-        "opt_chord_sub": "Temporarily suspend automatic replacement",
-        "exceptions_btn": "Excluded applications",
-        "exceptions_sub": "Manage apps where automatic correction is disabled",
-        "exceptions_title": "Excluded applications",
-        "exceptions_hint": "Search by app name or type a Hyprland window class to add a rule.",
-        "exceptions_search": "Search applications or window class",
-        "exceptions_note": "Enabled switches exclude the application from automatic correction.",
-        "exceptions_read_err": "Could not load the exclusion list.",
-        "exceptions_save_err": "Could not save the exclusion.",
-        "protected_tip": "Protected by built-in rule",
-        "exclude_tip": "Exclude {name}",
-        "about_title": "About",
-        "about_body_1": "Created by cajlat1kk as part of Cajlatland — a customizable Hyprland desktop for Arch Linux. Switcher runs entirely offline to fix keyboard layout mistakes and typos.",
-        "about_body_2": "Desktop configuration, installer scripts and build instructions are published in the Cajlatland repository.",
-        "link_switcher": "Switcher Repository",
-        "link_cajlatland": "Cajlatland Repository",
-        "link_github": "GitHub · @cajlat1kkk",
-        "link_vk": "VK · ilyshalaev",
-        "link_telegram": "Telegram · @IlyShalaev",
-        "latin_title": "Primary Latin layout",
-        "latin_sub": "Keyboard geometry mapped against Russian ЙЦУКЕН",
-        "dict_btn": "Personal dictionary & snippets",
-        "dict_sub": "Words never converted and custom text expansions",
-        "dict_title": "Dictionary & Snippets",
-        "dict_words_title": "Protected words",
-        "dict_word_ph": "Add a word to never convert",
-        "dict_snip_title": "Text snippets",
-        "dict_snip_trig_ph": "Trigger (e.g. :mail)",
-        "dict_snip_exp_ph": "Replacement text",
+        "gestures_title": "Controls and quick undo",
+        "g_switch_t": "Switch layout",
+        "g_switch_s": "Short tap without holding",
+        "g_double_t": "Undo or convert",
+        "g_double_s": "Undoes replacement, or converts the last word / selection",
+        "g_pause_t": "Pause auto-switching",
+        "g_pause_s": "Temporarily pauses automatic replacements",
+        "g_undo_t": "Undo + self-learning",
+        "g_undo_s": "1st undo ignores for session, 2nd ignores permanently",
+        "tab_overview": "Overview",
+        "tab_settings": "Settings",
+        "tab_exceptions": "Exceptions",
+        "corr_title": "Auto-correction",
+        "corr_desc": "The offline model checks both layouts when a word ends with Space.",
+        "gest_title": "Shift gestures",
+        "gest_desc": "Holding Shift for uppercase letters and shortcuts works normally.",
+        "opt_layout_t": "Fix keyboard layout",
+        "opt_layout_s": "US ↔ Cyrillic auto-switching with wordforms, n-grams and short-word lookback",
+        "opt_typos_t": "Fix typos",
+        "opt_typos_s": "Careful correction of obvious typos without breaking inflections or slang",
+        "opt_single_t": "Single Shift — switch layout",
+        "opt_single_s": "Instant layout toggle on a short tap",
+        "opt_double_t": "Double Shift — undo and convert",
+        "opt_double_s": "Undoes auto-replacement or converts the last word / selection",
+        "opt_chord_t": "Both Shifts — pause auto-switching",
+        "opt_chord_s": "Press left and right Shift together",
+        "learn_title": "Self-learning",
+        "learn_desc": "Undone words are stored locally as HMAC hashes (plain text is never saved).",
+        "learn_row": "Learned exceptions",
+        "reset": "Reset",
+        "learn_empty": "List is empty — undone words will appear here automatically",
+        "learn_counts": "Permanent words: {perm}  ·  Watching (1 undo): {pend}",
+        "reset_heading": "Reset learned exceptions?",
+        "reset_body": "All words learned after undoing auto-switching will be checked by the engine again.",
+        "cancel": "Cancel",
+        "toast_reset_ok": "Learned exceptions cleared",
+        "toast_reset_err": "Could not clear learning database",
+        "search_ph": "Search apps or type a Hyprland window class…",
+        "exc_count": "Excluded: {n}",
+        "exc_hint": "Turning a switch on disables auto-correction in that app. Changes apply immediately.",
+        "exc_read_err": "Could not read exclusion list",
+        "add_custom_t": "Add “{term}”",
+        "add_custom_s": "Custom Hyprland window class",
         "add": "Add",
-        "empty_dict": "No custom words yet.",
-        "empty_snip": "No snippets yet.",
+        "toast_added": "Added to exclusions: {val}",
+        "toast_add_err": "Could not save exclusion",
+        "running_badge": "Running",
+        "locked_tip": "Protected by built-in rule (terminal or password manager)",
+        "toast_save_err": "Could not save {name}",
     },
     "ru": {
-        "title": "Cajlatland Switcher",
-        "subtitle": "Автоисправление раскладки и опечаток",
-        "back_tip": "Назад",
         "about_tip": "О программе",
-        "status_on": "Включено",
-        "status_paused": "На паузе",
-        "status_off": "Выключено",
-        "master_title": "Автокоррекция",
-        "master_sub": "Локально исправляет текст в фоне в полях Wayland и IBus",
-        "tile_test": "Проверить ввод",
-        "tile_test_sub": "Протестировать смену раскладки и модель опечаток",
-        "tile_settings": "Настройки",
-        "tile_settings_sub": "Правила коррекции, жесты Shift и исключения",
-        "gestures_title": "Жесты клавишей Shift",
-        "g_single_key": "Shift",
-        "g_single_desc": "Переключить активную раскладку клавиатуры",
-        "g_double_key": "Shift × 2",
-        "g_double_desc": "Преобразовать выделенный текст или последнее слово",
-        "g_chord_key": "LShift + RShift",
-        "g_chord_desc": "Поставить автокоррекцию на паузу или возобновить",
-        "g_hold_key": "Удержать Shift",
-        "g_hold_desc": "Ввод заглавных букв и сочетаний как обычно",
-        "test_title": "Проверить ввод",
-        "test_hint": "В английской раскладке наберите «ghbdtn» и нажмите пробел — получится «привет». Опечатки вроде «teh» также исправляются на «the».",
+        "about_comments": "Локальное автопереключение раскладки (US ↔ ЙЦУКЕН) и осторожное исправление опечаток для Hyprland с полным словарём словоформ и n-граммами.",
+        "hero_sub": "Универсальный ввод Hyprland · US ↔ RU · 1,6 млн словоформ",
+        "status_on": "● Активен",
+        "status_paused": "● На паузе",
+        "status_off": "● Выключен",
+        "pause": "Пауза",
+        "resume": "Возобновить",
+        "master_tip": "Включить или остановить службу",
+        "toast_enabled": "Автопереключение включено",
+        "toast_stopped": "Служба остановлена",
+        "toast_resumed": "Автопереключение возобновлено",
+        "toast_paused": "Автопереключение на паузе",
+        "toast_pause_err": "Не удалось изменить состояние паузы",
+        "play_title": "Проверка ввода",
+        "play_sub": "Введите слово в чужой раскладке и нажмите Пробел — или кликните пример ниже.",
         "clear": "Очистить",
-        "settings_title": "Настройки",
-        "opt_layout": "Исправлять раскладку",
-        "opt_layout_sub": "Переводить слова, набранные в неверной раскладке RU/EN",
-        "opt_typos": "Исправлять опечатки по локальной модели",
-        "opt_typos_sub": "Исправление частых опечаток и перестановок букв офлайн",
-        "opt_single": "Один Shift — смена раскладки",
-        "opt_single_sub": "Короткое нажатие левого или правого Shift меняет раскладку",
-        "opt_double": "Двойной Shift — преобразование текста",
-        "opt_double_sub": "Два нажатия Shift конвертируют выделение или последнее слово",
-        "opt_chord": "Оба Shift — пауза автопереключения",
-        "opt_chord_sub": "Временно приостановить автоматическую замену",
-        "exceptions_btn": "Приложения-исключения",
-        "exceptions_sub": "Программы, в которых автокоррекция отключена",
-        "exceptions_title": "Приложения-исключения",
-        "exceptions_hint": "Найдите приложение по названию или введите класс окна Hyprland.",
-        "exceptions_search": "Поиск приложений или класса окна",
-        "exceptions_note": "Включённый переключатель исключает приложение из коррекции.",
-        "exceptions_read_err": "Не удалось прочитать список исключений.",
-        "exceptions_save_err": "Не удалось сохранить исключение.",
-        "protected_tip": "Защищено встроенным правилом",
-        "exclude_tip": "Исключить {name}",
-        "about_title": "О программе",
-        "about_body_1": "Автор — cajlat1kk. Switcher входит в состав Cajlatland — настраиваемого окружения Hyprland для Arch Linux, и полностью локально исправляет раскладку и опечатки.",
-        "about_body_2": "Конфигурация рабочего стола, скрипты установки и инструкции по сборке опубликованы в репозитории Cajlatland.",
-        "link_switcher": "Репозиторий Switcher",
-        "link_cajlatland": "Репозиторий Cajlatland",
-        "link_github": "GitHub · @cajlat1kkk",
-        "link_vk": "VK · ilyshalaev",
-        "link_telegram": "Telegram · @IlyShalaev",
-        "latin_title": "Основная латинская раскладка",
-        "latin_sub": "Физическая раскладка, сопоставляемая с русской ЙЦУКЕН",
-        "dict_btn": "Личный словарь и сниппеты",
-        "dict_sub": "Слова-исключения и быстрые текстовые автозамены",
-        "dict_title": "Словарь и сниппеты",
-        "dict_words_title": "Защищённые слова",
-        "dict_word_ph": "Добавить слово, которое не нужно исправлять",
-        "dict_snip_title": "Текстовые сниппеты",
-        "dict_snip_trig_ph": "Триггер (напр. :mail)",
-        "dict_snip_exp_ph": "Текст замены",
+        "gestures_title": "Управление и быстрая отмена",
+        "g_switch_t": "Сменить раскладку",
+        "g_switch_s": "Короткое нажатие без удержания",
+        "g_double_t": "Откат или перевод",
+        "g_double_s": "Отменяет замену, либо переводит слово / выделение",
+        "g_pause_t": "Пауза автопереключения",
+        "g_pause_s": "Временно отключает автоматическую замену",
+        "g_undo_t": "Отмена + самообучение",
+        "g_undo_s": "1-я отмена — на сессию, 2-я — навсегда в исключения",
+        "tab_overview": "Обзор",
+        "tab_settings": "Настройки",
+        "tab_exceptions": "Исключения",
+        "corr_title": "Автокоррекция",
+        "corr_desc": "Локальная модель проверяет обе раскладки по завершению слова пробелом.",
+        "gest_title": "Жесты Shift",
+        "gest_desc": "Обычное удержание Shift для заглавных букв и сочетаний клавиш не меняется.",
+        "opt_layout_t": "Исправлять раскладку",
+        "opt_layout_s": "Автопереключение US ↔ ЙЦУКЕН со словоформами, n-граммами и откатом коротких слов",
+        "opt_typos_t": "Исправлять опечатки",
+        "opt_typos_s": "Осторожная коррекция очевидных опечаток без порчи падежей и сленга",
+        "opt_single_t": "Один Shift — смена раскладки",
+        "opt_single_s": "Мгновенное переключение раскладки коротким нажатием",
+        "opt_double_t": "Двойной Shift — откат и перевод",
+        "opt_double_s": "Отменяет автозамену или переводит последнее слово / выделенный текст",
+        "opt_chord_t": "Оба Shift — пауза автопереключения",
+        "opt_chord_s": "Одновременное нажатие левого и правого Shift",
+        "learn_title": "Самообучение",
+        "learn_desc": "Отменённые слова хранятся локально в виде HMAC-хешей (открытый текст не сохраняется).",
+        "learn_row": "Запомненные исключения",
+        "reset": "Сбросить",
+        "learn_empty": "Список пуст — отменённые слова появятся здесь автоматически",
+        "learn_counts": "Постоянных слов: {perm}  ·  Наблюдается (1 отмена): {pend}",
+        "reset_heading": "Сбросить обученные исключения?",
+        "reset_body": "Все слова, запомненные после отмен автопереключения, снова начнут проверяться движком.",
+        "cancel": "Отмена",
+        "toast_reset_ok": "Обученные исключения сброшены",
+        "toast_reset_err": "Не удалось очистить базу обучения",
+        "search_ph": "Поиск приложения или ввод класса окна Hyprland…",
+        "exc_count": "Исключено: {n}",
+        "exc_hint": "Включённый переключатель отключает автокоррекцию в приложении. Изменения применяются сразу.",
+        "exc_read_err": "Не удалось прочитать список исключений",
+        "add_custom_t": "Добавить «{term}»",
+        "add_custom_s": "Пользовательский класс окна Hyprland",
         "add": "Добавить",
-        "empty_dict": "Своих слов пока нет.",
-        "empty_snip": "Сниппетов пока нет.",
+        "toast_added": "Добавлено в исключения: {val}",
+        "toast_add_err": "Не удалось сохранить исключение",
+        "running_badge": "Открыто",
+        "locked_tip": "Защищено системным правилом (терминал или менеджер паролей)",
+        "toast_save_err": "Не удалось сохранить {name}",
     },
     "fr": {
-        "title": "Cajlatland Switcher",
-        "subtitle": "Correction automatique de disposition et de fautes de frappe",
-        "back_tip": "Retour",
         "about_tip": "À propos",
-        "status_on": "Activé",
-        "status_paused": "En pause",
-        "status_off": "Désactivé",
-        "master_title": "Correction automatique",
-        "master_sub": "Fonctionne localement en arrière-plan pour Wayland et IBus",
-        "tile_test": "Tester la saisie",
-        "tile_test_sub": "Essayer la conversion de disposition et le modèle local",
-        "tile_settings": "Préférences",
-        "tile_settings_sub": "Règles de correction, gestes Maj et exceptions",
-        "gestures_title": "Gestes avec Maj",
-        "g_single_key": "Shift",
-        "g_single_desc": "Changer la disposition active du clavier",
-        "g_double_key": "Shift × 2",
-        "g_double_desc": "Convertir la sélection ou le dernier mot saisi",
-        "g_chord_key": "LShift + RShift",
-        "g_chord_desc": "Mettre en pause ou reprendre la correction automatique",
-        "g_hold_key": "Maintenir Shift",
-        "g_hold_desc": "Majuscules et raccourcis fonctionnent normalement",
-        "test_title": "Tester la saisie",
-        "test_hint": "Tapez « ghbdtn » en disposition anglaise puis Espace — il devient « привет ». Les fautes comme « teh » deviennent « the ».",
+        "about_comments": "Changement automatique hors ligne (US ↔ Cyrillique) et correction prudente des fautes de frappe pour Hyprland avec lexique complet et n-grammes.",
+        "hero_sub": "Saisie universelle Hyprland · US ↔ RU · 1,6 M formes",
+        "status_on": "● Actif",
+        "status_paused": "● En pause",
+        "status_off": "● Désactivé",
+        "pause": "Pause",
+        "resume": "Reprendre",
+        "master_tip": "Activer ou arrêter le service",
+        "toast_enabled": "Changement automatique activé",
+        "toast_stopped": "Service arrêté",
+        "toast_resumed": "Changement automatique repris",
+        "toast_paused": "Changement automatique en pause",
+        "toast_pause_err": "Impossible de modifier l'état de pause",
+        "play_title": "Test de saisie",
+        "play_sub": "Tapez un mot dans la mauvaise disposition puis Espace — ou cliquez sur un exemple.",
         "clear": "Effacer",
-        "settings_title": "Préférences",
-        "opt_layout": "Corriger la disposition",
-        "opt_layout_sub": "Convertir les mots saisis dans la mauvaise disposition RU/EN",
-        "opt_typos": "Corriger les fautes via le modèle local",
-        "opt_typos_sub": "Corriger hors ligne les fautes courantes et inversions de lettres",
-        "opt_single": "Maj simple — changer de disposition",
-        "opt_single_sub": "Un appui court sur Maj gauche ou droite bascule la disposition",
-        "opt_double": "Double Maj — convertir le texte",
-        "opt_double_sub": "Deux appuis sur Maj convertissent la sélection ou le dernier mot",
-        "opt_chord": "Les deux Maj — suspendre l'auto-bascule",
-        "opt_chord_sub": "Mettre temporairement en pause le remplacement automatique",
-        "exceptions_btn": "Applications exclues",
-        "exceptions_sub": "Gérer les applications ignorées par la correction",
-        "exceptions_title": "Applications exclues",
-        "exceptions_hint": "Recherchez une application ou saisissez une classe de fenêtre Hyprland.",
-        "exceptions_search": "Rechercher une application ou classe",
-        "exceptions_note": "Un interrupteur activé exclut l'application de la correction.",
-        "exceptions_read_err": "Impossible de lire la liste des exclusions.",
-        "exceptions_save_err": "Impossible d'enregistrer l'exclusion.",
-        "protected_tip": "Protégé par une règle intégrée",
-        "exclude_tip": "Exclure {name}",
-        "about_title": "À propos",
-        "about_body_1": "Créé par cajlat1kk dans le cadre de Cajlatland — un bureau Hyprland personnalisable pour Arch Linux. Switcher fonctionne entièrement hors ligne pour corriger disposition et fautes de frappe.",
-        "about_body_2": "La configuration du bureau, les scripts d'installation et la documentation sont disponibles sur le dépôt Cajlatland.",
-        "link_switcher": "Dépôt Switcher",
-        "link_cajlatland": "Dépôt Cajlatland",
-        "link_github": "GitHub · @cajlat1kkk",
-        "link_vk": "VK · ilyshalaev",
-        "link_telegram": "Telegram · @IlyShalaev",
-        "latin_title": "Disposition latine principale",
-        "latin_sub": "Géométrie de clavier associée au russe ЙЦУКЕН",
-        "dict_btn": "Dictionnaire personnel et raccourcis",
-        "dict_sub": "Mots protégés et expansions de texte personnalisées",
-        "dict_title": "Dictionnaire et raccourcis",
-        "dict_words_title": "Mots protégés",
-        "dict_word_ph": "Ajouter un mot à ne jamais convertir",
-        "dict_snip_title": "Raccourcis de texte",
-        "dict_snip_trig_ph": "Déclencheur (ex. :mail)",
-        "dict_snip_exp_ph": "Texte de remplacement",
+        "gestures_title": "Contrôles et annulation rapide",
+        "g_switch_t": "Changer de disposition",
+        "g_switch_s": "Appui court sans maintenir",
+        "g_double_t": "Annuler ou convertir",
+        "g_double_s": "Annule le remplacement ou convertit le dernier mot / la sélection",
+        "g_pause_t": "Mettre en pause",
+        "g_pause_s": "Suspend temporairement le remplacement automatique",
+        "g_undo_t": "Annulation + apprentissage",
+        "g_undo_s": "1re annulation : session ; 2e : ignoré définitivement",
+        "tab_overview": "Aperçu",
+        "tab_settings": "Paramètres",
+        "tab_exceptions": "Exceptions",
+        "corr_title": "Correction automatique",
+        "corr_desc": "Le modèle hors ligne vérifie les deux dispositions dès qu'un mot se termine par Espace.",
+        "gest_title": "Gestes Maj",
+        "gest_desc": "Maintenir Maj pour les majuscules et raccourcis reste inchangé.",
+        "opt_layout_t": "Corriger la disposition",
+        "opt_layout_s": "Conversion US ↔ Cyrillique avec formes fléchies, n-grammes et retour sur mots courts",
+        "opt_typos_t": "Corriger les fautes de frappe",
+        "opt_typos_s": "Correction prudente des fautes évidentes sans casser les flexions ni l'argot",
+        "opt_single_t": "Un Maj — changer de disposition",
+        "opt_single_s": "Basculement instantané sur un appui court",
+        "opt_double_t": "Double Maj — annuler et convertir",
+        "opt_double_s": "Annule le remplacement ou convertit le dernier mot / la sélection",
+        "opt_chord_t": "Deux Maj — mettre en pause",
+        "opt_chord_s": "Appui simultané sur Maj gauche et Maj droit",
+        "learn_title": "Auto-apprentissage",
+        "learn_desc": "Les mots annulés sont enregistrés localement en empreintes HMAC (aucun texte en clair).",
+        "learn_row": "Exceptions apprises",
+        "reset": "Réinitialiser",
+        "learn_empty": "Liste vide — les mots annulés apparaîtront ici automatiquement",
+        "learn_counts": "Mots permanents : {perm}  ·  En observation (1 annulation) : {pend}",
+        "reset_heading": "Réinitialiser les exceptions apprises ?",
+        "reset_body": "Tous les mots mémorisés après annulation seront de nouveau vérifiés par le moteur.",
+        "cancel": "Annuler",
+        "toast_reset_ok": "Exceptions apprises effacées",
+        "toast_reset_err": "Impossible de vider la base d'apprentissage",
+        "search_ph": "Rechercher une application ou une classe Hyprland…",
+        "exc_count": "Exclues : {n}",
+        "exc_hint": "Activer un interrupteur désactive la correction dans cette application. Effet immédiat.",
+        "exc_read_err": "Impossible de lire la liste d'exclusions",
+        "add_custom_t": "Ajouter « {term} »",
+        "add_custom_s": "Classe de fenêtre Hyprland personnalisée",
         "add": "Ajouter",
-        "empty_dict": "Aucun mot personnalisé.",
-        "empty_snip": "Aucun raccourci.",
+        "toast_added": "Ajouté aux exclusions : {val}",
+        "toast_add_err": "Impossible d'enregistrer l'exclusion",
+        "running_badge": "Ouvert",
+        "locked_tip": "Protégé par règle système (terminal ou gestionnaire de mots de passe)",
+        "toast_save_err": "Impossible d'enregistrer {name}",
     },
     "de": {
-        "title": "Cajlatland Switcher",
-        "subtitle": "Automatische Layout- und Tippfehlerkorrektur",
-        "back_tip": "Zurück",
         "about_tip": "Über",
-        "status_on": "Aktiv",
-        "status_paused": "Pausiert",
-        "status_off": "Deaktiviert",
-        "master_title": "Autokorrektur",
-        "master_sub": "Läuft lokal im Hintergrund für Wayland- und IBus-Textfelder",
-        "tile_test": "Eingabe testen",
-        "tile_test_sub": "Layout-Umwandlung und lokales Tippfehlermodell testen",
-        "tile_settings": "Einstellungen",
-        "tile_settings_sub": "Korrekturregeln, Umschalttasten-Gesten und Ausnahmen",
-        "gestures_title": "Umschalttasten-Gesten",
-        "g_single_key": "Shift",
-        "g_single_desc": "Aktives Tastaturlayout wechseln",
-        "g_double_key": "Shift × 2",
-        "g_double_desc": "Markierten Text oder letztes Wort umwandeln",
-        "g_chord_key": "LShift + RShift",
-        "g_chord_desc": "Automatische Korrektur pausieren oder fortsetzen",
-        "g_hold_key": "Shift halten",
-        "g_hold_desc": "Großschreibung und Tastenkürzel wie gewohnt nutzen",
-        "test_title": "Eingabe testen",
-        "test_hint": "Tippen Sie «ghbdtn» im englischen Layout und drücken Sie die Leertaste — daraus wird «привет». Tippfehler wie «teh» werden zu «the».",
+        "about_comments": "Lokaler automatischer Layoutwechsel (US ↔ Kyrillisch) und behutsame Tippfehlerkorrektur für Hyprland mit Wortformen-Lexikon und N-Grammen.",
+        "hero_sub": "Universelle Hyprland-Eingabe · US ↔ RU · 1,6 Mio. Wortformen",
+        "status_on": "● Aktiv",
+        "status_paused": "● Pausiert",
+        "status_off": "● Aus",
+        "pause": "Pause",
+        "resume": "Fortsetzen",
+        "master_tip": "Dienst aktivieren oder stoppen",
+        "toast_enabled": "Automatisches Umschalten aktiviert",
+        "toast_stopped": "Dienst gestoppt",
+        "toast_resumed": "Automatisches Umschalten fortgesetzt",
+        "toast_paused": "Automatisches Umschalten pausiert",
+        "toast_pause_err": "Pausenstatus konnte nicht geändert werden",
+        "play_title": "Eingabetest",
+        "play_sub": "Tippe ein Wort im falschen Layout und drücke die Leertaste — oder wähle ein Beispiel.",
         "clear": "Leeren",
-        "settings_title": "Einstellungen",
-        "opt_layout": "Tastaturlayout korrigieren",
-        "opt_layout_sub": "Wörter im falschen RU/EN-Layout automatisch umwandeln",
-        "opt_typos": "Tippfehler mit lokalem Modell korrigieren",
-        "opt_typos_sub": "Häufige Tippfehler und Buchstabendreher offline beheben",
-        "opt_single": "Einfaches Shift — Layout wechseln",
-        "opt_single_sub": "Kurzes Tippen auf linkes oder rechtes Shift wechselt das Layout",
-        "opt_double": "Doppeltes Shift — Text umwandeln",
-        "opt_double_sub": "Zweimal Shift wandelt die Auswahl oder das letzte Wort um",
-        "opt_chord": "Beide Shift-Tasten — Autokorrektur pausieren",
-        "opt_chord_sub": "Automatische Ersetzung vorübergehend aussetzen",
-        "exceptions_btn": "Ausgeschlossene Apps",
-        "exceptions_sub": "Programme verwalten, in denen die Korrektur deaktiviert ist",
-        "exceptions_title": "Ausgeschlossene Apps",
-        "exceptions_hint": "Nach App-Namen suchen oder eine Hyprland-Fensterklasse eingeben.",
-        "exceptions_search": "Apps oder Fensterklasse suchen",
-        "exceptions_note": "Ein aktivierter Schalter schließt die App von der Korrektur aus.",
-        "exceptions_read_err": "Ausnahmeliste konnte nicht gelesen werden.",
-        "exceptions_save_err": "Ausnahme konnte nicht gespeichert werden.",
-        "protected_tip": "Durch integrierte Regel geschützt",
-        "exclude_tip": "{name} ausschließen",
-        "about_title": "Über",
-        "about_body_1": "Entwickelt von cajlat1kk als Teil von Cajlatland — einer anpassbaren Hyprland-Umgebung für Arch Linux. Switcher arbeitet vollständig lokal zur Korrektur von Layout und Tippfehlern.",
-        "about_body_2": "Desktop-Konfiguration, Installationsskripte und Bauanleitungen sind im Cajlatland-Repository veröffentlicht.",
-        "link_switcher": "Switcher-Repository",
-        "link_cajlatland": "Cajlatland-Repository",
-        "link_github": "GitHub · @cajlat1kkk",
-        "link_vk": "VK · ilyshalaev",
-        "link_telegram": "Telegram · @IlyShalaev",
-        "latin_title": "Primäres lateinisches Layout",
-        "latin_sub": "Tastaturgeometrie passend zu Russisch ЙЦУКЕН",
-        "dict_btn": "Persönliches Wörterbuch & Snippets",
-        "dict_sub": "Geschützte Wörter und eigene Textersetzungen",
-        "dict_title": "Wörterbuch & Snippets",
-        "dict_words_title": "Geschützte Wörter",
-        "dict_word_ph": "Wort hinzufügen, das nie umgewandelt wird",
-        "dict_snip_title": "Text-Snippets",
-        "dict_snip_trig_ph": "Auslöser (z. B. :mail)",
-        "dict_snip_exp_ph": "Ersetzungstext",
+        "gestures_title": "Steuerung und schnelles Rückgängigmachen",
+        "g_switch_t": "Layout wechseln",
+        "g_switch_s": "Kurzer Tipp ohne Halten",
+        "g_double_t": "Rückgängig oder umwandeln",
+        "g_double_s": "Macht Ersetzung rückgängig oder wandelt das letzte Wort / die Auswahl um",
+        "g_pause_t": "Automatik pausieren",
+        "g_pause_s": "Pausiert automatische Ersetzungen vorübergehend",
+        "g_undo_t": "Rückgängig + Lernen",
+        "g_undo_s": "1. Rückgängig: Sitzung · 2. Rückgängig: dauerhaft ignoriert",
+        "tab_overview": "Übersicht",
+        "tab_settings": "Einstellungen",
+        "tab_exceptions": "Ausnahmen",
+        "corr_title": "Autokorrektur",
+        "corr_desc": "Das Offline-Modell prüft beide Layouts, sobald ein Wort mit der Leertaste endet.",
+        "gest_title": "Umschalttasten-Gesten",
+        "gest_desc": "Halten der Umschalttaste für Großbuchstaben und Kürzel bleibt unverändert.",
+        "opt_layout_t": "Tastaturlayout korrigieren",
+        "opt_layout_s": "US ↔ Kyrillisch mit Wortformen, N-Grammen und Kurzwort-Rückblick",
+        "opt_typos_t": "Tippfehler korrigieren",
+        "opt_typos_s": "Behutsame Korrektur eindeutiger Tippfehler ohne Beugungen oder Slang zu zerstören",
+        "opt_single_t": "Einmal Umschalt — Layout wechseln",
+        "opt_single_s": "Sofortiger Layoutwechsel durch kurzes Antippen",
+        "opt_double_t": "Doppel-Umschalt — rückgängig & umwandeln",
+        "opt_double_s": "Macht Ersetzung rückgängig oder wandelt das letzte Wort / die Auswahl um",
+        "opt_chord_t": "Beide Umschalt — Automatik pausieren",
+        "opt_chord_s": "Linke und rechte Umschalttaste gleichzeitig drücken",
+        "learn_title": "Selbstlernen",
+        "learn_desc": "Rückgängig gemachte Wörter werden lokal als HMAC-Hashes gespeichert (kein Klartext).",
+        "learn_row": "Gelernte Ausnahmen",
+        "reset": "Zurücksetzen",
+        "learn_empty": "Liste ist leer — rückgängig gemachte Wörter erscheinen hier automatisch",
+        "learn_counts": "Dauerhafte Wörter: {perm}  ·  Beobachtet (1× rückgängig): {pend}",
+        "reset_heading": "Gelernte Ausnahmen zurücksetzen?",
+        "reset_body": "Alle nach dem Rückgängigmachen gelernten Wörter werden wieder geprüft.",
+        "cancel": "Abbrechen",
+        "toast_reset_ok": "Gelernte Ausnahmen gelöscht",
+        "toast_reset_err": "Lerndatenbank konnte nicht geleert werden",
+        "search_ph": "App suchen oder Hyprland-Fensterklasse eingeben…",
+        "exc_count": "Ausgenommen: {n}",
+        "exc_hint": "Ein aktivierter Schalter deaktiviert die Autokorrektur in dieser App sofort.",
+        "exc_read_err": "Ausnahmeliste konnte nicht gelesen werden",
+        "add_custom_t": "„{term}“ hinzufügen",
+        "add_custom_s": "Benutzerdefinierte Hyprland-Fensterklasse",
         "add": "Hinzufügen",
-        "empty_dict": "Noch keine eigenen Wörter.",
-        "empty_snip": "Noch keine Snippets.",
+        "toast_added": "Zu Ausnahmen hinzugefügt: {val}",
+        "toast_add_err": "Ausnahme konnte nicht gespeichert werden",
+        "running_badge": "Läuft",
+        "locked_tip": "Durch Systemregel geschützt (Terminal oder Passwortmanager)",
+        "toast_save_err": "{name} konnte nicht gespeichert werden",
     },
     "es": {
-        "title": "Cajlatland Switcher",
-        "subtitle": "Corrección automática de distribución y erratas",
-        "back_tip": "Atrás",
         "about_tip": "Acerca de",
-        "status_on": "Activado",
-        "status_paused": "En pausa",
-        "status_off": "Desactivado",
-        "master_title": "Corrección automática",
-        "master_sub": "Se ejecuta localmente en segundo plano para Wayland e IBus",
-        "tile_test": "Probar entrada",
-        "tile_test_sub": "Probar el cambio de distribución y el modelo local",
-        "tile_settings": "Preferencias",
-        "tile_settings_sub": "Reglas de corrección, gestos con Shift y excepciones",
-        "gestures_title": "Gestos con Shift",
-        "g_single_key": "Shift",
-        "g_single_desc": "Cambiar la distribución activa del teclado",
-        "g_double_key": "Shift × 2",
-        "g_double_desc": "Convertir el texto seleccionado o la última palabra",
-        "g_chord_key": "LShift + RShift",
-        "g_chord_desc": "Pausar o reanudar la corrección automática",
-        "g_hold_key": "Mantener Shift",
-        "g_hold_desc": "Las mayúsculas y los atajos funcionan como siempre",
-        "test_title": "Probar entrada",
-        "test_hint": "Escribe «ghbdtn» en distribución inglesa y pulsa Espacio — se convertirá en «привет». Erratas como «teh» se corrigen a «the».",
+        "about_comments": "Cambio automático sin conexión (US ↔ Cirílico) y corrección cuidadosa de erratas para Hyprland con léxico completo y modelo de n-gramas.",
+        "hero_sub": "Entrada universal Hyprland · US ↔ RU · 1,6 M formas",
+        "status_on": "● Activo",
+        "status_paused": "● En pausa",
+        "status_off": "● Desactivado",
+        "pause": "Pausa",
+        "resume": "Reanudar",
+        "master_tip": "Activar o detener el servicio",
+        "toast_enabled": "Cambio automático activado",
+        "toast_stopped": "Servicio detenido",
+        "toast_resumed": "Cambio automático reanudado",
+        "toast_paused": "Cambio automático en pausa",
+        "toast_pause_err": "No se pudo cambiar el estado de pausa",
+        "play_title": "Prueba de entrada",
+        "play_sub": "Escribe una palabra con la distribución equivocada y pulsa Espacio — o elige un ejemplo.",
         "clear": "Limpiar",
-        "settings_title": "Preferencias",
-        "opt_layout": "Corregir distribución",
-        "opt_layout_sub": "Convertir palabras escritas en la distribución RU/EN incorrecta",
-        "opt_typos": "Corregir erratas con el modelo local",
-        "opt_typos_sub": "Corregir sin conexión errores frecuentes e inversiones de letras",
-        "opt_single": "Un Shift — cambiar distribución",
-        "opt_single_sub": "Un toque en Shift izquierdo o derecho cambia la distribución",
-        "opt_double": "Doble Shift — convertir texto",
-        "opt_double_sub": "Pulsa Shift dos veces para convertir la selección o última palabra",
-        "opt_chord": "Ambos Shift — pausar autocorrección",
-        "opt_chord_sub": "Suspender temporalmente el reemplazo automático",
-        "exceptions_btn": "Aplicaciones excluidas",
-        "exceptions_sub": "Gestionar aplicaciones donde la corrección está desactivada",
-        "exceptions_title": "Aplicaciones excluidas",
-        "exceptions_hint": "Busca una aplicación por nombre o escribe una clase de ventana de Hyprland.",
-        "exceptions_search": "Buscar aplicaciones o clase de ventana",
-        "exceptions_note": "Un interruptor activado excluye la aplicación de la corrección.",
-        "exceptions_read_err": "No se pudo leer la lista de excepciones.",
-        "exceptions_save_err": "No se pudo guardar la excepción.",
-        "protected_tip": "Protegida por una regla integrada",
-        "exclude_tip": "Excluir {name}",
-        "about_title": "Acerca de",
-        "about_body_1": "Creado por cajlat1kk como parte de Cajlatland — un escritorio Hyprland personalizable para Arch Linux. Switcher funciona sin conexión para corregir distribución y erratas.",
-        "about_body_2": "La configuración del escritorio, los scripts de instalación y las instrucciones de compilación están publicados en el repositorio de Cajlatland.",
-        "link_switcher": "Repositorio de Switcher",
-        "link_cajlatland": "Repositorio de Cajlatland",
-        "link_github": "GitHub · @cajlat1kkk",
-        "link_vk": "VK · ilyshalaev",
-        "link_telegram": "Telegram · @IlyShalaev",
-        "latin_title": "Distribución latina principal",
-        "latin_sub": "Geometría de teclado asociada al ruso ЙЦУКЕН",
-        "dict_btn": "Diccionario personal y fragmentos",
-        "dict_sub": "Palabras protegidas y expansiones de texto",
-        "dict_title": "Diccionario y fragmentos",
-        "dict_words_title": "Palabras protegidas",
-        "dict_word_ph": "Añadir una palabra que no se debe convertir",
-        "dict_snip_title": "Fragmentos de texto",
-        "dict_snip_trig_ph": "Atajo (p. ej. :mail)",
-        "dict_snip_exp_ph": "Texto de reemplazo",
+        "gestures_title": "Controles y deshacer rápido",
+        "g_switch_t": "Cambiar distribución",
+        "g_switch_s": "Toque corto sin mantener pulsado",
+        "g_double_t": "Deshacer o convertir",
+        "g_double_s": "Deshace el reemplazo o convierte la última palabra / selección",
+        "g_pause_t": "Pausar cambio automático",
+        "g_pause_s": "Pausa temporalmente las sustituciones automáticas",
+        "g_undo_t": "Deshacer + aprendizaje",
+        "g_undo_s": "1.er deshacer: sesión · 2.º: ignorado permanentemente",
+        "tab_overview": "Resumen",
+        "tab_settings": "Ajustes",
+        "tab_exceptions": "Excepciones",
+        "corr_title": "Autocorrección",
+        "corr_desc": "El modelo local comprueba ambas distribuciones al terminar una palabra con Espacio.",
+        "gest_title": "Gestos con Mayús",
+        "gest_desc": "Mantener Mayús para mayúsculas y atajos sigue funcionando igual.",
+        "opt_layout_t": "Corregir distribución",
+        "opt_layout_s": "Cambio US ↔ Cirílico con formas flexivas, n-gramas y revisión de palabras cortas",
+        "opt_typos_t": "Corregir erratas",
+        "opt_typos_s": "Corrección cuidadosa de erratas obvias sin alterar flexiones ni jerga",
+        "opt_single_t": "Un Mayús — cambiar distribución",
+        "opt_single_s": "Cambio instantáneo con un toque corto",
+        "opt_double_t": "Doble Mayús — deshacer y convertir",
+        "opt_double_s": "Deshace la sustitución o convierte la última palabra / selección",
+        "opt_chord_t": "Ambos Mayús — pausar cambio automático",
+        "opt_chord_s": "Pulsar Mayús izquierdo y derecho a la vez",
+        "learn_title": "Autoaprendizaje",
+        "learn_desc": "Las palabras deshechas se guardan localmente como hashes HMAC (nunca texto plano).",
+        "learn_row": "Excepciones aprendidas",
+        "reset": "Restablecer",
+        "learn_empty": "Lista vacía — las palabras deshechas aparecerán aquí automáticamente",
+        "learn_counts": "Palabras permanentes: {perm}  ·  En observación (1 deshacer): {pend}",
+        "reset_heading": "¿Restablecer las excepciones aprendidas?",
+        "reset_body": "Todas las palabras aprendidas tras deshacer volverán a comprobarse.",
+        "cancel": "Cancelar",
+        "toast_reset_ok": "Excepciones aprendidas borradas",
+        "toast_reset_err": "No se pudo limpiar la base de aprendizaje",
+        "search_ph": "Buscar aplicación o escribir clase de ventana Hyprland…",
+        "exc_count": "Excluidas: {n}",
+        "exc_hint": "Activar el interruptor desactiva la autocorrección en esa aplicación al instante.",
+        "exc_read_err": "No se pudo leer la lista de exclusiones",
+        "add_custom_t": "Añadir «{term}»",
+        "add_custom_s": "Clase de ventana Hyprland personalizada",
         "add": "Añadir",
-        "empty_dict": "Aún no hay palabras propias.",
-        "empty_snip": "Aún no hay fragmentos.",
+        "toast_added": "Añadido a exclusiones: {val}",
+        "toast_add_err": "No se pudo guardar la exclusión",
+        "running_badge": "Abierta",
+        "locked_tip": "Protegido por regla del sistema (terminal o gestor de contraseñas)",
+        "toast_save_err": "No se pudo guardar {name}",
     },
 }
 
 
-def preferences():
-    cfg = configparser.ConfigParser()
-    try:
-        cfg.read(path)
-        vals = {k: cfg.getboolean("Switcher", k, fallback=True) for k in ("enabled", "layout", "typos", "single", "double", "chord")}
-        latin = cfg.get("Switcher", "latin", fallback="us").strip().lower()
-        vals["latin"] = latin if latin in ("us", "fr", "de", "es") else "us"
-        return vals
-    except (ValueError, configparser.Error):
-        return dict(enabled=False, layout=True, typos=True, single=True, double=True, chord=True, latin="us")
-
-
-def save(values):
-    cfg = configparser.ConfigParser()
-    sec = {key: str(bool(value)).lower() for key, value in values.items() if key in ("enabled", "layout", "typos", "single", "double", "chord")}
-    if values.get("latin") in ("us", "fr", "de", "es"):
-        sec["latin"] = values["latin"]
-    cfg["Switcher"] = sec
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as f:
-        cfg.write(f, space_around_delimiters=False)
-    os.replace(f.name, path)
-
-
-def load_dictionary():
-    try:
-        return [w.strip() for w in DICT_FILE.read_text(encoding="utf-8").splitlines() if w.strip()]
-    except OSError:
-        return []
-
-
-def save_dictionary(words):
-    DICT_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    clean = sorted({w.strip() for w in words if w.strip()}, key=str.casefold)
-    DICT_FILE.write_text("\n".join(clean) + ("\n" if clean else ""), encoding="utf-8")
-
-
-def load_snippets():
-    try:
-        data = json.loads(SNIPPETS_FILE.read_text(encoding="utf-8"))
-        if isinstance(data, dict):
-            return {str(k): str(v) for k, v in data.items() if str(k).strip() and str(v)}
-    except (OSError, ValueError):
-        pass
-    return {}
-
-
-def save_snippets(snippets):
-    SNIPPETS_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    SNIPPETS_FILE.write_text(json.dumps(snippets, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def restart_if_active():
-    if active():
-        subprocess.Popen(["systemctl", "--user", "restart", unit])
-
-
-def active():
-    return subprocess.run(["systemctl", "--user", "is-active", "--quiet", unit]).returncode == 0
+CSS = b"""
+.hero-card {
+    background-color: @card_bg_color;
+    border: 1px solid alpha(@borders, 0.85);
+    border-radius: 16px;
+    padding: 18px 20px;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+.hero-card.state-on {
+    border-color: alpha(@success_color, 0.48);
+    background-image: linear-gradient(
+        135deg,
+        alpha(@success_color, 0.08),
+        alpha(@card_bg_color, 0.0) 58%
+    );
+}
+.hero-card.state-paused {
+    border-color: alpha(@warning_color, 0.50);
+    background-image: linear-gradient(
+        135deg,
+        alpha(@warning_color, 0.09),
+        alpha(@card_bg_color, 0.0) 58%
+    );
+}
+.hero-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+.hero-sub {
+    font-size: 12.5px;
+    opacity: 0.72;
+}
+.status-pill {
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+.status-pill.state-on {
+    background-color: alpha(@success_color, 0.16);
+    color: @success_color;
+}
+.status-pill.state-paused {
+    background-color: alpha(@warning_color, 0.18);
+    color: @warning_color;
+}
+.status-pill.state-off {
+    background-color: alpha(@window_fg_color, 0.10);
+    color: alpha(@window_fg_color, 0.65);
+}
+.playground-box {
+    background-color: alpha(@window_bg_color, 0.72);
+    border: 1px solid alpha(@borders, 0.8);
+    border-radius: 12px;
+    transition: border-color 150ms ease;
+}
+.playground-box:focus-within {
+    border-color: @accent_color;
+}
+.playground-box textview,
+.playground-box textview text {
+    background-color: transparent;
+    color: @window_fg_color;
+    font-size: 14px;
+}
+.demo-chip {
+    border-radius: 999px;
+    padding: 3px 11px;
+    min-height: 26px;
+    font-size: 12px;
+    font-family: monospace;
+    background-color: alpha(@window_fg_color, 0.07);
+    border: 1px solid alpha(@borders, 0.55);
+}
+.demo-chip:hover {
+    background-color: alpha(@accent_color, 0.18);
+    border-color: alpha(@accent_color, 0.6);
+}
+.preview-banner {
+    background-color: alpha(@accent_color, 0.12);
+    border: 1px solid alpha(@accent_color, 0.32);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+.keycap {
+    background-color: alpha(@window_fg_color, 0.08);
+    border: 1px solid alpha(@borders, 0.9);
+    border-bottom-width: 2px;
+    border-radius: 7px;
+    padding: 2px 9px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+}
+.app-running-badge {
+    background-color: alpha(@accent_color, 0.16);
+    color: @accent_color;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.count-badge {
+    background-color: alpha(@window_fg_color, 0.09);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.section-card {
+    background-color: @card_bg_color;
+    border: 1px solid alpha(@borders, 0.75);
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+"""
 
 
 def detect_language():
     try:
-        data = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
-        lang = str(data.get("language", "")).strip().lower()
+        data = json.loads(SHELL_SETTINGS.read_text(encoding="utf-8"))
+        lang = str(data.get("language", "")).strip().lower()[:2]
         if lang in SUPPORTED_LANGS:
             return lang
     except (OSError, ValueError):
         pass
     for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
-        val = os.environ.get(var, "")
-        code = val.split(".")[0].split("_")[0].split("-")[0].lower()
-        if code in SUPPORTED_LANGS:
-            return code
+        val = os.environ.get(var, "").strip().lower()[:2]
+        if val in SUPPORTED_LANGS:
+            return val
     return "en"
 
 
-def _hex_to_rgb(hx):
-    hx = hx.lstrip("#")
-    return tuple(int(hx[i:i + 2], 16) for i in (0, 2, 4)) if len(hx) >= 6 else (18, 20, 26)
-
-
-def _tint(base_hex, accent_hex, alpha):
-    br, bg, bb = _hex_to_rgb(base_hex)
-    ar, ag, ab = _hex_to_rgb(accent_hex)
-    r = round(br * (1 - alpha) + ar * alpha)
-    g = round(bg * (1 - alpha) + ag * alpha)
-    b = round(bb * (1 - alpha) + ab * alpha)
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
-def _luminance(hx):
-    r, g, b = [c / 255.0 for c in _hex_to_rgb(hx)]
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def detect_theme():
-    active_id = "adaptive"
+def preferences():
+    cfg = configparser.ConfigParser()
+    keys = ("enabled", "layout", "typos", "single", "double", "chord")
     try:
-        state = json.loads(STATE_JSON.read_text(encoding="utf-8"))
-        if isinstance(state, dict) and isinstance(state.get("activeTheme"), str):
-            active_id = state["activeTheme"]
-    except (OSError, ValueError):
-        pass
+        cfg.read(CONFIG_PATH)
+        return {k: cfg.getboolean("Switcher", k, fallback=True) for k in keys}
+    except (ValueError, configparser.Error):
+        return {k: (k != "enabled") for k in keys}
 
+
+def save_preferences(values):
+    cfg = configparser.ConfigParser()
+    cfg["Switcher"] = {k: str(v).lower() for k, v in values.items()}
+    CONFIG_PATH.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=CONFIG_PATH.parent, delete=False, encoding="utf-8") as f:
+        cfg.write(f, space_around_delimiters=False)
+    os.replace(f.name, CONFIG_PATH)
+
+
+def pause_file():
+    return Path(GLib.get_user_runtime_dir()) / "cajlatland-switcher.paused"
+
+
+def is_paused():
+    return pause_file().exists()
+
+
+def learned_stats():
+    if not STATE_DB.exists():
+        return 0, 0
     try:
-        dyn = json.loads(DYNAMIC_COLORS_JSON.read_text(encoding="utf-8"))
-        if not isinstance(dyn, dict) or not re.fullmatch(r"#[0-9a-fA-F]{6}", str(dyn.get("accent"))):
-            dyn = {}
-    except (OSError, ValueError):
-        dyn = {}
+        with sqlite3.connect(STATE_DB) as conn:
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            permanent = (
+                conn.execute("SELECT COUNT(*) FROM ignored").fetchone()[0]
+                if "ignored" in tables
+                else 0
+            )
+            pending = (
+                conn.execute("SELECT COUNT(*) FROM rejections WHERE count < 2").fetchone()[0]
+                if "rejections" in tables
+                else 0
+            )
+            return permanent, pending
+    except sqlite3.Error:
+        return 0, 0
 
-    pal = dict(PALETTES[active_id]) if active_id in PALETTES else None
-    if pal is None:
-        accent = dyn.get("accent") or "#10b981"
-        pal = {
-            "bg": _tint("#12141a", accent, 0.04),
-            "card": _tint("#1a1d24", accent, 0.055),
-            "border": _tint("#2a2f3a", accent, 0.12),
-            "text": "#eef2f7",
-            "muted": "#9aa3b2",
-            "accent": accent,
-            "accent_text": "#ffffff",
-            "red": dyn.get("red", "#ff5c5c"),
-            "green": dyn.get("green", "#3dd68c"),
-            "yellow": dyn.get("yellow", "#ffd166"),
-        }
 
-    if dyn.get("accent"):
-        pal["accent"] = dyn["accent"]
-        pal["accent_text"] = dyn.get("accentText") or ("#111318" if _luminance(pal["accent"]) > 0.55 else "#ffffff")
+def clear_learned():
+    if not STATE_DB.exists():
+        return
+    with sqlite3.connect(STATE_DB) as conn:
+        for table in ("ignored", "rejections"):
+            conn.execute(
+                f"DELETE FROM {table}"
+                if conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+                ).fetchone()
+                else "SELECT 1"
+            )
 
-    is_light = _luminance(pal["bg"]) > 0.5
-    pal["control"] = "#e2e6ee" if is_light else _tint("#222630", pal["accent"], 0.07)
-    pal["header_bg"] = "#e6e9ef" if is_light else _tint("#0d0f14", pal["accent"], 0.03)
+
+def preview_engine(sample):
+    if not ENGINE_BIN.is_file():
+        return None
     try:
-        settings = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
-        finish = settings.get("panelFinish") if isinstance(settings, dict) else None
-    except (OSError, ValueError):
-        finish = None
-    finishes = {
-        "light": ("#f4f6fb", "#e9eef6", "#ffffff", "#cdd6e2", "#dce5ef"),
-        "graphite": ("#12141a", "#0d0f14", "#1a1d24", "#2a2f3a", "#222630"),
-        "oled": ("#000000", "#000000", "#0b0b0b", "#313131", "#191919"),
-    }
-    if isinstance(finish, str) and finish in finishes:
-        keys = ("bg", "header_bg", "card", "border", "control")
-        pal.update(zip(keys, finishes[finish]))
-        is_light = finish == "light"
-        pal["text"] = "#18202c" if is_light else "#eef2f7"
-        pal["muted"] = "#505d70" if is_light else "#9aa3b2"
-    pal["control_hover"] = _tint(pal["control"], pal["accent"], 0.20)
-    pal["is_light"] = is_light
-    return pal
+        out = subprocess.check_output(
+            [str(ENGINE_BIN), "correct"],
+            input=sample,
+            text=True,
+            timeout=0.5,
+        )
+        return out
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
-def build_css(pal):
-    ar, ag, ab = _hex_to_rgb(pal["accent"])
-    gr, gg, gb = _hex_to_rgb(pal["green"])
-    yr, yg, yb = _hex_to_rgb(pal["yellow"])
-    rr, rg, rb = _hex_to_rgb(pal["red"])
-    return f"""
-    window.switcher-win, .switcher {{
-        background: {pal['bg']};
-        color: {pal['text']};
-    }}
-    headerbar.sw-header {{
-        background: {pal['header_bg']};
-        color: {pal['text']};
-        border-bottom: 1px solid {pal['border']};
-        box-shadow: none;
-        padding: 4px 8px;
-    }}
-    headerbar.sw-header button, headerbar.sw-header dropdown button {{
-        background: {pal['control']};
-        color: {pal['text']};
-        border: 1px solid {pal['border']};
-        border-radius: 8px;
-        box-shadow: none;
-    }}
-    headerbar.sw-header button:hover, headerbar.sw-header dropdown button:hover {{
-        background: {pal['control_hover']};
-    }}
-    .sw-title {{
-        font-size: 16px;
-        font-weight: 600;
-        color: {pal['text']};
-    }}
-    .sw-subtitle {{
-        font-size: 12px;
-        color: {pal['muted']};
-    }}
-    .sw-card {{
-        background: {pal['card']};
-        border: 1px solid {pal['border']};
-        border-radius: 14px;
-        padding: 16px;
-    }}
-    .sw-nav-card {{
-        background: {pal['card']};
-        border: 1px solid {pal['border']};
-        border-radius: 14px;
-        padding: 14px 16px;
-        color: {pal['text']};
-        box-shadow: none;
-    }}
-    .sw-nav-card:hover {{
-        background: {pal['control']};
-        border-color: rgba({ar}, {ag}, {ab}, 0.55);
-    }}
-    .sw-section-title {{
-        font-size: 13px;
-        font-weight: 700;
-        color: {pal['muted']};
-    }}
-    .sw-row-title {{
-        font-size: 14px;
-        font-weight: 600;
-        color: {pal['text']};
-    }}
-    .sw-hint {{
-        font-size: 12px;
-        color: {pal['muted']};
-    }}
-    .sw-error {{
-        font-size: 12px;
-        color: {pal['red']};
-    }}
-    .sw-pill {{
-        border-radius: 999px;
-        padding: 3px 10px;
-        font-size: 12px;
-        font-weight: 600;
-    }}
-    .sw-pill.on {{
-        background: rgba({gr}, {gg}, {gb}, 0.16);
-        color: {pal['green']};
-        border: 1px solid rgba({gr}, {gg}, {gb}, 0.35);
-    }}
-    .sw-pill.paused {{
-        background: rgba({yr}, {yg}, {yb}, 0.16);
-        color: {pal['yellow']};
-        border: 1px solid rgba({yr}, {yg}, {yb}, 0.35);
-    }}
-    .sw-pill.off {{
-        background: rgba({rr}, {rg}, {rb}, 0.14);
-        color: {pal['red']};
-        border: 1px solid rgba({rr}, {rg}, {rb}, 0.30);
-    }}
-    .sw-kbd {{
-        background: {pal['control']};
-        border: 1px solid {pal['border']};
-        border-radius: 7px;
-        padding: 4px 9px;
-        font-family: monospace;
-        font-size: 12px;
-        font-weight: 600;
-        color: {pal['accent']};
-    }}
-    .sw-page-title {{
-        font-size: 19px;
-        font-weight: 700;
-        color: {pal['text']};
-    }}
-    .sw-btn {{
-        background: {pal['control']};
-        color: {pal['text']};
-        border: 1px solid {pal['border']};
-        border-radius: 9px;
-        padding: 7px 14px;
-        box-shadow: none;
-    }}
-    .sw-btn:hover {{
-        background: {pal['control_hover']};
-    }}
-    .sw-search, .sw-textview, .sw-textview text {{
-        background: {pal['control']};
-        color: {pal['text']};
-        caret-color: {pal['accent']};
-    }}
-    .sw-search {{
-        border: 1px solid {pal['border']};
-        border-radius: 10px;
-        padding: 6px 10px;
-    }}
-    .sw-test-box {{
-        border: 1px solid {pal['border']};
-        border-radius: 12px;
-        background: {pal['control']};
-    }}
-    .sw-link {{
-        color: {pal['accent']};
-        background: transparent;
-        border: 0;
-        box-shadow: none;
-    }}
-    .sw-divider {{
-        background: {pal['border']};
-        min-height: 1px;
-    }}
-    switch {{
-        background: {pal['control']};
-        border: 1px solid {pal['border']};
-    }}
-    switch:checked {{
-        background: {pal['accent']};
-        border-color: {pal['accent']};
-    }}
-    """.encode("utf-8")
-
-
-def label(text, cls=None, wrap=True):
-    lbl = Gtk.Label(label=text, xalign=0, wrap=wrap)
-    if cls:
-        for c in (cls if isinstance(cls, (list, tuple)) else [cls]):
-            lbl.add_css_class(c)
+def make_keycap(text):
+    lbl = Gtk.Label(label=text, css_classes=["keycap"])
+    lbl.set_valign(Gtk.Align.CENTER)
     return lbl
 
 
-def pad(widget, amount):
-    for edge in ("top", "bottom", "start", "end"):
-        getattr(widget, "set_margin_" + edge)(amount)
-
-
-def show(app):
-    if app.get_active_window():
-        app.get_active_window().present()
+def build_window(app):
+    existing = app.get_active_window()
+    if existing:
+        existing.present()
         return
 
     values = preferences()
-    state_obj = {"lang": detect_language(), "updating_switch": False, "updating_lang": False}
-
-    def tr(key):
-        return STRINGS.get(state_obj["lang"], STRINGS["en"]).get(key, STRINGS["en"][key])
-
-    win = Gtk.ApplicationWindow(application=app, title=tr("title"))
-    win.add_css_class("switcher-win")
-    win.set_icon_name("cajlatland-switcher")
-    win.set_default_size(680, 560)
+    lang = detect_language()
+    tr = STRINGS.get(lang, STRINGS["en"])
 
     css = Gtk.CssProvider()
-    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-    def apply_theme():
-        css.load_from_data(build_css(detect_theme()))
-
-    apply_theme()
-
-    header = Gtk.HeaderBar(css_classes=["sw-header"])
-    back_btn = Gtk.Button(icon_name="go-previous-symbolic", visible=False)
-    header.pack_start(back_btn)
-
-    title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
-    header_title = Gtk.Label(label=tr("title"), css_classes=["sw-title"], xalign=0)
-    header_sub = Gtk.Label(label=tr("subtitle"), css_classes=["sw-subtitle"], xalign=0)
-    title_box.append(header_title)
-    title_box.append(header_sub)
-    header.set_title_widget(title_box)
-
-    lang_codes = [code for code, _, _ in LANGUAGES]
-    lang_model = Gtk.StringList.new([f"{short} · {name}" for _, short, name in LANGUAGES])
-    lang_dropdown = Gtk.DropDown(model=lang_model)
-    lang_dropdown.set_selected(lang_codes.index(state_obj["lang"]) if state_obj["lang"] in lang_codes else 0)
-    about_btn = Gtk.Button(icon_name="help-about-symbolic")
-    header.pack_end(about_btn)
-    header.pack_end(lang_dropdown)
-    win.set_titlebar(header)
-
-    shell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["switcher"])
-    win.set_child(shell)
-
-    pages = Gtk.Stack(
-        vexpand=True,
-        hhomogeneous=False,
-        vhomogeneous=False,
-        transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT,
-        transition_duration=180,
+    css.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     )
-    shell.append(pages)
 
-    widgets_to_refresh = []
+    win = Adw.ApplicationWindow(application=app, title="Cajlatland Switcher")
+    win.set_icon_name("cajlatland-switcher")
+    win.set_default_size(700, 610)
+    win.set_size_request(520, 480)
 
-    def bind_text(widget, key_or_fn, prop="label"):
-        def _update():
-            val = key_or_fn() if callable(key_or_fn) else tr(key_or_fn)
-            if prop == "label":
-                widget.set_label(val)
-            elif prop == "text":
-                widget.set_text(val)
-            elif prop == "tooltip":
-                widget.set_tooltip_text(val)
-            elif prop == "placeholder":
-                widget.set_placeholder_text(val)
-            elif prop == "title":
-                widget.set_title(val)
-        widgets_to_refresh.append(_update)
-        _update()
+    toast_overlay = Adw.ToastOverlay()
+    win.set_content(toast_overlay)
 
-    bind_text(win, "title", prop="title")
-    win.set_title(tr("title"))
-    bind_text(header_title, "title", prop="text")
-    bind_text(header_sub, "subtitle", prop="text")
-    bind_text(back_btn, "back_tip", prop="tooltip")
-    bind_text(about_btn, "about_tip", prop="tooltip")
+    toolbar_view = Adw.ToolbarView()
+    toast_overlay.set_child(toolbar_view)
 
-    def make_page(name, title_key=None):
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        pad(content, 20)
-        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        scroll.set_child(content)
-        pages.add_named(scroll, name)
-        if title_key:
-            heading = label(tr(title_key), "sw-page-title")
-            bind_text(heading, title_key, prop="text")
-            content.append(heading)
-        return content
+    def show_toast(msg):
+        toast = Adw.Toast.new(msg)
+        toast.set_timeout(2)
+        toast_overlay.add_toast(toast)
 
-    def go(name):
-        pages.set_visible_child_name(name)
-        back_btn.set_visible(name != "home")
+    # Header bar with ViewSwitcher + About button
+    header = Adw.HeaderBar()
+    stack = Adw.ViewStack()
+    switcher = Adw.ViewSwitcher(stack=stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+    header.set_title_widget(switcher)
 
-    back_btn.connect("clicked", lambda *_: go("settings" if pages.get_visible_child_name() in ("exceptions", "dict") else "home"))
-    about_btn.connect("clicked", lambda *_: go("about"))
+    about_btn = Gtk.Button(
+        icon_name="help-about-symbolic",
+        tooltip_text=tr["about_tip"],
+    )
+    header.pack_end(about_btn)
+    toolbar_view.add_top_bar(header)
+    toolbar_view.set_content(stack)
 
-    # ── HOME ────────────────────────────────────────────────────────────────
-    home = make_page("home")
+    def open_about(*_):
+        dlg = Adw.AboutDialog(
+            application_name="Cajlatland Switcher",
+            application_icon="cajlatland-switcher",
+            developer_name="cajlat1kk",
+            version=VERSION,
+            comments=tr["about_comments"],
+            website=REPO,
+            issue_url=REPO + "/issues",
+            license_type=Gtk.License.MIT_X11,
+        )
+        dlg.add_link("Cajlatland", CAJLATLAND_REPO)
+        dlg.add_link("GitHub · @cajlat1kkk", "https://github.com/cajlat1kkk")
+        dlg.add_link("Telegram · @IlyShalaev", "https://t.me/IlyShalaev")
+        dlg.add_link("VK · ilyshalaev", "https://vk.ru/ilyshalaev")
+        dlg.present(win)
 
-    hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14, css_classes=["sw-card"])
-    hero_icon = Gtk.Image(icon_name="cajlatland-switcher", pixel_size=44, valign=Gtk.Align.CENTER)
-    hero.append(hero_icon)
+    about_btn.connect("clicked", open_about)
 
-    hero_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
-    hero_title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    master_lbl = label(tr("master_title"), "sw-row-title", wrap=False)
-    bind_text(master_lbl, "master_title", prop="text")
-    status_pill = Gtk.Label(css_classes=["sw-pill", "off"])
-    hero_title_row.append(master_lbl)
-    hero_title_row.append(status_pill)
-    master_sub = label(tr("master_sub"), "sw-hint")
-    bind_text(master_sub, "master_sub", prop="text")
-    hero_text.append(hero_title_row)
-    hero_text.append(master_sub)
-    hero.append(hero_text)
+    # ═══════════════════════════════════════════════════════════════════════
+    # TAB 1: OVERVIEW
+    # ═══════════════════════════════════════════════════════════════════════
+    overview_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+    overview_clamp = Adw.Clamp(
+        maximum_size=640,
+        margin_top=20,
+        margin_bottom=24,
+        margin_start=18,
+        margin_end=18,
+    )
+    overview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+    overview_clamp.set_child(overview_box)
+    overview_scroll.set_child(overview_clamp)
 
+    # Hero status card
+    hero_card = Gtk.Box(spacing=16, css_classes=["hero-card"])
+    hero_icon = Gtk.Image(icon_name="cajlatland-switcher", pixel_size=52)
+    hero_icon.set_valign(Gtk.Align.CENTER)
+    hero_card.append(hero_icon)
+
+    hero_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5, hexpand=True)
+    hero_text.set_valign(Gtk.Align.CENTER)
+    title_row = Gtk.Box(spacing=10)
+    title_row.append(Gtk.Label(label="Cajlatland Switcher", xalign=0, css_classes=["hero-title"]))
+    status_pill = Gtk.Label(label=tr["status_on"], css_classes=["status-pill"])
+    status_pill.set_valign(Gtk.Align.CENTER)
+    title_row.append(status_pill)
+    hero_text.append(title_row)
+    hero_sub = Gtk.Label(
+        label=tr["hero_sub"],
+        xalign=0,
+        wrap=True,
+        css_classes=["hero-sub"],
+    )
+    hero_text.append(hero_sub)
+    hero_card.append(hero_text)
+
+    hero_controls = Gtk.Box(spacing=10)
+    hero_controls.set_valign(Gtk.Align.CENTER)
+    pause_btn = Gtk.Button(label=tr["pause"], css_classes=["pill"])
+    pause_btn.set_valign(Gtk.Align.CENTER)
     master_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+    master_switch.set_tooltip_text(tr["master_tip"])
+    hero_controls.append(pause_btn)
+    hero_controls.append(master_switch)
+    hero_card.append(hero_controls)
+    overview_box.append(hero_card)
 
-    def on_master_toggled(sw, _param):
-        if state_obj["updating_switch"]:
+    syncing_state = [False]
+
+    def on_master_toggled(widget, _pspec):
+        if syncing_state[0]:
             return
-        values["enabled"] = sw.get_active()
-        save(values)
-        subprocess.run(["systemctl", "--user", "restart" if values["enabled"] else "stop", unit])
+        want = widget.get_active()
+        values["enabled"] = want
+        save_preferences(values)
+        if not want and is_paused():
+            try:
+                pause_file().unlink()
+            except OSError:
+                pass
+        subprocess.Popen(["systemctl", "--user", "restart" if want else "stop", UNIT])
+        show_toast(tr["toast_enabled"] if want else tr["toast_stopped"])
+        GLib.timeout_add(350, lambda: (refresh_status(), False)[1])
+
+    def on_pause_clicked(*_):
+        pf = pause_file()
+        try:
+            if pf.exists():
+                pf.unlink()
+                show_toast(tr["toast_resumed"])
+            else:
+                pf.write_text("1", encoding="utf-8")
+                show_toast(tr["toast_paused"])
+        except OSError:
+            show_toast(tr["toast_pause_err"])
         refresh_status()
 
     master_switch.connect("notify::active", on_master_toggled)
-    hero.append(master_switch)
-    home.append(hero)
+    pause_btn.connect("clicked", on_pause_clicked)
 
-    nav_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12, homogeneous=True)
-    home.append(nav_row)
-
-    def nav_card(icon_name, title_key, sub_key, callback):
-        btn = Gtk.Button(css_classes=["sw-nav-card"])
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        row.append(Gtk.Image(icon_name=icon_name, pixel_size=26, valign=Gtk.Align.CENTER))
-        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True)
-        t_lbl = label(tr(title_key), "sw-row-title")
-        s_lbl = label(tr(sub_key), "sw-hint")
-        bind_text(t_lbl, title_key, prop="text")
-        bind_text(s_lbl, sub_key, prop="text")
-        col.append(t_lbl)
-        col.append(s_lbl)
-        row.append(col)
-        row.append(Gtk.Image(icon_name="go-next-symbolic", valign=Gtk.Align.CENTER))
-        btn.set_child(row)
-        btn.connect("clicked", callback)
-        nav_row.append(btn)
-
-    nav_card("input-keyboard-symbolic", "tile_test", "tile_test_sub", lambda *_: open_test())
-    nav_card("preferences-system-symbolic", "tile_settings", "tile_settings_sub", lambda *_: go("settings"))
-
-    gestures_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["sw-card"])
-    g_title = label(tr("gestures_title"), "sw-section-title")
-    bind_text(g_title, "gestures_title", prop="text")
-    gestures_card.append(g_title)
-
-    for key_id, desc_id in (
-        ("g_single_key", "g_single_desc"),
-        ("g_double_key", "g_double_desc"),
-        ("g_chord_key", "g_chord_desc"),
-        ("g_hold_key", "g_hold_desc"),
-    ):
-        g_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        cap = Gtk.Label(label=tr(key_id), css_classes=["sw-kbd"], width_chars=15, xalign=0.5)
-        bind_text(cap, key_id, prop="text")
-        desc = label(tr(desc_id), "sw-hint")
-        desc.set_hexpand(True)
-        desc.set_valign(Gtk.Align.CENTER)
-        bind_text(desc, desc_id, prop="text")
-        g_row.append(cap)
-        g_row.append(desc)
-        gestures_card.append(g_row)
-
-    home.append(gestures_card)
-
-    # ── TEST PAGE ───────────────────────────────────────────────────────────
-    test_page = make_page("test", "test_title")
-    test_hint = label(tr("test_hint"), "sw-hint")
-    bind_text(test_hint, "test_hint", prop="text")
-    test_page.append(test_hint)
+    # Interactive playground card
+    play_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["section-card"])
+    play_header = Gtk.Box(spacing=8)
+    play_title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+    play_title_box.append(Gtk.Label(label=tr["play_title"], xalign=0, css_classes=["heading"]))
+    play_title_box.append(
+        Gtk.Label(
+            label=tr["play_sub"],
+            xalign=0,
+            wrap=True,
+            css_classes=["dim-label", "caption"],
+        )
+    )
+    play_header.append(play_title_box)
+    clear_btn = Gtk.Button(label=tr["clear"], css_classes=["flat"])
+    clear_btn.set_valign(Gtk.Align.CENTER)
+    play_header.append(clear_btn)
+    play_card.append(play_header)
 
     field = Gtk.TextView(
         wrap_mode=Gtk.WrapMode.WORD_CHAR,
@@ -920,312 +797,192 @@ def show(app):
         right_margin=12,
         top_margin=10,
         bottom_margin=10,
-        css_classes=["sw-textview"],
     )
-    sc = Gtk.ScrolledWindow(min_content_height=140, vexpand=True, css_classes=["sw-test-box"])
-    sc.set_child(field)
-    test_page.append(sc)
+    play_scroll = Gtk.ScrolledWindow(
+        min_content_height=88,
+        css_classes=["playground-box"],
+    )
+    play_scroll.set_child(field)
+    play_card.append(play_scroll)
 
-    clear_btn = Gtk.Button(label=tr("clear"), halign=Gtk.Align.END, css_classes=["sw-btn"])
-    bind_text(clear_btn, "clear")
-    clear_btn.connect("clicked", lambda *_: field.get_buffer().set_text(""))
-    test_page.append(clear_btn)
+    preview_box = Gtk.Box(spacing=8, css_classes=["preview-banner"])
+    preview_box.set_visible(False)
+    preview_label = Gtk.Label(xalign=0, wrap=True, hexpand=True)
+    preview_box.append(Gtk.Image(icon_name="emblem-ok-symbolic"))
+    preview_box.append(preview_label)
+    play_card.append(preview_box)
 
-    def open_test():
-        go("test")
+    chips_flow = Gtk.FlowBox(
+        selection_mode=Gtk.SelectionMode.NONE,
+        column_spacing=6,
+        row_spacing=6,
+        max_children_per_line=8,
+        homogeneous=False,
+    )
+    for sample in ("ghbdtn", "z yt pyf.", "xnj,s", "hf,jnf.", "gk.c", "руддщ цщкдв", "привте"):
+        chip = Gtk.Button(label=sample, css_classes=["demo-chip"])
+
+        def on_chip(_btn, text=sample):
+            res = preview_engine(text)
+            if res is not None:
+                preview_label.set_markup(
+                    f"<tt>{GLib.markup_escape_text(text)}</tt>  →  <b>{GLib.markup_escape_text(res)}</b>"
+                )
+                preview_box.set_visible(True)
+            field.get_buffer().set_text(text)
+            field.grab_focus()
+
+        chip.connect("clicked", on_chip)
+        chips_flow.append(chip)
+    play_card.append(chips_flow)
+
+    def on_clear(*_):
+        field.get_buffer().set_text("")
+        preview_box.set_visible(False)
         field.grab_focus()
 
-    # ── SETTINGS PAGE ───────────────────────────────────────────────────────
-    settings_page = make_page("settings", "settings_title")
-    options_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["sw-card"])
-    settings_page.append(options_card)
+    clear_btn.connect("clicked", on_clear)
+    overview_box.append(play_card)
 
-    option_specs = (
-        ("layout", "opt_layout", "opt_layout_sub"),
-        ("typos", "opt_typos", "opt_typos_sub"),
-        ("single", "opt_single", "opt_single_sub"),
-        ("double", "opt_double", "opt_double_sub"),
-        ("chord", "opt_chord", "opt_chord_sub"),
+    # Gestures & Undo cheatsheet group
+    gestures_group = Adw.PreferencesGroup(title=tr["gestures_title"])
+    for title, subtitle, keys in (
+        (tr["g_switch_t"], tr["g_switch_s"], ["Shift"]),
+        (tr["g_double_t"], tr["g_double_s"], ["Shift ×2"]),
+        (tr["g_pause_t"], tr["g_pause_s"], ["L Shift", "R Shift"]),
+        (tr["g_undo_t"], tr["g_undo_s"], ["Esc", "Backspace ×2"]),
+    ):
+        row = Adw.ActionRow(title=title, subtitle=subtitle)
+        key_box = Gtk.Box(spacing=6)
+        key_box.set_valign(Gtk.Align.CENTER)
+        for k in keys:
+            key_box.append(make_keycap(k))
+        row.add_suffix(key_box)
+        gestures_group.add(row)
+    overview_box.append(gestures_group)
+
+    p_overview = stack.add_titled(overview_scroll, "overview", tr["tab_overview"])
+    p_overview.set_icon_name("input-keyboard-symbolic")
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # TAB 2: SETTINGS
+    # ═══════════════════════════════════════════════════════════════════════
+    settings_page = Adw.PreferencesPage()
+
+    corr_group = Adw.PreferencesGroup(title=tr["corr_title"], description=tr["corr_desc"])
+    gest_group = Adw.PreferencesGroup(title=tr["gest_title"], description=tr["gest_desc"])
+
+    def bind_switch(group, key, title, subtitle):
+        row = Adw.SwitchRow(title=title, subtitle=subtitle, active=values[key])
+
+        def on_changed(widget, _pspec):
+            values[key] = widget.get_active()
+            save_preferences(values)
+
+        row.connect("notify::active", on_changed)
+        group.add(row)
+        return row
+
+    bind_switch(corr_group, "layout", tr["opt_layout_t"], tr["opt_layout_s"])
+    bind_switch(corr_group, "typos", tr["opt_typos_t"], tr["opt_typos_s"])
+    bind_switch(gest_group, "single", tr["opt_single_t"], tr["opt_single_s"])
+    bind_switch(gest_group, "double", tr["opt_double_t"], tr["opt_double_s"])
+    bind_switch(gest_group, "chord", tr["opt_chord_t"], tr["opt_chord_s"])
+
+    learn_group = Adw.PreferencesGroup(title=tr["learn_title"], description=tr["learn_desc"])
+    learn_row = Adw.ActionRow(title=tr["learn_row"])
+    reset_learn_btn = Gtk.Button(
+        label=tr["reset"],
+        css_classes=["destructive-action", "pill"],
+        valign=Gtk.Align.CENTER,
     )
-    for idx, (opt_key, title_key, sub_key) in enumerate(option_specs):
-        if idx > 0:
-            options_card.append(Gtk.Box(css_classes=["sw-divider"]))
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        t_lbl = label(tr(title_key), "sw-row-title")
-        s_lbl = label(tr(sub_key), "sw-hint")
-        bind_text(t_lbl, title_key, prop="text")
-        bind_text(s_lbl, sub_key, prop="text")
-        col.append(t_lbl)
-        col.append(s_lbl)
-        row.append(col)
+    learn_row.add_suffix(reset_learn_btn)
+    learn_group.add(learn_row)
 
-        sw = Gtk.Switch(active=values[opt_key], valign=Gtk.Align.CENTER)
+    def refresh_learned():
+        perm, pend = learned_stats()
+        if perm == 0 and pend == 0:
+            learn_row.set_subtitle(tr["learn_empty"])
+            reset_learn_btn.set_sensitive(False)
+        else:
+            learn_row.set_subtitle(tr["learn_counts"].format(perm=perm, pend=pend))
+            reset_learn_btn.set_sensitive(True)
 
-        def on_opt_change(widget, _prop, k=opt_key):
-            values[k] = widget.get_active()
-            save(values)
+    def on_reset_learned(*_):
+        dlg = Adw.AlertDialog(heading=tr["reset_heading"], body=tr["reset_body"])
+        dlg.add_response("cancel", tr["cancel"])
+        dlg.add_response("reset", tr["reset"])
+        dlg.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.set_default_response("cancel")
+        dlg.set_close_response("cancel")
 
-        sw.connect("notify::active", on_opt_change)
-        row.append(sw)
-        options_card.append(row)
+        def on_resp(_d, response):
+            if response == "reset":
+                try:
+                    clear_learned()
+                    show_toast(tr["toast_reset_ok"])
+                except sqlite3.Error:
+                    show_toast(tr["toast_reset_err"])
+                refresh_learned()
 
-    options_card.append(Gtk.Box(css_classes=["sw-divider"]))
-    latin_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-    latin_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-    latin_t = label(tr("latin_title"), "sw-row-title")
-    latin_s = label(tr("latin_sub"), "sw-hint")
-    bind_text(latin_t, "latin_title", prop="text")
-    bind_text(latin_s, "latin_sub", prop="text")
-    latin_col.append(latin_t)
-    latin_col.append(latin_s)
-    latin_row.append(latin_col)
-    latin_codes = [c for c, _ in LATIN_LAYOUTS]
-    latin_dd = Gtk.DropDown(model=Gtk.StringList.new([lbl for _, lbl in LATIN_LAYOUTS]), valign=Gtk.Align.CENTER)
-    latin_dd.set_selected(latin_codes.index(values.get("latin", "us")) if values.get("latin") in latin_codes else 0)
+        dlg.connect("response", on_resp)
+        dlg.present(win)
 
-    def on_latin_change(dd, _param):
-        idx = dd.get_selected()
-        if 0 <= idx < len(latin_codes):
-            values["latin"] = latin_codes[idx]
-            save(values)
-            restart_if_active()
+    reset_learn_btn.connect("clicked", on_reset_learned)
+    refresh_learned()
 
-    latin_dd.connect("notify::selected", on_latin_change)
-    latin_row.append(latin_dd)
-    options_card.append(latin_row)
+    settings_page.add(corr_group)
+    settings_page.add(gest_group)
+    settings_page.add(learn_group)
 
-    exc_btn = Gtk.Button(css_classes=["sw-nav-card"])
-    exc_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-    exc_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-    exc_title = label(tr("exceptions_btn"), "sw-row-title")
-    exc_sub = label(tr("exceptions_sub"), "sw-hint")
-    bind_text(exc_title, "exceptions_btn", prop="text")
-    bind_text(exc_sub, "exceptions_sub", prop="text")
-    exc_col.append(exc_title)
-    exc_col.append(exc_sub)
-    exc_row.append(exc_col)
-    exc_row.append(Gtk.Image(icon_name="go-next-symbolic", valign=Gtk.Align.CENTER))
-    exc_btn.set_child(exc_row)
-    settings_page.append(exc_btn)
+    p_settings = stack.add_titled(settings_page, "settings", tr["tab_settings"])
+    p_settings.set_icon_name("emblem-system-symbolic")
 
-    dict_btn = Gtk.Button(css_classes=["sw-nav-card"])
-    dict_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-    dict_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-    dict_title_lbl = label(tr("dict_btn"), "sw-row-title")
-    dict_sub_lbl = label(tr("dict_sub"), "sw-hint")
-    bind_text(dict_title_lbl, "dict_btn", prop="text")
-    bind_text(dict_sub_lbl, "dict_sub", prop="text")
-    dict_col.append(dict_title_lbl)
-    dict_col.append(dict_sub_lbl)
-    dict_row.append(dict_col)
-    dict_row.append(Gtk.Image(icon_name="go-next-symbolic", valign=Gtk.Align.CENTER))
-    dict_btn.set_child(dict_row)
-    settings_page.append(dict_btn)
+    # ═══════════════════════════════════════════════════════════════════════
+    # TAB 3: EXCEPTIONS
+    # ═══════════════════════════════════════════════════════════════════════
+    exc_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+    exc_clamp = Adw.Clamp(
+        maximum_size=640,
+        margin_top=18,
+        margin_bottom=24,
+        margin_start=18,
+        margin_end=18,
+    )
+    exc_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    exc_clamp.set_child(exc_box)
+    exc_scroll.set_child(exc_clamp)
 
-    # ── DICTIONARY & SNIPPETS PAGE ──────────────────────────────────────────
-    dict_page = make_page("dict", "dict_title")
-    words_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["sw-card"])
-    words_head = label(tr("dict_words_title"), "sw-section-title")
-    bind_text(words_head, "dict_words_title", prop="text")
-    words_card.append(words_head)
+    search_bar = Gtk.Box(spacing=10)
+    search_entry = Gtk.SearchEntry(placeholder_text=tr["search_ph"], hexpand=True)
+    exc_count_badge = Gtk.Label(label=tr["exc_count"].format(n=0), css_classes=["count-badge"])
+    exc_count_badge.set_valign(Gtk.Align.CENTER)
+    search_bar.append(search_entry)
+    search_bar.append(exc_count_badge)
+    exc_box.append(search_bar)
 
-    word_add_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    word_entry = Gtk.Entry(hexpand=True, placeholder_text=tr("dict_word_ph"), css_classes=["sw-search"])
-    bind_text(word_entry, "dict_word_ph", prop="placeholder")
-    word_add_btn = Gtk.Button(label=tr("add"), css_classes=["sw-btn"])
-    bind_text(word_add_btn, "add")
-    word_add_row.append(word_entry)
-    word_add_row.append(word_add_btn)
-    words_card.append(word_add_row)
-    words_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-    words_card.append(words_list)
-    dict_page.append(words_card)
+    exc_hint = Gtk.Label(
+        label=tr["exc_hint"],
+        xalign=0,
+        wrap=True,
+        css_classes=["dim-label", "caption"],
+    )
+    exc_box.append(exc_hint)
 
-    snip_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["sw-card"])
-    snip_head = label(tr("dict_snip_title"), "sw-section-title")
-    bind_text(snip_head, "dict_snip_title", prop="text")
-    snip_card.append(snip_head)
-
-    snip_add_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    snip_trig = Gtk.Entry(placeholder_text=tr("dict_snip_trig_ph"), width_chars=14, css_classes=["sw-search"])
-    snip_exp = Gtk.Entry(hexpand=True, placeholder_text=tr("dict_snip_exp_ph"), css_classes=["sw-search"])
-    bind_text(snip_trig, "dict_snip_trig_ph", prop="placeholder")
-    bind_text(snip_exp, "dict_snip_exp_ph", prop="placeholder")
-    snip_add_btn = Gtk.Button(label=tr("add"), css_classes=["sw-btn"])
-    bind_text(snip_add_btn, "add")
-    snip_add_row.append(snip_trig)
-    snip_add_row.append(snip_exp)
-    snip_add_row.append(snip_add_btn)
-    snip_card.append(snip_add_row)
-    snip_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-    snip_card.append(snip_list)
-    dict_page.append(snip_card)
-
-    def render_dict_and_snippets():
-        while child := words_list.get_first_child():
-            words_list.remove(child)
-        words = load_dictionary()
-        if not words:
-            words_list.append(label(tr("empty_dict"), "sw-hint"))
-        for w in words:
-            r = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            lbl = label(w, "sw-row-title")
-            lbl.set_hexpand(True)
-            rm = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["sw-btn"])
-
-            def _rm_word(_b, target=w):
-                save_dictionary([x for x in load_dictionary() if x != target])
-                restart_if_active()
-                render_dict_and_snippets()
-
-            rm.connect("clicked", _rm_word)
-            r.append(lbl)
-            r.append(rm)
-            words_list.append(r)
-
-        while child := snip_list.get_first_child():
-            snip_list.remove(child)
-        snips = load_snippets()
-        if not snips:
-            snip_list.append(label(tr("empty_snip"), "sw-hint"))
-        for trig, exp in sorted(snips.items()):
-            r = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            r.append(Gtk.Label(label=trig, css_classes=["sw-kbd"]))
-            exp_lbl = label(exp, "sw-hint")
-            exp_lbl.set_hexpand(True)
-            exp_lbl.set_valign(Gtk.Align.CENTER)
-            rm = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["sw-btn"])
-
-            def _rm_snip(_b, key=trig):
-                cur = load_snippets()
-                cur.pop(key, None)
-                save_snippets(cur)
-                restart_if_active()
-                render_dict_and_snippets()
-
-            rm.connect("clicked", _rm_snip)
-            r.append(exp_lbl)
-            r.append(rm)
-            snip_list.append(r)
-
-    def add_word(*_):
-        val = word_entry.get_text().strip()
-        if not val:
-            return
-        cur = load_dictionary()
-        cur.append(val)
-        save_dictionary(cur)
-        word_entry.set_text("")
-        restart_if_active()
-        render_dict_and_snippets()
-
-    def add_snippet(*_):
-        trig = snip_trig.get_text().strip()
-        exp = snip_exp.get_text()
-        if not trig or not exp:
-            return
-        cur = load_snippets()
-        cur[trig] = exp
-        save_snippets(cur)
-        snip_trig.set_text("")
-        snip_exp.set_text("")
-        restart_if_active()
-        render_dict_and_snippets()
-
-    word_add_btn.connect("clicked", add_word)
-    word_entry.connect("activate", add_word)
-    snip_add_btn.connect("clicked", add_snippet)
-    snip_exp.connect("activate", add_snippet)
-
-    def open_dict_page(*_):
-        render_dict_and_snippets()
-        go("dict")
-
-    dict_btn.connect("clicked", open_dict_page)
-
-    # ── EXCEPTIONS PAGE ─────────────────────────────────────────────────────
-    exceptions_page = make_page("exceptions", "exceptions_title")
-    exc_hint = label(tr("exceptions_hint"), "sw-hint")
-    bind_text(exc_hint, "exceptions_hint", prop="text")
-    exceptions_page.append(exc_hint)
-
-    search_entry = Gtk.SearchEntry(placeholder_text=tr("exceptions_search"), css_classes=["sw-search"])
-    bind_text(search_entry, "exceptions_search", prop="placeholder")
-    exceptions_page.append(search_entry)
-
-    exc_note = label(tr("exceptions_note"), "sw-hint")
-    bind_text(exc_note, "exceptions_note", prop="text")
-    exceptions_page.append(exc_note)
-
-    exc_error = label("", "sw-error")
-    exc_error.set_visible(False)
-    exceptions_page.append(exc_error)
-
-    listing_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["sw-card"])
-    exceptions_page.append(listing_card)
+    apps_listbox = Gtk.ListBox(
+        selection_mode=Gtk.SelectionMode.NONE,
+        css_classes=["boxed-list"],
+    )
+    exc_box.append(apps_listbox)
 
     catalog = {}
-    app_icons = {}
+    icons = {}
+    running_classes = set()
 
-    def render_exclusions(*_):
-        while child := listing_card.get_first_child():
-            listing_card.remove(child)
-        try:
-            items = excluded.load()
-            exc_error.set_visible(False)
-        except (OSError, ValueError):
-            exc_error.set_text(tr("exceptions_read_err"))
-            exc_error.set_visible(True)
-            return
-        enabled_set = {k.casefold() for k in items}
-        defaults_map = excluded.default_labels(state_obj["lang"])
-        names = {**{k.casefold(): k for k in items}, **catalog, **defaults_map}
-        term = search_entry.get_text().strip().casefold()
-        matches = [(key, name) for key, name in names.items() if term in (key + " " + name).casefold()]
-        if not matches and term and not any(c.isspace() for c in term):
-            matches = [(term, term)]
-        for idx, (key, name) in enumerate(sorted(matches, key=lambda pair: pair[1].casefold())):
-            if idx > 0:
-                listing_card.append(Gtk.Box(css_classes=["sw-divider"]))
-            locked = excluded.protected(key) or (key != "jetbrains-*" and key.startswith("jetbrains-") and "jetbrains-*" in enabled_set)
-            line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            gicon = app_icons.get(key)
-            if gicon is not None:
-                line.append(Gtk.Image.new_from_gicon(gicon))
-            else:
-                line.append(Gtk.Image(icon_name="application-x-executable-symbolic"))
-            text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1, hexpand=True)
-            text_col.append(label(name, "sw-row-title"))
-            if name.casefold() != key:
-                text_col.append(label(key, "sw-hint"))
-            line.append(text_col)
-            sw = Gtk.Switch(active=locked or key in enabled_set, sensitive=not locked, valign=Gtk.Align.CENTER)
-            sw.set_tooltip_text(tr("protected_tip") if locked else tr("exclude_tip").format(name=name))
-
-            def on_toggle(widget, _prop, value=key):
-                try:
-                    saved = [i for i in excluded.load() if i.casefold() != value]
-                    if widget.get_active():
-                        saved.append(value)
-                    excluded.store(saved)
-                    exc_error.set_visible(False)
-                    if value == "jetbrains-*":
-                        GLib.idle_add(render_exclusions)
-                except (OSError, ValueError):
-                    exc_error.set_text(tr("exceptions_save_err"))
-                    exc_error.set_visible(True)
-                    GLib.idle_add(render_exclusions)
-
-            sw.connect("notify::active", on_toggle)
-            line.append(sw)
-            listing_card.append(line)
-
-    search_entry.connect("search-changed", render_exclusions)
-
-    def open_exceptions(*_):
+    def populate_catalog():
         catalog.clear()
-        app_icons.clear()
+        icons.clear()
+        running_classes.clear()
         for item in Gio.AppInfo.get_all():
             if item.get_nodisplay():
                 continue
@@ -1236,130 +993,239 @@ def show(app):
             key = (wm or ident.removesuffix(".desktop")).casefold()
             catalog[key] = item.get_display_name()
             if item.get_icon():
-                app_icons[key] = item.get_icon()
+                icons[key] = item.get_icon()
+        catalog.update(excluded.default_labels(lang))
         try:
             clients = json.loads(subprocess.check_output(["hyprctl", "-j", "clients"], timeout=1))
             for w in clients:
-                if w.get("class"):
-                    catalog.setdefault(w["class"].casefold(), w["class"])
+                cls = w.get("class")
+                if cls:
+                    k = cls.casefold()
+                    running_classes.add(k)
+                    catalog.setdefault(k, cls)
         except (ValueError, OSError, subprocess.SubprocessError):
             pass
-        go("exceptions")
-        search_entry.set_text("")
-        exc_error.set_visible(False)
-        render_exclusions()
-        search_entry.grab_focus()
 
-    exc_btn.connect("clicked", open_exceptions)
+    def render_exceptions(*_):
+        while child := apps_listbox.get_first_child():
+            apps_listbox.remove(child)
+        try:
+            items = excluded.load()
+        except (OSError, ValueError):
+            show_toast(tr["exc_read_err"])
+            return
+        enabled_set = {k.casefold() for k in items}
+        exc_count_badge.set_text(tr["exc_count"].format(n=len(enabled_set)))
 
-    # ── ABOUT PAGE ──────────────────────────────────────────────────────────
-    about_page = make_page("about", "about_title")
-    about_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["sw-card"])
-    about_ver = label(f"Cajlatland Switcher · v{VERSION}", "sw-row-title")
-    about_p1 = label(tr("about_body_1"), "sw-hint")
-    about_p2 = label(tr("about_body_2"), "sw-hint")
-    bind_text(about_p1, "about_body_1", prop="text")
-    bind_text(about_p2, "about_body_2", prop="text")
-    about_card.append(about_ver)
-    about_card.append(about_p1)
-    about_card.append(about_p2)
-    about_page.append(about_card)
+        names = {**{k.casefold(): k for k in items}, **catalog}
+        term = search_entry.get_text().strip().casefold()
+        matches = [
+            (key, name)
+            for key, name in names.items()
+            if term in (key + " " + name).casefold()
+        ]
+        custom_add = term and not any(c.isspace() for c in term) and term not in names
 
-    links_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["sw-card"])
-    for link_key, url in (
-        ("link_switcher", REPO),
-        ("link_cajlatland", CAJLATLAND_REPO),
-        ("link_github", "https://github.com/cajlat1kkk"),
-        ("link_vk", "https://vk.ru/ilyshalaev"),
-        ("link_telegram", "https://t.me/IlyShalaev"),
-    ):
-        link_btn = Gtk.LinkButton(uri=url, label=tr(link_key), halign=Gtk.Align.START, css_classes=["sw-link"])
-        bind_text(link_btn, link_key)
-        links_card.append(link_btn)
-    about_page.append(links_card)
+        matches.sort(
+            key=lambda pair: (
+                0 if pair[0] in enabled_set else (1 if pair[0] in running_classes else 2),
+                pair[1].casefold(),
+            )
+        )
+
+        if custom_add:
+            add_row = Adw.ActionRow(
+                title=tr["add_custom_t"].format(term=term),
+                subtitle=tr["add_custom_s"],
+                activatable=True,
+            )
+            add_row.add_prefix(Gtk.Image(icon_name="list-add-symbolic", pixel_size=24))
+            add_btn = Gtk.Button(label=tr["add"], css_classes=["suggested-action", "pill"], valign=Gtk.Align.CENTER)
+
+            def do_add(*_, val=term):
+                try:
+                    saved = [i for i in excluded.load() if i.casefold() != val]
+                    saved.append(val)
+                    excluded.store(saved)
+                    show_toast(tr["toast_added"].format(val=val))
+                    search_entry.set_text("")
+                    render_exceptions()
+                except (OSError, ValueError):
+                    show_toast(tr["toast_add_err"])
+
+            add_btn.connect("clicked", do_add)
+            add_row.connect("activated", do_add)
+            add_row.add_suffix(add_btn)
+            apps_listbox.append(add_row)
+
+        for key, name in matches:
+            locked = excluded.protected(key) or (
+                key != "jetbrains-*"
+                and key.startswith("jetbrains-")
+                and "jetbrains-*" in enabled_set
+            )
+            row = Adw.ActionRow(title=name, subtitle=key)
+            if key in icons:
+                img = Gtk.Image.new_from_gicon(icons[key])
+                img.set_pixel_size(28)
+            else:
+                img = Gtk.Image(
+                    icon_name="security-high-symbolic" if locked else "application-x-executable-symbolic",
+                    pixel_size=24,
+                )
+            row.add_prefix(img)
+
+            if key in running_classes:
+                row.add_suffix(
+                    Gtk.Label(
+                        label=tr["running_badge"],
+                        css_classes=["app-running-badge"],
+                        valign=Gtk.Align.CENTER,
+                    )
+                )
+            if locked:
+                lock_ico = Gtk.Image(
+                    icon_name="changes-prevent-symbolic",
+                    tooltip_text=tr["locked_tip"],
+                    valign=Gtk.Align.CENTER,
+                )
+                lock_ico.add_css_class("dim-label")
+                row.add_suffix(lock_ico)
+
+            sw = Gtk.Switch(
+                active=locked or key in enabled_set,
+                sensitive=not locked,
+                valign=Gtk.Align.CENTER,
+            )
+
+            def on_toggle(widget, _pspec, val=key, disp=name):
+                try:
+                    saved = [i for i in excluded.load() if i.casefold() != val]
+                    if widget.get_active():
+                        saved.append(val)
+                    excluded.store(saved)
+                    exc_count_badge.set_text(tr["exc_count"].format(n=len(saved)))
+                    if val == "jetbrains-*":
+                        GLib.idle_add(render_exceptions)
+                except (OSError, ValueError):
+                    show_toast(tr["toast_save_err"].format(name=disp))
+                    GLib.idle_add(render_exceptions)
+
+            sw.connect("notify::active", on_toggle)
+            row.add_suffix(sw)
+            apps_listbox.append(row)
+
+    search_timer = [0]
+
+    def on_search_changed(*_):
+        if search_timer[0]:
+            GLib.source_remove(search_timer[0])
+
+        def run_search():
+            search_timer[0] = 0
+            render_exceptions()
+            return False
+
+        search_timer[0] = GLib.timeout_add(100, run_search)
+
+    search_entry.connect("search-changed", on_search_changed)
+
+    def on_tab_changed(_stack, _pspec):
+        name = stack.get_visible_child_name()
+        if name == "exceptions":
+            populate_catalog()
+            render_exceptions()
+        elif name == "settings":
+            refresh_learned()
+
+    stack.connect("notify::visible-child-name", on_tab_changed)
+
+    p_exc = stack.add_titled(exc_scroll, "exceptions", tr["tab_exceptions"])
+    p_exc.set_icon_name("application-x-executable-symbolic")
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # LIVE STATUS REFRESH (NON-BLOCKING ASYNC SUBPROCESS)
+    # ═══════════════════════════════════════════════════════════════════════
+    status_in_flight = [False]
+    window_closed = [False]
+
+    def apply_status(running):
+        if window_closed[0]:
+            return
+        paused = running and is_paused()
+        syncing_state[0] = True
+        master_switch.set_active(running)
+        syncing_state[0] = False
+
+        for cls in ("state-on", "state-paused", "state-off"):
+            hero_card.remove_css_class(cls)
+            status_pill.remove_css_class(cls)
+
+        if not running:
+            hero_card.add_css_class("state-off")
+            status_pill.add_css_class("state-off")
+            status_pill.set_text(tr["status_off"])
+            pause_btn.set_sensitive(False)
+            pause_btn.set_label(tr["pause"])
+        elif paused:
+            hero_card.add_css_class("state-paused")
+            status_pill.add_css_class("state-paused")
+            status_pill.set_text(tr["status_paused"])
+            pause_btn.set_sensitive(True)
+            pause_btn.set_label(tr["resume"])
+        else:
+            hero_card.add_css_class("state-on")
+            status_pill.add_css_class("state-on")
+            status_pill.set_text(tr["status_on"])
+            pause_btn.set_sensitive(True)
+            pause_btn.set_label(tr["pause"])
 
     def refresh_status():
-        running = active()
-        paused = (Path(GLib.get_user_runtime_dir()) / "cajlatland-switcher.paused").exists()
-        status_pill.remove_css_class("on")
-        status_pill.remove_css_class("paused")
-        status_pill.remove_css_class("off")
-        if running and paused:
-            status_pill.set_text(f"● {tr('status_paused')}")
-            status_pill.add_css_class("paused")
-        elif running:
-            status_pill.set_text(f"● {tr('status_on')}")
-            status_pill.add_css_class("on")
-        else:
-            status_pill.set_text(f"○ {tr('status_off')}")
-            status_pill.add_css_class("off")
-        state_obj["updating_switch"] = True
-        master_switch.set_active(running)
-        state_obj["updating_switch"] = False
+        if window_closed[0] or status_in_flight[0]:
+            return True
+        status_in_flight[0] = True
+        try:
+            proc = Gio.Subprocess.new(
+                ["systemctl", "--user", "is-active", "--quiet", UNIT],
+                Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE,
+            )
+        except GLib.Error:
+            status_in_flight[0] = False
+            apply_status(False)
+            return True
+
+        def on_done(p, res):
+            status_in_flight[0] = False
+            try:
+                p.wait_finish(res)
+                running = p.get_successful()
+            except GLib.Error:
+                running = False
+            apply_status(running)
+
+        proc.wait_async(None, on_done)
         return True
 
-    def apply_language(new_lang):
-        if new_lang not in SUPPORTED_LANGS:
-            return
-        state_obj["lang"] = new_lang
-        win.set_title(tr("title"))
-        for fn in widgets_to_refresh:
-            fn()
-        refresh_status()
-        if pages.get_visible_child_name() == "exceptions":
-            render_exclusions()
-        elif pages.get_visible_child_name() == "dict":
-            render_dict_and_snippets()
-
-    def on_lang_selected(dropdown, _param):
-        if state_obj["updating_lang"]:
-            return
-        idx = dropdown.get_selected()
-        if 0 <= idx < len(lang_codes):
-            apply_language(lang_codes[idx])
-
-    lang_dropdown.connect("notify::selected", on_lang_selected)
-
-    def on_shell_state_changed(_monitor, file, other_file, _event):
-        names = {f.get_basename() for f in (file, other_file) if f is not None}
-        if names & {SETTINGS_JSON.name, STATE_JSON.name, DYNAMIC_COLORS_JSON.name}:
-            GLib.idle_add(apply_theme)
-        if SETTINGS_JSON.name in names:
-            detected = detect_language()
-            if detected != state_obj["lang"]:
-                def _sync():
-                    state_obj["updating_lang"] = True
-                    lang_dropdown.set_selected(lang_codes.index(detected))
-                    state_obj["updating_lang"] = False
-                    apply_language(detected)
-                    return False
-                GLib.idle_add(_sync)
-
-    state_monitor = None
-    try:
-        if SHELL_STATE_DIR.exists():
-            state_monitor = Gio.File.new_for_path(str(SHELL_STATE_DIR)).monitor_directory(
-                Gio.FileMonitorFlags.WATCH_MOVES, None
-            )
-            state_monitor.connect("changed", on_shell_state_changed)
-    except GLib.Error:
-        state_monitor = None
-
     refresh_status()
-    timer = GLib.timeout_add_seconds(4, refresh_status)
+    timer = GLib.timeout_add_seconds(3, refresh_status)
 
     def on_close(*_):
+        window_closed[0] = True
         GLib.source_remove(timer)
-        if state_monitor is not None:
-            state_monitor.cancel()
+        if search_timer[0]:
+            GLib.source_remove(search_timer[0])
+            search_timer[0] = 0
         return False
 
     win.connect("close-request", on_close)
-    go("home")
     win.present()
 
 
-if __name__ == "__main__":
-    app = Gtk.Application(application_id="org.cajlatland.Switcher")
-    app.connect("activate", show)
+def main():
+    app = Adw.Application(application_id="org.cajlatland.Switcher")
+    app.connect("activate", build_window)
     app.run([])
+
+
+if __name__ == "__main__":
+    main()

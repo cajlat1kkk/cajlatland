@@ -1,1 +1,12 @@
 Linux GitHub Hyprland Wayland Docker PostgreSQL SELECT sudo systemctl cajlatland localhost HTTP SSH Rust Python Arch GTK Debian Ubuntu
+yt js ts rs py go ui ux db id ip ok pr mr ci cd os vm ai ml io fs
+cli gui api sdk ssh vpn dns tcp udp tls ssl jwt sql orm css dom svg png jpg gif pdf zip tar
+git vim nvim zsh bash fish tmux hyprland hyprctl waybar wofi rofi kitty alacritty wezterm foot
+pacman yay paru aur systemd journalctl systemctl dbus ibus fcitx wayland xwayland pipewire wireplumber
+nvidia amd intel vulkan opengl docker podman k8s kubectl nginx caddy redis postgres postgresql sqlite mysql mongo kafka grpc graphql rest
+json yaml toml xml html http https localhost github gitlab codex claude gemini chatgpt openai anthropic google yandex telegram discord slack figma notion obsidian vscode codium jetbrains
+rust cargo clippy rustc python pytest pip uv node npm pnpm bun deno react vue svelte next vite webpack
+linux arch cachyos debian ubuntu fedora nixos macos windows iphone ipad android pixel steam proton wine lutris
+lol lmao omg wtf btw tbh idk imo imho fyi brb afk gg wp glhf
+buf cfg req res ptr ctx env arg opt dst src tmp dir pid uid gid tty pty ipc rpc abi ffi ast jit aot pkg dep ver rev sha aes rsa arp nic sed awk pwd gcc gdb tsx jsx sso acl cdn waf sla kpi roi crm erp mvp poc rfp rfc adr sre ops sec
+кек кекв лол рофл кринж вайб имба краш чилл дедлайн деплой коммит пуш пулл мерж рефакторинг фикс баг фича таск митинг созвон пруф фейк хейт хайп стрим донат агриться фармить лут скилл нерф бафф патч мод сервер аккаунт логин пароль юзер админ модер чат бот ссылка скрипт плагин виджет конфиг терминал консоль браузер телега вк ютуб гугл яндекс код репо ветка тест билд релиз винда линукс арч макос айфон макбук гитхаб хайпрленд дискорд слак ноушн фигма докер кубер постгрес редис питон раст тайпскрипт джаваскрипт реакт свелт нода

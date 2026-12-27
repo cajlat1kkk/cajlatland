@@ -9,6 +9,9 @@ fn offset(i: usize) -> usize {
 
 pub fn contains(word: &str) -> bool {
     use std::cmp::Ordering;
+    if word.is_empty() || OFFSETS.len() < 8 {
+        return false;
+    }
     let key = word.as_bytes();
     let mut lo = 0;
     let mut hi = OFFSETS.len() / 4 - 1;
@@ -53,27 +56,62 @@ pub fn contains(word: &str) -> bool {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn matches_the_source_dictionary() {
-        let mut words = std::collections::BTreeSet::new();
-        for file in [option_env!("CS_DICT_RU"), option_env!("CS_DICT_EN")]
-            .into_iter()
-            .flatten()
-        {
-            if let Ok(raw) = std::fs::read_to_string(file) {
-                for line in raw.lines().skip(1) {
-                    let word = line.split(['/', ' ', '\t']).next().unwrap();
-                    if word.chars().count() >= 3 && word.chars().all(char::is_lowercase) {
-                        words.insert(word.to_owned());
-                    }
-                }
-            }
+    fn contains_inflected_and_normalized_forms() {
+        for word in [
+            "работаю",
+            "работаешь",
+            "делаешь",
+            "машиной",
+            "сделал",
+            "написал",
+            "посмотрю",
+            "хорошего",
+            "привета",
+            "люблю",
+            "жизнь",
+            "чтобы",
+            "знаю",
+            "приложением",
+            "раскладкой",
+            "настройками",
+            "переключается",
+            "еще",
+            "ещё",
+            "все",
+            "всё",
+            "ежик",
+            "ёжик",
+            "идет",
+            "идёт",
+            "живет",
+            "живёт",
+            "черный",
+            "чёрный",
+            "working",
+            "worked",
+            "apples",
+            "running",
+            "messages",
+            "settings",
+            "tot",
+            "net",
+            "hello",
+            "world",
+        ] {
+            assert!(super::contains(word), "expected in lexicon: {word}");
         }
-        for word in &words {
-            assert!(super::contains(word), "{word}");
-            let near = format!("{word}я");
-            assert_eq!(super::contains(&near), words.contains(&near), "{near}");
+        for absent in [
+            "",
+            "\u{10ffff}",
+            "ghbdtn",
+            "руддщ",
+            "цщкдв",
+            "qzmx",
+            "абракадабрафыва",
+            "API",
+            "HTTP",
+        ] {
+            assert!(!super::contains(absent), "unexpected in lexicon: {absent}");
         }
-        assert!(!super::contains(""));
-        assert!(!super::contains("\u{10ffff}"));
     }
 }

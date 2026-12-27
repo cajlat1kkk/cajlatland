@@ -21,15 +21,38 @@ static gboolean option(GKeyFile *key, const char *name) {
            g_key_file_get_boolean(key, "Switcher", name, NULL);
 }
 Settings settings(void) {
+    static gboolean have_cache = FALSE;
+    static Settings cached = {0};
+    static time_t cached_sec = 0;
+    static long cached_nsec = 0;
+    static off_t cached_size = -1;
+
     g_autofree char *path = config_path("switcher.ini");
-    g_autoptr(GKeyFile) key = g_key_file_new();
-    if (!g_key_file_load_from_file(key, path, G_KEY_FILE_NONE, NULL))
+    struct stat st;
+    if (stat(path, &st) != 0) {
+        have_cache = FALSE;
+        cached_size = -1;
         return (Settings){0};
+    }
+    if (!have_cache || st.st_mtim.tv_sec != cached_sec || st.st_mtim.tv_nsec != cached_nsec ||
+        st.st_size != cached_size) {
+        g_autoptr(GKeyFile) key = g_key_file_new();
+        if (!g_key_file_load_from_file(key, path, G_KEY_FILE_NONE, NULL)) {
+            have_cache = FALSE;
+            return (Settings){0};
+        }
+        cached = (Settings){option(key, "enabled"), option(key, "layout"), option(key, "typos"),
+                            option(key, "single"),  option(key, "double"), option(key, "chord")};
+        cached_sec = st.st_mtim.tv_sec;
+        cached_nsec = st.st_mtim.tv_nsec;
+        cached_size = st.st_size;
+        have_cache = TRUE;
+    }
+    Settings res = cached;
     g_autofree char *pause = pause_path();
-    return (Settings){
-        option(key, "enabled"), option(key, "layout") && !g_file_test(pause, G_FILE_TEST_EXISTS),
-        option(key, "typos"),   option(key, "single"),
-        option(key, "double"),  option(key, "chord")};
+    if (res.layout && g_file_test(pause, G_FILE_TEST_EXISTS))
+        res.layout = FALSE;
+    return res;
 }
 
 /* Hyprland's IPC closes the stream after one response. Bound both wait time
@@ -83,17 +106,46 @@ static gboolean listed(const char *id, json_object *items) {
     return FALSE;
 }
 static gboolean blocked(const char *id, const char *initial) {
+    static json_object *cached_root = NULL;
+    static gboolean cached_exists = FALSE;
+    static gboolean cached_defaults = TRUE;
+    static time_t cached_sec = 0;
+    static long cached_nsec = 0;
+    static off_t cached_size = -1;
+
     g_autofree char *path = config_path("excluded-apps.json");
-    gboolean defaults = TRUE, result = FALSE;
-    if (g_file_test(path, G_FILE_TEST_EXISTS)) {
-        json_object *root = json_object_from_file(path);
-        defaults = json_object_is_type(root, json_type_array);
-        json_object *rules = defaults ? root : json_object_object_get(root, "applications");
+    struct stat st;
+    gboolean exists = (stat(path, &st) == 0);
+    if (!exists) {
+        if (cached_root) {
+            json_object_put(cached_root);
+            cached_root = NULL;
+        }
+        cached_exists = FALSE;
+        cached_defaults = TRUE;
+        cached_size = -1;
+    } else if (!cached_exists || st.st_mtim.tv_sec != cached_sec ||
+               st.st_mtim.tv_nsec != cached_nsec || st.st_size != cached_size) {
+        if (cached_root) {
+            json_object_put(cached_root);
+            cached_root = NULL;
+        }
+        cached_root = json_object_from_file(path);
+        cached_defaults = json_object_is_type(cached_root, json_type_array);
+        cached_exists = TRUE;
+        cached_sec = st.st_mtim.tv_sec;
+        cached_nsec = st.st_mtim.tv_nsec;
+        cached_size = st.st_size;
+    }
+
+    gboolean result = FALSE;
+    if (cached_exists) {
+        json_object *rules =
+            cached_defaults ? cached_root : json_object_object_get(cached_root, "applications");
         result = !json_object_is_type(rules, json_type_array) || listed(id, rules) ||
                  listed(initial, rules);
-        json_object_put(root);
     }
-    if (defaults) {
+    if (cached_defaults) {
         const char *ids[] = {id, initial, NULL};
         for (int i = 0; ids[i]; i++)
             if (!strcmp(ids[i], "code") || !strcmp(ids[i], "code-insiders") ||
@@ -128,7 +180,9 @@ gboolean current_focus(Focus *out, gboolean native_only, gboolean allow_terminal
                        g_str_has_prefix(id, "ru.yandex.desktop.browser") || !strcmp(id, "code") ||
                        !strcmp(id, "code-oss") || !strcmp(id, "code-insiders") ||
                        !strcmp(id, "codium") || !strcmp(id, "vscodium") ||
-                       g_str_has_prefix(id, "chromium") || g_str_has_prefix(id, "google-chrome");
+                       g_str_has_prefix(id, "chromium") || g_str_has_prefix(id, "google-chrome") ||
+                       g_str_has_prefix(id, "brave") || g_str_has_prefix(id, "vivaldi") ||
+                       g_str_has_prefix(id, "opera") || g_str_has_prefix(id, "electron");
     }
     json_object_put(win);
     return ok;
@@ -137,7 +191,41 @@ gboolean same_focus(const Focus *expected, gboolean native_only) {
     Focus now = {0};
     return current_focus(&now, native_only, FALSE) && !strcmp(now.address, expected->address);
 }
-static gboolean change_group(const char *requested, gboolean previous) {
+static gboolean is_physical_keyboard(const char *name) {
+    if (!name || !*name)
+        return FALSE;
+    if (g_str_has_prefix(name, "hl-virtual-keyboard") || g_str_has_prefix(name, "video-bus") ||
+        g_str_has_prefix(name, "power-button") || g_str_has_prefix(name, "sleep-button"))
+        return FALSE;
+    return TRUE;
+}
+static gboolean is_real_keyboard(const char *name, gboolean is_main) {
+    (void)is_main;
+    return is_physical_keyboard(name);
+}
+static json_object *pick_primary_keyboard(json_object *items) {
+    size_t count = json_object_array_length(items);
+    json_object *phys_fallback = NULL;
+    json_object *main_fallback = NULL;
+    for (size_t i = 0; i < count; i++) {
+        json_object *kb = json_object_array_get_idx(items, i);
+        const char *name = field(kb, "name");
+        gboolean is_main = json_object_get_boolean(json_object_object_get(kb, "main"));
+        if (is_physical_keyboard(name)) {
+            if (is_main)
+                return kb;
+            if (!phys_fallback)
+                phys_fallback = kb;
+        } else if (is_main && !main_fallback) {
+            main_fallback = kb;
+        }
+    }
+    return phys_fallback ? phys_fallback : main_fallback;
+}
+static gboolean change_group(const char *requested, gboolean previous, gboolean force,
+                             int *new_group_out) {
+    if (new_group_out)
+        *new_group_out = -1;
     json_object *devices = query("j/devices");
     json_object *items = json_object_object_get(devices, "keyboards");
     gboolean was_ru = FALSE;
@@ -145,63 +233,135 @@ static gboolean change_group(const char *requested, gboolean previous) {
     if (!json_object_is_type(items, json_type_array))
         goto done;
     size_t count = json_object_array_length(items);
-    json_object *main = NULL;
-    for (size_t i = 0; i < count; i++) {
-        json_object *kb = json_object_array_get_idx(items, i);
-        if (json_object_get_boolean(json_object_object_get(kb, "main"))) {
-            main = kb;
-            break;
-        }
-    }
+    json_object *main = pick_primary_keyboard(items);
     if (!main)
         goto done;
     groups = g_strsplit(field(main, "layout"), ",", -1);
     guint n = g_strv_length(groups);
     if (n < 2)
         goto done;
-    guint index = json_object_get_int(json_object_object_get(main, "active_layout_index"));
+    guint index = (guint)json_object_get_int(json_object_object_get(main, "active_layout_index"));
     was_ru = !strcmp(groups[(index + n - 1) % n], "ru");
     if (previous)
         goto done;
     const char *target = requested ? requested : groups[(index + 1) % n];
-    gboolean same = TRUE, needs = FALSE;
-    guint target_idx = 0;
+    if (new_group_out)
+        *new_group_out = !strcmp(target, "ru") ? 1 : 0;
     for (size_t i = 0; i < count; i++) {
         json_object *kb = json_object_array_get_idx(items, i);
-        if (strcmp(field(kb, "layout"), field(main, "layout")))
-            same = FALSE;
-        g_auto(GStrv) local = g_strsplit(field(kb, "layout"), ",", -1);
-        guint pos;
-        if (!g_strv_contains((const gchar *const *)local, target))
+        const char *name = field(kb, "name");
+        gboolean is_main = json_object_get_boolean(json_object_object_get(kb, "main"));
+        if (!is_real_keyboard(name, is_main))
             continue;
-        for (pos = 0; strcmp(local[pos], target); pos++) {
-        }
-        target_idx = pos;
-        if ((guint)json_object_get_int(json_object_object_get(kb, "active_layout_index")) != pos)
-            needs = TRUE;
-    }
-    if (same && needs) {
-        g_autofree char *cmd = g_strdup_printf("/switchxkblayout all %u", target_idx);
-        g_free(request(cmd));
-    } else if (needs) {
-        for (size_t i = 0; i < count; i++) {
-            json_object *kb = json_object_array_get_idx(items, i);
-            g_auto(GStrv) local = g_strsplit(field(kb, "layout"), ",", -1);
-            for (guint j = 0; local[j]; j++)
-                if (!strcmp(local[j], target) && (guint)json_object_get_int(json_object_object_get(
-                                                     kb, "active_layout_index")) != j) {
-                    g_autofree char *cmd =
-                        g_strdup_printf("/switchxkblayout %s %u", field(kb, "name"), j);
+        g_auto(GStrv) local = g_strsplit(field(kb, "layout"), ",", -1);
+        guint n_local = g_strv_length(local);
+        guint cur_idx =
+            (guint)json_object_get_int(json_object_object_get(kb, "active_layout_index"));
+        for (guint j = 0; j < n_local; j++) {
+            if (!strcmp(local[j], target)) {
+                if (cur_idx != j) {
+                    g_autofree char *cmd = g_strdup_printf("/switchxkblayout %s %u", name, j);
                     g_free(request(cmd));
+                } else if (force && n_local >= 2) {
+                    guint other = (j + 1) % n_local;
+                    g_autofree char *cmd1 = g_strdup_printf("/switchxkblayout %s %u", name, other);
+                    g_autofree char *cmd2 = g_strdup_printf("/switchxkblayout %s %u", name, j);
+                    g_free(request(cmd1));
+                    g_free(request(cmd2));
                 }
+                break;
+            }
         }
     }
 done:
     json_object_put(devices);
     return was_ru;
 }
-void keyboard_group(const char *target) { change_group(target, FALSE); }
-gboolean previous_russian(void) { return change_group(NULL, TRUE); }
+int keyboard_group_sync(const char *target) {
+    int grp = -1;
+    change_group(target, FALSE, FALSE, &grp);
+    return grp;
+}
+int keyboard_group_force(const char *target) {
+    int grp = -1;
+    change_group(target, FALSE, TRUE, &grp);
+    return grp;
+}
+void keyboard_group(const char *target) { (void)keyboard_group_sync(target); }
+gboolean previous_russian(void) { return change_group(NULL, TRUE, FALSE, NULL); }
+gboolean query_xkb_rules(XkbRules *out, int *layout_idx, gboolean *caps_lock) {
+    json_object *devices = query("j/devices");
+    if (!devices)
+        return FALSE;
+    json_object *items = json_object_object_get(devices, "keyboards");
+    gboolean ok = FALSE;
+    if (json_object_is_type(items, json_type_array)) {
+        json_object *main = pick_primary_keyboard(items);
+        if (main) {
+            if (out) {
+                g_strlcpy(out->rules, field(main, "rules"), sizeof out->rules);
+                g_strlcpy(out->model, field(main, "model"), sizeof out->model);
+                g_strlcpy(out->layout, field(main, "layout"), sizeof out->layout);
+                g_strlcpy(out->variant, field(main, "variant"), sizeof out->variant);
+                g_strlcpy(out->options, field(main, "options"), sizeof out->options);
+            }
+            g_auto(GStrv) groups = g_strsplit(field(main, "layout"), ",", -1);
+            guint n = g_strv_length(groups);
+            guint idx =
+                (guint)json_object_get_int(json_object_object_get(main, "active_layout_index"));
+            if (layout_idx) {
+                if (idx < n && !strcmp(groups[idx], "ru"))
+                    *layout_idx = 1;
+                else
+                    *layout_idx = 0;
+            }
+            if (caps_lock)
+                *caps_lock = json_object_get_boolean(json_object_object_get(main, "capsLock"));
+            ok = TRUE;
+        }
+    }
+    json_object_put(devices);
+    return ok;
+}
+gboolean query_keyboard_state(int *layout_idx, gboolean *caps_lock) {
+    return query_xkb_rules(NULL, layout_idx, caps_lock);
+}
+int connect_hypr_events(void) {
+    const char *instance = g_getenv("HYPRLAND_INSTANCE_SIGNATURE");
+    if (!instance)
+        return -1;
+    g_autofree char *path =
+        g_build_filename(g_get_user_runtime_dir(), "hypr", instance, ".socket2.sock", NULL);
+    struct sockaddr_un addr = {.sun_family = AF_UNIX};
+    if (g_strlcpy(addr.sun_path, path, sizeof addr.sun_path) >= sizeof addr.sun_path)
+        return -1;
+    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (fd < 0)
+        return -1;
+    if (connect(fd, (struct sockaddr *)&addr, sizeof addr) < 0 && errno != EINPROGRESS) {
+        close(fd);
+        return -1;
+    }
+    return fd;
+}
+int dgram_socket(const char *name) {
+    g_autofree char *path = g_build_filename(g_get_user_runtime_dir(), name, NULL);
+    unlink(path);
+    int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (fd < 0)
+        return -1;
+    struct sockaddr_un addr = {.sun_family = AF_UNIX};
+    if (g_strlcpy(addr.sun_path, path, sizeof addr.sun_path) >= sizeof addr.sun_path) {
+        close(fd);
+        return -1;
+    }
+    if (bind(fd, (struct sockaddr *)&addr, sizeof addr) < 0) {
+        close(fd);
+        return -1;
+    }
+    chmod(path, 0600);
+    return fd;
+}
 const char *text_group(const char *text) {
     for (; *text; text = g_utf8_next_char(text)) {
         GUnicodeScript script = g_unichar_get_script(g_utf8_get_char(text));
@@ -212,62 +372,181 @@ const char *text_group(const char *text) {
     }
     return NULL;
 }
-gboolean ignored_word(const char *word, gboolean reject) {
-    static sqlite3 *db;
-    static guint8 salt[32];
-    g_autofree char *lower = NULL;
-    g_autoptr(GHmac) mac = NULL;
-    if (!db) {
-        g_autofree char *dir =
-            g_build_filename(g_get_user_state_dir(), "cajlatland-switcher", NULL);
-        g_autofree char *path = g_build_filename(dir, "exceptions.sqlite3", NULL);
-        if (!reject && !g_file_test(path, G_FILE_TEST_EXISTS))
-            return FALSE;
-        if (g_mkdir_with_parents(dir, 0700) < 0)
-            return TRUE;
-        if (sqlite3_open(path, &db) != SQLITE_OK)
-            goto fail;
-        if (sqlite3_exec(db,
-                         "CREATE TABLE IF NOT EXISTS secret(id INTEGER PRIMARY KEY,salt BLOB);"
-                         "CREATE TABLE IF NOT EXISTS ignored(digest BLOB PRIMARY KEY);"
-                         "INSERT OR IGNORE INTO secret VALUES(1,randomblob(32));",
-                         NULL, NULL, NULL) != SQLITE_OK)
-            goto fail;
-        sqlite3_stmt *stmt = NULL;
-        if (sqlite3_prepare_v2(db, "SELECT salt FROM secret WHERE id=1", -1, &stmt, NULL) !=
-            SQLITE_OK)
-            goto fail;
-        gboolean ok =
-            sqlite3_step(stmt) == SQLITE_ROW && sqlite3_column_bytes(stmt, 0) == sizeof salt;
-        if (ok)
-            memcpy(salt, sqlite3_column_blob(stmt, 0), sizeof salt);
-        sqlite3_finalize(stmt);
-        if (!ok)
-            goto fail;
-    }
-    lower = g_utf8_casefold(word, -1);
-    mac = g_hmac_new(G_CHECKSUM_SHA256, salt, sizeof salt);
-    g_hmac_update(mac, (guchar *)lower, strlen(lower));
-    guint8 digest[32];
-    gsize len = sizeof digest;
-    g_hmac_get_digest(mac, digest, &len);
-    sqlite3_stmt *query = NULL;
-    const char *sql =
-        reject ? "INSERT OR IGNORE INTO ignored VALUES(?)" : "SELECT 1 FROM ignored WHERE digest=?";
-    if (sqlite3_prepare_v2(db, sql, -1, &query, NULL) != SQLITE_OK)
-        return TRUE;
-    sqlite3_bind_blob(query, 1, digest, len, SQLITE_STATIC);
-    int status = sqlite3_step(query);
-    sqlite3_finalize(query);
-    return reject || status != SQLITE_DONE;
+static sqlite3 *learn_db;
+static guint8 learn_salt[32];
+static GHashTable *session_ignored;
+
+/* Returns 1 if DB is ready, -1 if DB does not exist yet (when !create), 0 on error. */
+static int ensure_learn_db(gboolean create) {
+    if (learn_db)
+        return 1;
+    g_autofree char *dir = g_build_filename(g_get_user_state_dir(), "cajlatland-switcher", NULL);
+    g_autofree char *path = g_build_filename(dir, "exceptions.sqlite3", NULL);
+    if (!create && !g_file_test(path, G_FILE_TEST_EXISTS))
+        return -1;
+    if (g_mkdir_with_parents(dir, 0700) < 0)
+        return 0;
+    if (sqlite3_open(path, &learn_db) != SQLITE_OK)
+        goto fail;
+    sqlite3_busy_timeout(learn_db, 50);
+    if (sqlite3_exec(learn_db,
+                     "CREATE TABLE IF NOT EXISTS secret(id INTEGER PRIMARY KEY,salt BLOB);"
+                     "CREATE TABLE IF NOT EXISTS ignored(digest BLOB PRIMARY KEY);"
+                     "CREATE TABLE IF NOT EXISTS rejections("
+                     "digest BLOB PRIMARY KEY,count INTEGER NOT NULL DEFAULT 1);"
+                     "INSERT OR IGNORE INTO secret VALUES(1,randomblob(32));",
+                     NULL, NULL, NULL) != SQLITE_OK)
+        goto fail;
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_prepare_v2(learn_db, "SELECT salt FROM secret WHERE id=1", -1, &stmt, NULL) !=
+        SQLITE_OK)
+        goto fail;
+    gboolean ok = sqlite3_step(stmt) == SQLITE_ROW &&
+                  sqlite3_column_bytes(stmt, 0) == (int)sizeof learn_salt;
+    if (ok)
+        memcpy(learn_salt, sqlite3_column_blob(stmt, 0), sizeof learn_salt);
+    sqlite3_finalize(stmt);
+    if (!ok)
+        goto fail;
+    return 1;
 fail:
-    sqlite3_close(db);
-    db = NULL;
-    return TRUE;
+    if (learn_db) {
+        sqlite3_close(learn_db);
+        learn_db = NULL;
+    }
+    return 0;
 }
+
+static void compute_digest(const char *lower, guint8 digest[32], gsize *out_len) {
+    g_autoptr(GHmac) mac = g_hmac_new(G_CHECKSUM_SHA256, learn_salt, sizeof learn_salt);
+    g_hmac_update(mac, (const guchar *)lower, strlen(lower));
+    *out_len = 32;
+    g_hmac_get_digest(mac, digest, out_len);
+}
+
+static const char *last_token_ptr(const char *s) {
+    if (!s || !*s)
+        return s;
+    const char *p = s + strlen(s);
+    while (p > s && (p[-1] == ' ' || p[-1] == '\t' || p[-1] == '\n' || p[-1] == '\r'))
+        p--;
+    const char *tok = p;
+    while (tok > s) {
+        const char *prev = g_utf8_prev_char(tok);
+        if (g_unichar_isspace(g_utf8_get_char(prev)))
+            break;
+        tok = prev;
+    }
+    return tok;
+}
+
+gboolean is_word_ignored(const char *word) {
+    if (!word || !*word)
+        return FALSE;
+    g_autofree char *lower = g_utf8_casefold(word, -1);
+    if (session_ignored && g_hash_table_contains(session_ignored, lower))
+        return TRUE;
+    int state = ensure_learn_db(FALSE);
+    if (state < 0)
+        return FALSE;
+    if (state == 0)
+        return TRUE;
+    guint8 digest[32];
+    gsize len = 0;
+    compute_digest(lower, digest, &len);
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_prepare_v2(learn_db, "SELECT 1 FROM ignored WHERE digest=?", -1, &stmt, NULL) !=
+        SQLITE_OK)
+        return TRUE;
+    sqlite3_bind_blob(stmt, 1, digest, (int)len, SQLITE_STATIC);
+    int status = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    return status != SQLITE_DONE;
+}
+
+void record_rejection(const char *word) {
+    if (!word || !*word)
+        return;
+    g_autofree char *lower = g_utf8_casefold(word, -1);
+    if (!session_ignored)
+        session_ignored = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    g_hash_table_add(session_ignored, g_strdup(lower));
+    if (ensure_learn_db(TRUE) != 1)
+        return;
+    guint8 digest[32];
+    gsize len = 0;
+    compute_digest(lower, digest, &len);
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_prepare_v2(learn_db,
+                           "INSERT INTO rejections(digest,count) VALUES(?,1) "
+                           "ON CONFLICT(digest) DO UPDATE SET count=count+1",
+                           -1, &stmt, NULL) == SQLITE_OK) {
+        sqlite3_bind_blob(stmt, 1, digest, (int)len, SQLITE_STATIC);
+        sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+    }
+    int count = 0;
+    if (sqlite3_prepare_v2(learn_db, "SELECT count FROM rejections WHERE digest=?", -1, &stmt,
+                           NULL) == SQLITE_OK) {
+        sqlite3_bind_blob(stmt, 1, digest, (int)len, SQLITE_STATIC);
+        if (sqlite3_step(stmt) == SQLITE_ROW)
+            count = sqlite3_column_int(stmt, 0);
+        sqlite3_finalize(stmt);
+    }
+    if (count >= 2 &&
+        sqlite3_prepare_v2(learn_db, "INSERT OR IGNORE INTO ignored VALUES(?)", -1, &stmt, NULL) ==
+            SQLITE_OK) {
+        sqlite3_bind_blob(stmt, 1, digest, (int)len, SQLITE_STATIC);
+        sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+    }
+}
+
+void record_undo_rejection(const char *orig) {
+    if (!orig || !*orig)
+        return;
+    record_rejection(orig);
+    const char *tail = last_token_ptr(orig);
+    if (tail && *tail && tail != orig)
+        record_rejection(tail);
+}
+
+gboolean ignored_word(const char *word, gboolean reject) {
+    if (reject) {
+        record_rejection(word);
+        return TRUE;
+    }
+    return is_word_ignored(word);
+}
+
 gboolean corrected(const char *word, Settings options, char *out, size_t cap) {
     return options.enabled && cs_correct(word, options.layout | (options.typos << 1), out, cap) &&
-           !ignored_word(word, FALSE);
+           !is_word_ignored(word);
+}
+
+gboolean corrected_phrase(const char *phrase, Settings options, size_t *replace_bytes,
+                          unsigned *kind, char *out, size_t cap) {
+    if (!options.enabled || !(options.layout || options.typos) || !phrase || !*phrase ||
+        !replace_bytes)
+        return FALSE;
+    unsigned flags = (options.layout ? 1u : 0u) | (options.typos ? 2u : 0u);
+    size_t rb = 0;
+    unsigned k = 0;
+    if (!cs_correct_phrase(phrase, flags, &rb, &k, out, cap))
+        return FALSE;
+    size_t len = strlen(phrase);
+    if (rb == 0 || rb > len)
+        return FALSE;
+    const char *slice = phrase + len - rb;
+    if (is_word_ignored(slice))
+        return FALSE;
+    const char *last = last_token_ptr(phrase);
+    if (last && *last && strcmp(last, slice) != 0 && is_word_ignored(last))
+        return FALSE;
+    *replace_bytes = rb;
+    if (kind)
+        *kind = k;
+    return TRUE;
 }
 int gesture_fifo(const char *name) {
     g_autofree char *path = g_build_filename(g_get_user_runtime_dir(), name, NULL);

@@ -209,7 +209,6 @@ qemu-desktop                 # the qemu quickemu runs · quickemu is from the AU
 # group developer
 # ── DEVELOPMENT ─────────────────────────────────────────────────────────────
 
-lua                          # luac, for ./setup check
 inotify-tools                # ./setup sync --watch, which copies every save
 
 # group standard
@@ -218,12 +217,15 @@ rust  # Cajlatland Switcher
 python-gobject  # Cajlatland Switcher
 
 gtk4  # Cajlatland Switcher
+libadwaita  # Cajlatland Switcher UI
 
 wayland  # Cajlatland Switcher input-method-v2
 
 glib2  # Cajlatland Switcher input-method-v2
 
 pkgconf  # Cajlatland Switcher input-method-v2
+libxkbcommon  # Cajlatland Switcher universal keymap
+lua  # Cajlatland Switcher Hyprland bridge & ./setup check
 
 ibus  # GTK/Qt input method for Cajlatland Switcher
 at-spi2-core
