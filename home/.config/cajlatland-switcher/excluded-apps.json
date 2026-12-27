@@ -1,0 +1,8 @@
+{
+  "applications": [
+    "code",
+    "code-insiders",
+    "codium",
+    "jetbrains-*"
+  ]
+}
