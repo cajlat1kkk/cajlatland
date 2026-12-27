@@ -1,13 +1,33 @@
-use cajlatland_switcher::{Engine, Options};
+use cajlatland_switcher::{Engine, Lang, Options};
 use std::ffi::{c_char, CStr, CString};
 
 extern "C" {
     fn cs_warmup();
+    fn cs_set_pair(primary: *const c_char, secondary: *const c_char);
     fn cs_correct_phrase(
         phrase: *const c_char,
         flags: u32,
         replace_bytes: *mut usize,
         kind: *mut u32,
+        dest: *mut u8,
+        cap: usize,
+    ) -> bool;
+    fn cs_correct_phrase_ex(
+        phrase: *const c_char,
+        flags: u32,
+        active_slot: u32,
+        replace_bytes: *mut usize,
+        kind: *mut u32,
+        target_layout: *mut u8,
+        target_cap: usize,
+        dest: *mut u8,
+        cap: usize,
+    ) -> bool;
+    fn cs_convert_ex(
+        input: *const c_char,
+        active_slot: u32,
+        target_layout: *mut u8,
+        target_cap: usize,
         dest: *mut u8,
         cap: usize,
     ) -> bool;
@@ -468,7 +488,178 @@ fn c_abi_correct_phrase_works() {
             .to_str()
             .unwrap();
         assert_eq!(out6, "in the world");
+
+        // Dynamic pair switching via C ABI: US <-> DE
+        let p_us = CString::new("us").unwrap();
+        let p_de = CString::new("de").unwrap();
+        let p_ru = CString::new("ru").unwrap();
+        cs_set_pair(p_us.as_ptr(), p_de.as_ptr());
+
+        let mut tgt = [0u8; 16];
+        let in_de = CString::new("k;nnen").unwrap();
+        let mut rep_de = 0usize;
+        let mut kind_de = 0u32;
+        assert!(cs_correct_phrase_ex(
+            in_de.as_ptr(),
+            3,
+            0,
+            &mut rep_de,
+            &mut kind_de,
+            tgt.as_mut_ptr(),
+            tgt.len(),
+            buf.as_mut_ptr(),
+            buf.len(),
+        ));
+        assert_eq!(
+            CStr::from_ptr(buf.as_ptr() as *const c_char)
+                .to_str()
+                .unwrap(),
+            "können"
+        );
+        assert_eq!(
+            CStr::from_ptr(tgt.as_ptr() as *const c_char)
+                .to_str()
+                .unwrap(),
+            "de"
+        );
+
+        let in_conv = CString::new("yeit").unwrap();
+        assert!(cs_convert_ex(
+            in_conv.as_ptr(),
+            0,
+            tgt.as_mut_ptr(),
+            tgt.len(),
+            buf.as_mut_ptr(),
+            buf.len(),
+        ));
+        assert_eq!(
+            CStr::from_ptr(buf.as_ptr() as *const c_char)
+                .to_str()
+                .unwrap(),
+            "zeit"
+        );
+        assert_eq!(
+            CStr::from_ptr(tgt.as_ptr() as *const c_char)
+                .to_str()
+                .unwrap(),
+            "de"
+        );
+
+        // Restore default US <-> RU pair
+        cs_set_pair(p_us.as_ptr(), p_ru.as_ptr());
     }
+}
+
+#[test]
+fn multilingual_pairs_work_without_false_positives() {
+    // 1. US <-> DE (English <-> German)
+    let de_eng = Engine::new(Options {
+        primary: Lang::Us,
+        secondary: Lang::De,
+        ..Options::default()
+    });
+    for (bad, good) in [
+        ("k;nnen", "können"),
+        ("[ber", "über"),
+        ("stra-e", "straße"),
+        ("yeit", "zeit"),
+        ("m'dchen", "mädchen"),
+        ("f[r", "für"),
+        ("sch;n", "schön"),
+        ("yur[ck", "zurück"),
+        ("zou", "you"),
+        ("zes", "yes"),
+        ("szstem", "system"),
+        ("pzthon", "python"),
+    ] {
+        assert_eq!(de_eng.correct(bad), good, "US<->DE failed for {bad}");
+    }
+    for ok in [
+        "hello", "world", "hallo", "danke", "zeit", "können", "über", "straße", "you", "system",
+    ] {
+        assert_eq!(de_eng.correct(ok), ok, "US<->DE false positive for {ok}");
+    }
+
+    // 2. US <-> FR (English <-> French)
+    let fr_eng = Engine::new(Options {
+        primary: Lang::Us,
+        secondary: Lang::Fr,
+        ..Options::default()
+    });
+    for (bad, good) in [
+        (";erci", "merci"),
+        ("qvec", "avec"),
+        (";qison", "maison"),
+        ("frqn9qis", "français"),
+        ("d2j0", "déjà"),
+        ("2cole", "école"),
+        ("tr7s", "très"),
+        ("zorld", "world"),
+        (",qke", "make"),
+        ("zqter", "water"),
+    ] {
+        assert_eq!(fr_eng.correct(bad), good, "US<->FR failed for {bad}");
+    }
+    for ok in [
+        "hello",
+        "world",
+        "bonjour",
+        "merci",
+        "avec",
+        "français",
+        "déjà",
+        "v2",
+        "mp3",
+    ] {
+        assert_eq!(fr_eng.correct(ok), ok, "US<->FR false positive for {ok}");
+    }
+
+    // 3. US <-> ES (English <-> Spanish)
+    let es_eng = Engine::new(Options {
+        primary: Lang::Us,
+        secondary: Lang::Es,
+        ..Options::default()
+    });
+    for (bad, good) in [
+        ("espa;ol", "español"),
+        ("ma;ana", "mañana"),
+        ("ni;o", "niño"),
+        ("se;or", "señor"),
+        ("peque;o", "pequeño"),
+        ("a;o", "año"),
+    ] {
+        assert_eq!(es_eng.correct(bad), good, "US<->ES failed for {bad}");
+    }
+    for ok in [
+        "hello", "world", "hola", "gracias", "español", "mañana", "niño",
+    ] {
+        assert_eq!(es_eng.correct(ok), ok, "US<->ES false positive for {ok}");
+    }
+
+    // 4. DE <-> RU and FR <-> RU and FR <-> DE
+    let de_ru = Engine::new(Options {
+        primary: Lang::De,
+        secondary: Lang::Ru,
+        ..Options::default()
+    });
+    assert_eq!(de_ru.correct("ghbdtn"), "привет");
+    assert_eq!(de_ru.correct("рфддщ"), "hallo");
+
+    let fr_ru = Engine::new(Options {
+        primary: Lang::Fr,
+        secondary: Lang::Ru,
+        ..Options::default()
+    });
+    assert_eq!(fr_ru.correct("ghbdtn"), "привет");
+    assert_eq!(fr_ru.correct("ищтощгк"), "bonjour");
+
+    let fr_de = Engine::new(Options {
+        primary: Lang::Fr,
+        secondary: Lang::De,
+        ..Options::default()
+    });
+    assert_eq!(fr_de.correct("hqllo"), "hallo");
+    assert_eq!(fr_de.correct("dqnke"), "danke");
 }
 
 #[test]
@@ -502,5 +693,48 @@ fn utf8_boundary_prefixes_never_panic() {
                 buf.len(),
             );
         }
+    }
+}
+
+#[test]
+fn ai_morphology_endings_and_formulations() {
+    let e = Engine::new(Options::default());
+
+    // Borrowed-stem neologisms with productive Russian endings in wrong layout.
+    for (bad, good) in [
+        ("pfltgkjbkb", "задеплоили"),
+        ("crhbyijnbnm", "скриншотить"),
+        ("gjabrcbim", "пофиксишь"),
+    ] {
+        assert_eq!(
+            e.correct(bad),
+            good,
+            "AI morphology switch failed for {bad}"
+        );
+    }
+
+    // Ending & vowel-confusion typos in longer Russian words.
+    for (bad, good) in [
+        ("оканчания", "окончания"),
+        ("пожалуста", "пожалуйста"),
+        ("приветсвую", "приветствую"),
+    ] {
+        assert_eq!(
+            e.correct(bad),
+            good,
+            "AI ending/typo repair failed for {bad}"
+        );
+    }
+
+    // Valid Russian neologisms & inflections must NEVER be broken.
+    for valid in [
+        "задеплоили",
+        "скриншотить",
+        "пофиксишь",
+        "вайбишь",
+        "рефакторим",
+        "окончаниями",
+    ] {
+        assert_eq!(e.correct(valid), valid, "AI false positive on {valid}");
     }
 }

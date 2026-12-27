@@ -2,6 +2,7 @@
 import configparser
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import tempfile
@@ -58,11 +59,40 @@ LANGUAGES = [
 ]
 SUPPORTED_LANGS = {code for code, _, _ in LANGUAGES}
 
+LAYOUT_OPTIONS = [
+    ("us", "English · QWERTY"),
+    ("ru", "Русский · ЙЦУКЕН"),
+    ("fr", "Français · AZERTY"),
+    ("de", "Deutsch · QWERTZ"),
+    ("es", "Español · QWERTY"),
+]
+LAYOUT_CODES = [code for code, _ in LAYOUT_OPTIONS]
+
+HYPR_INPUT_LUA = (
+    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    / "hypr"
+    / "custom"
+    / "input.lua"
+)
+
+DEMO_SAMPLES = {
+    frozenset(("us", "ru")): ("ghbdtn", "z yt pyf.", "xnj,s", "hf,jnf.", "gk.c", "руддщ цщкдв", "привте"),
+    frozenset(("us", "de")): ("f[r", "k;nnen", "gro-", "'ndern", "yeit", "zoung", "deustch"),
+    frozenset(("us", "fr")): ("frqn9qis", "d2j0", "2cole", "tr7s", "qvec", "zorld"),
+    frozenset(("us", "es")): ("espa;ol", "ni;o", "ma;ana", "a;o", "se;or", "peque;o"),
+    frozenset(("de", "ru")): ("ghbdtn", "рфддщ", "вфтлу", "пгеут", "лжттут"),
+    frozenset(("fr", "ru")): ("ghbdtn", "ищтощгк", "жуксш", "акйт9йшы", "в2о0", "2сщду"),
+    frozenset(("es", "ru")): ("ghbdtn", "рщдф", "пкфсшфы", "уызфжщд", "тшжщ", "ьфжфтф"),
+    frozenset(("fr", "de")): ("qvec", "d2j0", "2cole", "kmnnen", "ùndern"),
+    frozenset(("fr", "es")): ("qvec", "2cole", "espqmol", "nimq", "semor"),
+    frozenset(("de", "es")): ("kñnnen", "gro'", "espaöol", "niöo", "maöana", "seöor"),
+}
+
 STRINGS = {
     "en": {
         "about_tip": "About",
-        "about_comments": "Offline layout auto-switching (US ↔ Cyrillic) and careful typo correction for Hyprland with a full wordform lexicon and n-gram model.",
-        "hero_sub": "Universal Hyprland input · US ↔ RU · 1.6M wordforms",
+        "about_comments": "Offline layout auto-switching (US / RU / FR / DE / ES) and careful typo correction for Hyprland with wordform lexicons and n-gram models.",
+        "hero_sub": "Universal Hyprland input · {pair} · 5 languages",
         "status_on": "● Active",
         "status_paused": "● Paused",
         "status_off": "● Off",
@@ -89,12 +119,19 @@ STRINGS = {
         "tab_overview": "Overview",
         "tab_settings": "Settings",
         "tab_exceptions": "Exceptions",
+        "lang_title": "Languages and layouts",
+        "lang_desc": "Choose the active layout pair. Hyprland keyboard layouts sync automatically.",
+        "opt_primary_t": "Primary layout",
+        "opt_primary_s": "First keyboard layout in the active pair",
+        "opt_secondary_t": "Secondary layout",
+        "opt_secondary_s": "Second keyboard layout for auto-switching and Shift toggle",
+        "toast_pair_set": "Active layouts: {pair}",
         "corr_title": "Auto-correction",
         "corr_desc": "The offline model checks both layouts when a word ends with Space.",
         "gest_title": "Shift gestures",
         "gest_desc": "Holding Shift for uppercase letters and shortcuts works normally.",
         "opt_layout_t": "Fix keyboard layout",
-        "opt_layout_s": "US ↔ Cyrillic auto-switching with wordforms, n-grams and short-word lookback",
+        "opt_layout_s": "Auto-switching for the selected pair ({pair}) with lexicons, n-grams and lookback",
         "opt_typos_t": "Fix typos",
         "opt_typos_s": "Careful correction of obvious typos without breaking inflections or slang",
         "opt_single_t": "Single Shift — switch layout",
@@ -103,16 +140,23 @@ STRINGS = {
         "opt_double_s": "Undoes auto-replacement or converts the last word / selection",
         "opt_chord_t": "Both Shifts — pause auto-switching",
         "opt_chord_s": "Press left and right Shift together",
-        "learn_title": "Self-learning",
-        "learn_desc": "Undone words are stored locally as HMAC hashes (plain text is never saved).",
-        "learn_row": "Learned exceptions",
+        "learn_title": "AI model & self-learning",
+        "learn_desc": "Embedded neural model for word formulations & endings (≤1 MB, ≤1 ms). Only salted numeric weights are stored locally.",
+        "opt_ai_t": "Neural morphological model",
+        "opt_ai_s": "Understands word formulations, endings and new words across all 5 languages",
+        "opt_ai_learn_t": "Private online learning",
+        "opt_ai_learn_s": "Adapts automatically from accepted replacements, undos and Shift×2 without storing plain text",
+        "ai_row_t": "AI model status",
+        "ai_ready": "MorphMLP ready ({kb} KB) — adapts as you type",
+        "ai_counts": "Steps: {steps}  ·  Accepted: {acc}  ·  Undos: {undo}  ·  Shift×2: {manual}  ·  Accuracy: {pct}%",
+        "learn_row": "Learned exceptions & AI weights",
         "reset": "Reset",
         "learn_empty": "List is empty — undone words will appear here automatically",
         "learn_counts": "Permanent words: {perm}  ·  Watching (1 undo): {pend}",
-        "reset_heading": "Reset learned exceptions?",
-        "reset_body": "All words learned after undoing auto-switching will be checked by the engine again.",
+        "reset_heading": "Reset learned exceptions and AI weights?",
+        "reset_body": "Personal AI adaptation weights and all undone words will be cleared. The base pretrained model remains intact.",
         "cancel": "Cancel",
-        "toast_reset_ok": "Learned exceptions cleared",
+        "toast_reset_ok": "Learning data and AI weights reset",
         "toast_reset_err": "Could not clear learning database",
         "search_ph": "Search apps or type a Hyprland window class…",
         "exc_count": "Excluded: {n}",
@@ -129,8 +173,8 @@ STRINGS = {
     },
     "ru": {
         "about_tip": "О программе",
-        "about_comments": "Локальное автопереключение раскладки (US ↔ ЙЦУКЕН) и осторожное исправление опечаток для Hyprland с полным словарём словоформ и n-граммами.",
-        "hero_sub": "Универсальный ввод Hyprland · US ↔ RU · 1,6 млн словоформ",
+        "about_comments": "Локальное автопереключение раскладок (US / RU / FR / DE / ES) и осторожное исправление опечаток для Hyprland со словарями словоформ и n-граммами.",
+        "hero_sub": "Универсальный ввод Hyprland · {pair} · 5 языков",
         "status_on": "● Активен",
         "status_paused": "● На паузе",
         "status_off": "● Выключен",
@@ -157,12 +201,19 @@ STRINGS = {
         "tab_overview": "Обзор",
         "tab_settings": "Настройки",
         "tab_exceptions": "Исключения",
+        "lang_title": "Языки и раскладки",
+        "lang_desc": "Выберите активную пару раскладок. Раскладки Hyprland синхронизируются автоматически.",
+        "opt_primary_t": "Основной язык",
+        "opt_primary_s": "Первая раскладка клавиатуры в активной паре",
+        "opt_secondary_t": "Вторая раскладка",
+        "opt_secondary_s": "Вторая раскладка для автопереключения и смены по Shift",
+        "toast_pair_set": "Активные раскладки: {pair}",
         "corr_title": "Автокоррекция",
         "corr_desc": "Локальная модель проверяет обе раскладки по завершению слова пробелом.",
         "gest_title": "Жесты Shift",
         "gest_desc": "Обычное удержание Shift для заглавных букв и сочетаний клавиш не меняется.",
         "opt_layout_t": "Исправлять раскладку",
-        "opt_layout_s": "Автопереключение US ↔ ЙЦУКЕН со словоформами, n-граммами и откатом коротких слов",
+        "opt_layout_s": "Автопереключение для выбранной пары ({pair}) со словарями, n-граммами и откатом",
         "opt_typos_t": "Исправлять опечатки",
         "opt_typos_s": "Осторожная коррекция очевидных опечаток без порчи падежей и сленга",
         "opt_single_t": "Один Shift — смена раскладки",
@@ -171,16 +222,23 @@ STRINGS = {
         "opt_double_s": "Отменяет автозамену или переводит последнее слово / выделенный текст",
         "opt_chord_t": "Оба Shift — пауза автопереключения",
         "opt_chord_s": "Одновременное нажатие левого и правого Shift",
-        "learn_title": "Самообучение",
-        "learn_desc": "Отменённые слова хранятся локально в виде HMAC-хешей (открытый текст не сохраняется).",
-        "learn_row": "Запомненные исключения",
+        "learn_title": "ИИ-модель и самообучение",
+        "learn_desc": "Встроенная нейросеть для формулировок слов и окончаний (≤1 МБ, ≤1 мс). Локально хранятся только числовые веса с солью.",
+        "opt_ai_t": "Нейросеть морфологии и окончаний",
+        "opt_ai_s": "Распознаёт формулировки слов, окончания и неологизмы на всех 5 языках",
+        "opt_ai_learn_t": "Приватное онлайн-обучение",
+        "opt_ai_learn_s": "Дообучается на твоих принятых заменах, отменах и Shift×2 без сохранения открытого текста",
+        "ai_row_t": "Состояние ИИ-модели",
+        "ai_ready": "MorphMLP готова ({kb} КБ) — начнёт дообучаться при наборе",
+        "ai_counts": "Шагов: {steps}  ·  Принято: {acc}  ·  Отмен: {undo}  ·  Shift×2: {manual}  ·  Точность: {pct}%",
+        "learn_row": "Исключения и веса обучения",
         "reset": "Сбросить",
         "learn_empty": "Список пуст — отменённые слова появятся здесь автоматически",
         "learn_counts": "Постоянных слов: {perm}  ·  Наблюдается (1 отмена): {pend}",
-        "reset_heading": "Сбросить обученные исключения?",
-        "reset_body": "Все слова, запомненные после отмен автопереключения, снова начнут проверяться движком.",
+        "reset_heading": "Сбросить исключения и обучение ИИ?",
+        "reset_body": "Личные веса дообучения ИИ и запомненные исключения будут очищены. Базовая нейросеть сохранится.",
         "cancel": "Отмена",
-        "toast_reset_ok": "Обученные исключения сброшены",
+        "toast_reset_ok": "Исключения и веса ИИ сброшены",
         "toast_reset_err": "Не удалось очистить базу обучения",
         "search_ph": "Поиск приложения или ввод класса окна Hyprland…",
         "exc_count": "Исключено: {n}",
@@ -197,8 +255,8 @@ STRINGS = {
     },
     "fr": {
         "about_tip": "À propos",
-        "about_comments": "Changement automatique hors ligne (US ↔ Cyrillique) et correction prudente des fautes de frappe pour Hyprland avec lexique complet et n-grammes.",
-        "hero_sub": "Saisie universelle Hyprland · US ↔ RU · 1,6 M formes",
+        "about_comments": "Changement automatique hors ligne (US / RU / FR / DE / ES) et correction prudente des fautes de frappe pour Hyprland avec lexiques et n-grammes.",
+        "hero_sub": "Saisie universelle Hyprland · {pair} · 5 langues",
         "status_on": "● Actif",
         "status_paused": "● En pause",
         "status_off": "● Désactivé",
@@ -225,12 +283,19 @@ STRINGS = {
         "tab_overview": "Aperçu",
         "tab_settings": "Paramètres",
         "tab_exceptions": "Exceptions",
+        "lang_title": "Langues et dispositions",
+        "lang_desc": "Choisissez la paire de dispositions active. Hyprland se synchronise automatiquement.",
+        "opt_primary_t": "Disposition principale",
+        "opt_primary_s": "Première disposition clavier de la paire active",
+        "opt_secondary_t": "Seconde disposition",
+        "opt_secondary_s": "Seconde disposition pour le basculement automatique et Maj",
+        "toast_pair_set": "Dispositions actives : {pair}",
         "corr_title": "Correction automatique",
         "corr_desc": "Le modèle hors ligne vérifie les deux dispositions dès qu'un mot se termine par Espace.",
         "gest_title": "Gestes Maj",
         "gest_desc": "Maintenir Maj pour les majuscules et raccourcis reste inchangé.",
         "opt_layout_t": "Corriger la disposition",
-        "opt_layout_s": "Conversion US ↔ Cyrillique avec formes fléchies, n-grammes et retour sur mots courts",
+        "opt_layout_s": "Conversion pour la paire choisie ({pair}) avec lexiques, n-grammes et retour",
         "opt_typos_t": "Corriger les fautes de frappe",
         "opt_typos_s": "Correction prudente des fautes évidentes sans casser les flexions ni l'argot",
         "opt_single_t": "Un Maj — changer de disposition",
@@ -239,16 +304,23 @@ STRINGS = {
         "opt_double_s": "Annule le remplacement ou convertit le dernier mot / la sélection",
         "opt_chord_t": "Deux Maj — mettre en pause",
         "opt_chord_s": "Appui simultané sur Maj gauche et Maj droit",
-        "learn_title": "Auto-apprentissage",
-        "learn_desc": "Les mots annulés sont enregistrés localement en empreintes HMAC (aucun texte en clair).",
-        "learn_row": "Exceptions apprises",
+        "learn_title": "Modèle IA et auto-apprentissage",
+        "learn_desc": "Réseau neuronal intégré pour la morphologie et les terminaisons (≤1 Mo, ≤1 ms). Seuls des poids numériques salés sont enregistrés.",
+        "opt_ai_t": "Modèle neuronal morphologique",
+        "opt_ai_s": "Comprend les formes, terminaisons et nouveaux mots dans les 5 langues",
+        "opt_ai_learn_t": "Apprentissage privé en ligne",
+        "opt_ai_learn_s": "S'adapte à vos validations, annulations et Maj×2 sans enregistrer de texte en clair",
+        "ai_row_t": "État du modèle IA",
+        "ai_ready": "MorphMLP prêt ({kb} Ko) — s'adapte à la frappe",
+        "ai_counts": "Étapes : {steps}  ·  Acceptées : {acc}  ·  Annulées : {undo}  ·  Maj×2 : {manual}  ·  Précision : {pct}%",
+        "learn_row": "Exceptions et poids IA",
         "reset": "Réinitialiser",
         "learn_empty": "Liste vide — les mots annulés apparaîtront ici automatiquement",
         "learn_counts": "Mots permanents : {perm}  ·  En observation (1 annulation) : {pend}",
-        "reset_heading": "Réinitialiser les exceptions apprises ?",
-        "reset_body": "Tous les mots mémorisés après annulation seront de nouveau vérifiés par le moteur.",
+        "reset_heading": "Réinitialiser les exceptions et les poids IA ?",
+        "reset_body": "Les poids d'adaptation personnels et les mots annulés seront effacés. Le modèle de base reste intact.",
         "cancel": "Annuler",
-        "toast_reset_ok": "Exceptions apprises effacées",
+        "toast_reset_ok": "Exceptions et poids IA réinitialisés",
         "toast_reset_err": "Impossible de vider la base d'apprentissage",
         "search_ph": "Rechercher une application ou une classe Hyprland…",
         "exc_count": "Exclues : {n}",
@@ -265,8 +337,8 @@ STRINGS = {
     },
     "de": {
         "about_tip": "Über",
-        "about_comments": "Lokaler automatischer Layoutwechsel (US ↔ Kyrillisch) und behutsame Tippfehlerkorrektur für Hyprland mit Wortformen-Lexikon und N-Grammen.",
-        "hero_sub": "Universelle Hyprland-Eingabe · US ↔ RU · 1,6 Mio. Wortformen",
+        "about_comments": "Lokaler automatischer Layoutwechsel (US / RU / FR / DE / ES) und behutsame Tippfehlerkorrektur für Hyprland mit Lexika und N-Grammen.",
+        "hero_sub": "Universelle Hyprland-Eingabe · {pair} · 5 Sprachen",
         "status_on": "● Aktiv",
         "status_paused": "● Pausiert",
         "status_off": "● Aus",
@@ -293,12 +365,19 @@ STRINGS = {
         "tab_overview": "Übersicht",
         "tab_settings": "Einstellungen",
         "tab_exceptions": "Ausnahmen",
+        "lang_title": "Sprachen und Layouts",
+        "lang_desc": "Wähle das aktive Layout-Paar. Hyprland-Tastaturlayouts werden automatisch synchronisiert.",
+        "opt_primary_t": "Hauptsprache",
+        "opt_primary_s": "Erstes Tastaturlayout im aktiven Paar",
+        "opt_secondary_t": "Zweites Layout",
+        "opt_secondary_s": "Zweites Layout für automatischen Wechsel und Umschalt-Taste",
+        "toast_pair_set": "Aktive Layouts: {pair}",
         "corr_title": "Autokorrektur",
         "corr_desc": "Das Offline-Modell prüft beide Layouts, sobald ein Wort mit der Leertaste endet.",
         "gest_title": "Umschalttasten-Gesten",
         "gest_desc": "Halten der Umschalttaste für Großbuchstaben und Kürzel bleibt unverändert.",
         "opt_layout_t": "Tastaturlayout korrigieren",
-        "opt_layout_s": "US ↔ Kyrillisch mit Wortformen, N-Grammen und Kurzwort-Rückblick",
+        "opt_layout_s": "Wechsel für das gewählte Paar ({pair}) mit Wörterbüchern, N-Grammen und Rückblick",
         "opt_typos_t": "Tippfehler korrigieren",
         "opt_typos_s": "Behutsame Korrektur eindeutiger Tippfehler ohne Beugungen oder Slang zu zerstören",
         "opt_single_t": "Einmal Umschalt — Layout wechseln",
@@ -307,16 +386,23 @@ STRINGS = {
         "opt_double_s": "Macht Ersetzung rückgängig oder wandelt das letzte Wort / die Auswahl um",
         "opt_chord_t": "Beide Umschalt — Automatik pausieren",
         "opt_chord_s": "Linke und rechte Umschalttaste gleichzeitig drücken",
-        "learn_title": "Selbstlernen",
-        "learn_desc": "Rückgängig gemachte Wörter werden lokal als HMAC-Hashes gespeichert (kein Klartext).",
-        "learn_row": "Gelernte Ausnahmen",
+        "learn_title": "KI-Modell & Selbstlernen",
+        "learn_desc": "Eingebettetes neuronales Modell für Wortformen und Endungen (≤1 MB, ≤1 ms). Lokal werden nur gesalzene Gewichte gespeichert.",
+        "opt_ai_t": "Neuronales Morphologie-Modell",
+        "opt_ai_s": "Erkennt Wortformen, Endungen und neue Wörter in allen 5 Sprachen",
+        "opt_ai_learn_t": "Privates Online-Lernen",
+        "opt_ai_learn_s": "Lernt aus bestätigten Wechseln, Rückgängigmachen und Umschalt×2 ohne Klartext zu speichern",
+        "ai_row_t": "Status des KI-Modells",
+        "ai_ready": "MorphMLP bereit ({kb} KB) — passt sich beim Tippen an",
+        "ai_counts": "Schritte: {steps}  ·  Akzeptiert: {acc}  ·  Rückgängig: {undo}  ·  Umschalt×2: {manual}  ·  Genauigkeit: {pct}%",
+        "learn_row": "Ausnahmen & KI-Gewichte",
         "reset": "Zurücksetzen",
         "learn_empty": "Liste ist leer — rückgängig gemachte Wörter erscheinen hier automatisch",
         "learn_counts": "Dauerhafte Wörter: {perm}  ·  Beobachtet (1× rückgängig): {pend}",
-        "reset_heading": "Gelernte Ausnahmen zurücksetzen?",
-        "reset_body": "Alle nach dem Rückgängigmachen gelernten Wörter werden wieder geprüft.",
+        "reset_heading": "Ausnahmen und KI-Gewichte zurücksetzen?",
+        "reset_body": "Persönliche KI-Anpassungsgewichte und gelernte Wörter werden gelöscht. Das Basismodell bleibt erhalten.",
         "cancel": "Abbrechen",
-        "toast_reset_ok": "Gelernte Ausnahmen gelöscht",
+        "toast_reset_ok": "Ausnahmen und KI-Gewichte zurückgesetzt",
         "toast_reset_err": "Lerndatenbank konnte nicht geleert werden",
         "search_ph": "App suchen oder Hyprland-Fensterklasse eingeben…",
         "exc_count": "Ausgenommen: {n}",
@@ -333,8 +419,8 @@ STRINGS = {
     },
     "es": {
         "about_tip": "Acerca de",
-        "about_comments": "Cambio automático sin conexión (US ↔ Cirílico) y corrección cuidadosa de erratas para Hyprland con léxico completo y modelo de n-gramas.",
-        "hero_sub": "Entrada universal Hyprland · US ↔ RU · 1,6 M formas",
+        "about_comments": "Cambio automático sin conexión (US / RU / FR / DE / ES) y corrección cuidadosa de erratas para Hyprland con léxicos y n-gramas.",
+        "hero_sub": "Entrada universal Hyprland · {pair} · 5 idiomas",
         "status_on": "● Activo",
         "status_paused": "● En pausa",
         "status_off": "● Desactivado",
@@ -361,12 +447,19 @@ STRINGS = {
         "tab_overview": "Resumen",
         "tab_settings": "Ajustes",
         "tab_exceptions": "Excepciones",
+        "lang_title": "Idiomas y distribuciones",
+        "lang_desc": "Elige el par de distribuciones activo. Hyprland se sincroniza automáticamente.",
+        "opt_primary_t": "Idioma principal",
+        "opt_primary_s": "Primera distribución de teclado del par activo",
+        "opt_secondary_t": "Segunda distribución",
+        "opt_secondary_s": "Segunda distribución para el cambio automático y la tecla Mayús",
+        "toast_pair_set": "Distribuciones activas: {pair}",
         "corr_title": "Autocorrección",
         "corr_desc": "El modelo local comprueba ambas distribuciones al terminar una palabra con Espacio.",
         "gest_title": "Gestos con Mayús",
         "gest_desc": "Mantener Mayús para mayúsculas y atajos sigue funcionando igual.",
         "opt_layout_t": "Corregir distribución",
-        "opt_layout_s": "Cambio US ↔ Cirílico con formas flexivas, n-gramas y revisión de palabras cortas",
+        "opt_layout_s": "Cambio para el par elegido ({pair}) con léxicos, n-gramas y revisión",
         "opt_typos_t": "Corregir erratas",
         "opt_typos_s": "Corrección cuidadosa de erratas obvias sin alterar flexiones ni jerga",
         "opt_single_t": "Un Mayús — cambiar distribución",
@@ -375,16 +468,23 @@ STRINGS = {
         "opt_double_s": "Deshace la sustitución o convierte la última palabra / selección",
         "opt_chord_t": "Ambos Mayús — pausar cambio automático",
         "opt_chord_s": "Pulsar Mayús izquierdo y derecho a la vez",
-        "learn_title": "Autoaprendizaje",
-        "learn_desc": "Las palabras deshechas se guardan localmente como hashes HMAC (nunca texto plano).",
-        "learn_row": "Excepciones aprendidas",
+        "learn_title": "Modelo de IA y autoaprendizaje",
+        "learn_desc": "Red neuronal integrada para formas y terminaciones (≤1 MB, ≤1 ms). Solo se guardan pesos numéricos con sal localmente.",
+        "opt_ai_t": "Modelo neuronal morfológico",
+        "opt_ai_s": "Comprende formas de palabras, terminaciones y neologismos en los 5 idiomas",
+        "opt_ai_learn_t": "Aprendizaje privado en línea",
+        "opt_ai_learn_s": "Aprende de reemplazos aceptados, deshacer y Mayús×2 sin guardar texto plano",
+        "ai_row_t": "Estado del modelo de IA",
+        "ai_ready": "MorphMLP listo ({kb} KB) — se adapta mientras escribes",
+        "ai_counts": "Pasos: {steps}  ·  Aceptados: {acc}  ·  Deshechos: {undo}  ·  Mayús×2: {manual}  ·  Precisión: {pct}%",
+        "learn_row": "Excepciones y pesos de IA",
         "reset": "Restablecer",
         "learn_empty": "Lista vacía — las palabras deshechas aparecerán aquí automáticamente",
         "learn_counts": "Palabras permanentes: {perm}  ·  En observación (1 deshacer): {pend}",
-        "reset_heading": "¿Restablecer las excepciones aprendidas?",
-        "reset_body": "Todas las palabras aprendidas tras deshacer volverán a comprobarse.",
+        "reset_heading": "¿Restablecer excepciones y pesos de IA?",
+        "reset_body": "Se borrarán los pesos personales de IA y las palabras aprendidas. El modelo base permanece intacto.",
         "cancel": "Cancelar",
-        "toast_reset_ok": "Excepciones aprendidas borradas",
+        "toast_reset_ok": "Excepciones y pesos de IA restablecidos",
         "toast_reset_err": "No se pudo limpiar la base de aprendizaje",
         "search_ph": "Buscar aplicación o escribir clase de ventana Hyprland…",
         "exc_count": "Excluidas: {n}",
@@ -537,23 +637,76 @@ def detect_language():
     return "en"
 
 
+def _norm_layout(code, fallback):
+    code = (code or "").strip().lower()
+    if code == "en":
+        code = "us"
+    return code if code in LAYOUT_CODES else fallback
+
+
+def format_pair(primary, secondary):
+    return f"{primary.upper()} ↔ {secondary.upper()}"
+
+
 def preferences():
     cfg = configparser.ConfigParser()
-    keys = ("enabled", "layout", "typos", "single", "double", "chord")
+    keys = ("enabled", "layout", "typos", "single", "double", "chord", "ai", "ai_learning")
     try:
         cfg.read(CONFIG_PATH)
-        return {k: cfg.getboolean("Switcher", k, fallback=True) for k in keys}
+        out = {k: cfg.getboolean("Switcher", k, fallback=True) for k in keys}
+        raw_p = cfg.get("Switcher", "primary", fallback=cfg.get("Switcher", "latin", fallback="us"))
+        raw_s = cfg.get("Switcher", "secondary", fallback="ru")
     except (ValueError, configparser.Error):
-        return {k: (k != "enabled") for k in keys}
+        out = {k: (k != "enabled") for k in keys}
+        raw_p, raw_s = "us", "ru"
+    p = _norm_layout(raw_p, "us")
+    s = _norm_layout(raw_s, "ru")
+    if p == s:
+        s = "us" if p == "ru" else "ru"
+    out["primary"] = p
+    out["secondary"] = s
+    return out
 
 
 def save_preferences(values):
     cfg = configparser.ConfigParser()
-    cfg["Switcher"] = {k: str(v).lower() for k, v in values.items()}
+    section = {}
+    for k, v in values.items():
+        section[k] = str(v).lower() if isinstance(v, bool) else str(v)
+    cfg["Switcher"] = section
     CONFIG_PATH.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=CONFIG_PATH.parent, delete=False, encoding="utf-8") as f:
         cfg.write(f, space_around_delimiters=False)
     os.replace(f.name, CONFIG_PATH)
+
+
+def apply_hypr_layouts(primary, secondary):
+    layouts = f"{primary},{secondary}"
+    try:
+        subprocess.Popen(
+            ["hyprctl", "keyword", "input:kb_layout", layouts],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        pass
+    try:
+        if HYPR_INPUT_LUA.is_file():
+            content = HYPR_INPUT_LUA.read_text(encoding="utf-8")
+            updated, count = re.subn(
+                r'(kb_layout\s*=\s*")[^"]+(")',
+                rf"\g<1>{layouts}\g<2>",
+                content,
+                count=1,
+            )
+            if count and updated != content:
+                with tempfile.NamedTemporaryFile(
+                    mode="w", dir=HYPR_INPUT_LUA.parent, delete=False, encoding="utf-8"
+                ) as f:
+                    f.write(updated)
+                os.replace(f.name, HYPR_INPUT_LUA)
+    except OSError:
+        pass
 
 
 def pause_file():
@@ -591,25 +744,55 @@ def learned_stats():
 
 
 def clear_learned():
-    if not STATE_DB.exists():
-        return
-    with sqlite3.connect(STATE_DB) as conn:
-        for table in ("ignored", "rejections"):
-            conn.execute(
-                f"DELETE FROM {table}"
-                if conn.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
-                ).fetchone()
-                else "SELECT 1"
+    if STATE_DB.exists():
+        with sqlite3.connect(STATE_DB) as conn:
+            for table in ("ignored", "rejections"):
+                conn.execute(
+                    f"DELETE FROM {table}"
+                    if conn.execute(
+                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+                    ).fetchone()
+                    else "SELECT 1"
+                )
+    ai_bin = STATE_DB.with_name("ai_model.bin")
+    if ENGINE_BIN.is_file():
+        try:
+            subprocess.run(
+                [str(ENGINE_BIN), "ai-reset"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1.0,
             )
+            return
+        except (OSError, subprocess.SubprocessError):
+            pass
+    try:
+        if ai_bin.exists():
+            ai_bin.unlink()
+    except OSError:
+        pass
 
 
-def preview_engine(sample):
+def ai_stats():
     if not ENGINE_BIN.is_file():
         return None
     try:
         out = subprocess.check_output(
-            [str(ENGINE_BIN), "correct"],
+            [str(ENGINE_BIN), "ai-stats"],
+            text=True,
+            timeout=0.6,
+        )
+        return json.loads(out)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def preview_engine(sample, primary="us", secondary="ru"):
+    if not ENGINE_BIN.is_file():
+        return None
+    try:
+        out = subprocess.check_output(
+            [str(ENGINE_BIN), "correct", "--primary", primary, "--secondary", secondary],
             input=sample,
             text=True,
             timeout=0.5,
@@ -720,7 +903,7 @@ def build_window(app):
     title_row.append(status_pill)
     hero_text.append(title_row)
     hero_sub = Gtk.Label(
-        label=tr["hero_sub"],
+        label=tr["hero_sub"].format(pair=format_pair(values["primary"], values["secondary"])),
         xalign=0,
         wrap=True,
         css_classes=["hero-sub"],
@@ -819,21 +1002,31 @@ def build_window(app):
         max_children_per_line=8,
         homogeneous=False,
     )
-    for sample in ("ghbdtn", "z yt pyf.", "xnj,s", "hf,jnf.", "gk.c", "руддщ цщкдв", "привте"):
-        chip = Gtk.Button(label=sample, css_classes=["demo-chip"])
 
-        def on_chip(_btn, text=sample):
-            res = preview_engine(text)
-            if res is not None:
-                preview_label.set_markup(
-                    f"<tt>{GLib.markup_escape_text(text)}</tt>  →  <b>{GLib.markup_escape_text(res)}</b>"
-                )
-                preview_box.set_visible(True)
-            field.get_buffer().set_text(text)
-            field.grab_focus()
+    def rebuild_chips():
+        while child := chips_flow.get_first_child():
+            chips_flow.remove(child)
+        samples = DEMO_SAMPLES.get(
+            frozenset((values["primary"], values["secondary"])),
+            DEMO_SAMPLES[frozenset(("us", "ru"))],
+        )
+        for sample in samples:
+            chip = Gtk.Button(label=sample, css_classes=["demo-chip"])
 
-        chip.connect("clicked", on_chip)
-        chips_flow.append(chip)
+            def on_chip(_btn, text=sample):
+                res = preview_engine(text, values["primary"], values["secondary"])
+                if res is not None:
+                    preview_label.set_markup(
+                        f"<tt>{GLib.markup_escape_text(text)}</tt>  →  <b>{GLib.markup_escape_text(res)}</b>"
+                    )
+                    preview_box.set_visible(True)
+                field.get_buffer().set_text(text)
+                field.grab_focus()
+
+            chip.connect("clicked", on_chip)
+            chips_flow.append(chip)
+
+    rebuild_chips()
     play_card.append(chips_flow)
 
     def on_clear(*_):
@@ -869,6 +1062,23 @@ def build_window(app):
     # ═══════════════════════════════════════════════════════════════════════
     settings_page = Adw.PreferencesPage()
 
+    lang_group = Adw.PreferencesGroup(title=tr["lang_title"], description=tr["lang_desc"])
+    layout_labels = [label for _, label in LAYOUT_OPTIONS]
+    primary_row = Adw.ComboRow(
+        title=tr["opt_primary_t"],
+        subtitle=tr["opt_primary_s"],
+        model=Gtk.StringList.new(layout_labels),
+        selected=LAYOUT_CODES.index(values["primary"]),
+    )
+    secondary_row = Adw.ComboRow(
+        title=tr["opt_secondary_t"],
+        subtitle=tr["opt_secondary_s"],
+        model=Gtk.StringList.new(layout_labels),
+        selected=LAYOUT_CODES.index(values["secondary"]),
+    )
+    lang_group.add(primary_row)
+    lang_group.add(secondary_row)
+
     corr_group = Adw.PreferencesGroup(title=tr["corr_title"], description=tr["corr_desc"])
     gest_group = Adw.PreferencesGroup(title=tr["gest_title"], description=tr["gest_desc"])
 
@@ -883,13 +1093,56 @@ def build_window(app):
         group.add(row)
         return row
 
-    bind_switch(corr_group, "layout", tr["opt_layout_t"], tr["opt_layout_s"])
+    layout_switch_row = bind_switch(
+        corr_group,
+        "layout",
+        tr["opt_layout_t"],
+        tr["opt_layout_s"].format(pair=format_pair(values["primary"], values["secondary"])),
+    )
     bind_switch(corr_group, "typos", tr["opt_typos_t"], tr["opt_typos_s"])
     bind_switch(gest_group, "single", tr["opt_single_t"], tr["opt_single_s"])
     bind_switch(gest_group, "double", tr["opt_double_t"], tr["opt_double_s"])
     bind_switch(gest_group, "chord", tr["opt_chord_t"], tr["opt_chord_s"])
 
+    syncing_pair = [False]
+
+    def on_layout_pair_changed(changed_key):
+        if syncing_pair[0]:
+            return
+        new_p = LAYOUT_CODES[primary_row.get_selected()]
+        new_s = LAYOUT_CODES[secondary_row.get_selected()]
+        if new_p == new_s:
+            syncing_pair[0] = True
+            if changed_key == "primary":
+                new_s = values["primary"] if values["primary"] != new_p else ("us" if new_p == "ru" else "ru")
+                secondary_row.set_selected(LAYOUT_CODES.index(new_s))
+            else:
+                new_p = values["secondary"] if values["secondary"] != new_s else ("us" if new_s == "ru" else "ru")
+                primary_row.set_selected(LAYOUT_CODES.index(new_p))
+            syncing_pair[0] = False
+        if new_p == values["primary"] and new_s == values["secondary"]:
+            return
+        values["primary"] = new_p
+        values["secondary"] = new_s
+        save_preferences(values)
+        apply_hypr_layouts(new_p, new_s)
+        pair_label = format_pair(new_p, new_s)
+        hero_sub.set_text(tr["hero_sub"].format(pair=pair_label))
+        layout_switch_row.set_subtitle(tr["opt_layout_s"].format(pair=pair_label))
+        preview_box.set_visible(False)
+        rebuild_chips()
+        if values["enabled"]:
+            subprocess.Popen(["systemctl", "--user", "restart", UNIT])
+        show_toast(tr["toast_pair_set"].format(pair=pair_label))
+
+    primary_row.connect("notify::selected", lambda *_: on_layout_pair_changed("primary"))
+    secondary_row.connect("notify::selected", lambda *_: on_layout_pair_changed("secondary"))
+
     learn_group = Adw.PreferencesGroup(title=tr["learn_title"], description=tr["learn_desc"])
+    bind_switch(learn_group, "ai", tr["opt_ai_t"], tr["opt_ai_s"])
+    bind_switch(learn_group, "ai_learning", tr["opt_ai_learn_t"], tr["opt_ai_learn_s"])
+    ai_status_row = Adw.ActionRow(title=tr["ai_row_t"])
+    learn_group.add(ai_status_row)
     learn_row = Adw.ActionRow(title=tr["learn_row"])
     reset_learn_btn = Gtk.Button(
         label=tr["reset"],
@@ -901,12 +1154,26 @@ def build_window(app):
 
     def refresh_learned():
         perm, pend = learned_stats()
+        st = ai_stats()
+        ai_updates = st.get("updates", 0) if st else 0
+        if st and ai_updates > 0:
+            ai_status_row.set_subtitle(
+                tr["ai_counts"].format(
+                    steps=ai_updates,
+                    acc=st.get("accepted", 0),
+                    undo=st.get("undone", 0),
+                    manual=st.get("manual", 0),
+                    pct=int(round(st.get("accuracy", 100.0))),
+                )
+            )
+        else:
+            kb = max(1, int(round((st.get("static_bytes", 69540) if st else 69540) / 1024)))
+            ai_status_row.set_subtitle(tr["ai_ready"].format(kb=kb))
         if perm == 0 and pend == 0:
             learn_row.set_subtitle(tr["learn_empty"])
-            reset_learn_btn.set_sensitive(False)
         else:
             learn_row.set_subtitle(tr["learn_counts"].format(perm=perm, pend=pend))
-            reset_learn_btn.set_sensitive(True)
+        reset_learn_btn.set_sensitive(perm > 0 or pend > 0 or ai_updates > 0)
 
     def on_reset_learned(*_):
         dlg = Adw.AlertDialog(heading=tr["reset_heading"], body=tr["reset_body"])
@@ -931,6 +1198,7 @@ def build_window(app):
     reset_learn_btn.connect("clicked", on_reset_learned)
     refresh_learned()
 
+    settings_page.add(lang_group)
     settings_page.add(corr_group)
     settings_page.add(gest_group)
     settings_page.add(learn_group)

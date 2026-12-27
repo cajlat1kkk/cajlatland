@@ -1,9 +1,12 @@
-// Compiled static character bigram and trigram log-probability tables.
-// Trained in build.rs over expanded Hunspell wordforms + heavily weighted core
-// vocabularies. Zero startup cost and zero heap allocations.
+// Compiled static character bigram and trigram log-probability tables for all 5
+// languages (RU, EN, FR, DE, ES). Zero startup cost and zero heap allocations.
+use crate::layout::Lang;
 
-const RU_V: usize = 34; // 0 = boundary, 1..=32 = а..я, 33 = ё
-const EN_V: usize = 27; // 0 = boundary, 1..=26 = a..z
+const RU_V: usize = 34;
+const EN_V: usize = 27;
+const FR_V: usize = 42;
+const DE_V: usize = 31;
+const ES_V: usize = 34;
 const SCALE: f32 = 100.0;
 const UNSEEN_BG_THRESHOLD: i16 = -1400;
 const UNSEEN_TG_THRESHOLD: i16 = -1300;
@@ -12,6 +15,12 @@ const RU_BG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ru_bg"));
 const RU_TG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ru_tg"));
 const EN_BG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/en_bg"));
 const EN_TG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/en_tg"));
+const FR_BG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/fr_bg"));
+const FR_TG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/fr_tg"));
+const DE_BG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/de_bg"));
+const DE_TG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/de_tg"));
+const ES_BG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/es_bg"));
+const ES_TG: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/es_tg"));
 
 #[derive(Clone, Copy, Debug)]
 pub struct WordScore {
@@ -46,6 +55,65 @@ fn en_idx(c: char) -> Option<usize> {
         Some((c as u32 - 'a' as u32 + 1) as usize)
     } else {
         None
+    }
+}
+
+#[inline]
+fn fr_idx(c: char) -> Option<usize> {
+    if c.is_ascii_lowercase() {
+        Some((c as u32 - 'a' as u32 + 1) as usize)
+    } else {
+        match c {
+            'à' => Some(27),
+            'â' => Some(28),
+            'æ' => Some(29),
+            'ç' => Some(30),
+            'é' => Some(31),
+            'è' => Some(32),
+            'ê' => Some(33),
+            'ë' => Some(34),
+            'î' => Some(35),
+            'ï' => Some(36),
+            'ô' => Some(37),
+            'œ' => Some(38),
+            'ù' => Some(39),
+            'û' => Some(40),
+            'ü' => Some(41),
+            _ => None,
+        }
+    }
+}
+
+#[inline]
+fn de_idx(c: char) -> Option<usize> {
+    if c.is_ascii_lowercase() {
+        Some((c as u32 - 'a' as u32 + 1) as usize)
+    } else {
+        match c {
+            'ä' => Some(27),
+            'ö' => Some(28),
+            'ü' => Some(29),
+            'ß' => Some(30),
+            _ => None,
+        }
+    }
+}
+
+#[inline]
+fn es_idx(c: char) -> Option<usize> {
+    if c.is_ascii_lowercase() {
+        Some((c as u32 - 'a' as u32 + 1) as usize)
+    } else {
+        match c {
+            'á' => Some(27),
+            'é' => Some(28),
+            'í' => Some(29),
+            'ó' => Some(30),
+            'ú' => Some(31),
+            'ü' => Some(32),
+            'ñ' => Some(33),
+            _ => None,
+        }
     }
 }
 
@@ -148,21 +216,22 @@ fn score_with(
     }
 }
 
-pub fn score(word: &str, russian: bool) -> WordScore {
-    if russian {
-        score_with(word, RU_V, RU_BG, RU_TG, ru_idx)
-    } else {
-        score_with(word, EN_V, EN_BG, EN_TG, en_idx)
+pub fn score(word: &str, lang: Lang) -> WordScore {
+    match lang {
+        Lang::Ru => score_with(word, RU_V, RU_BG, RU_TG, ru_idx),
+        Lang::Us => score_with(word, EN_V, EN_BG, EN_TG, en_idx),
+        Lang::Fr => score_with(word, FR_V, FR_BG, FR_TG, fr_idx),
+        Lang::De => score_with(word, DE_V, DE_BG, DE_TG, de_idx),
+        Lang::Es => score_with(word, ES_V, ES_BG, ES_TG, es_idx),
     }
 }
 
 /// Maps compiled n-gram log-probability smoothly into [0.0, 1.0].
-pub fn evidence(word: &str, russian: bool) -> f32 {
-    let s = score(word, russian);
+pub fn evidence(word: &str, lang: Lang) -> f32 {
+    let s = score(word, lang);
     if !s.valid_chars {
         return 0.0;
     }
-    // Typical natural words have combined in [-5.5, -1.8]; garbage is < -8.0.
     ((s.combined + 9.0) / 7.5).clamp(0.0, 1.0)
 }
 
@@ -172,27 +241,53 @@ pub fn is_ru_vowel(c: char) -> bool {
 }
 
 #[inline]
-pub fn is_en_vowel(c: char) -> bool {
-    matches!(c, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+pub fn is_latin_vowel(c: char) -> bool {
+    matches!(
+        c,
+        'a' | 'e'
+            | 'i'
+            | 'o'
+            | 'u'
+            | 'y'
+            | 'à'
+            | 'â'
+            | 'æ'
+            | 'é'
+            | 'è'
+            | 'ê'
+            | 'ë'
+            | 'î'
+            | 'ï'
+            | 'ô'
+            | 'œ'
+            | 'ù'
+            | 'û'
+            | 'ü'
+            | 'ä'
+            | 'ö'
+            | 'á'
+            | 'í'
+            | 'ó'
+            | 'ú'
+    )
 }
 
-pub fn has_vowel(word: &str, russian: bool) -> bool {
-    if russian {
+pub fn has_vowel(word: &str, lang: Lang) -> bool {
+    if lang.is_cyrillic() {
         word.chars().any(is_ru_vowel)
     } else {
-        word.chars().any(is_en_vowel)
+        word.chars().any(is_latin_vowel)
     }
 }
 
 /// Checks for orthographically impossible patterns in OOV target candidates.
-pub fn has_impossible_pattern(word: &str, russian: bool) -> bool {
+pub fn has_impossible_pattern(word: &str, lang: Lang) -> bool {
     for seg in word.split('-') {
         if seg.is_empty() {
             return true;
         }
         let chars: Vec<char> = seg.chars().collect();
-        if russian {
-            // Russian words do not start with ъ, ь, or ы (except rare lexicon toponyms).
+        if lang == Lang::Ru {
             if matches!(chars[0], 'ъ' | 'ь' | 'ы') {
                 return true;
             }
@@ -218,15 +313,12 @@ pub fn has_impossible_pattern(word: &str, russian: bool) -> bool {
                     } else {
                         same_run = 1;
                     }
-                    // ъ and ь never follow a vowel in Russian.
                     if matches!(c, 'ъ' | 'ь') && is_ru_vowel(prev) {
                         return true;
                     }
-                    // ъ must be followed by iotated vowel (е, ё, ю, я).
                     if prev == 'ъ' && !matches!(c, 'е' | 'ё' | 'ю' | 'я') {
                         return true;
                     }
-                    // Forbidden Russian orthographic pairs.
                     if matches!(
                         (prev, c),
                         ('ч', 'я')
@@ -247,15 +339,16 @@ pub fn has_impossible_pattern(word: &str, russian: bool) -> bool {
                 return true;
             }
         } else {
+            let max_cons = if lang == Lang::De { 7 } else { 6 };
             let mut cons_run = 0usize;
             let mut same_run = 1usize;
             for i in 0..chars.len() {
                 let c = chars[i];
-                if is_en_vowel(c) {
+                if is_latin_vowel(c) {
                     cons_run = 0;
                 } else {
                     cons_run += 1;
-                    if cons_run >= 6 {
+                    if cons_run >= max_cons {
                         return true;
                     }
                 }
@@ -275,6 +368,9 @@ pub fn has_impossible_pattern(word: &str, russian: bool) -> bool {
                 }
             }
             if chars.last() == Some(&'q') {
+                return true;
+            }
+            if lang == Lang::De && chars[0] == 'ß' {
                 return true;
             }
         }

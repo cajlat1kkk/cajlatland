@@ -1,23 +1,52 @@
-// Each block stores its first word in full. Later entries store one prefix
-// length and the remaining bytes. All dictionary words are NUL-free UTF-8.
-const WORDS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words"));
-const OFFSETS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets"));
+// Per-language block-indexed prefix-compressed lexicons built in build.rs.
+// Each block stores its first word in full; later entries store one prefix
+// length byte and the remaining UTF-8 bytes.
+use crate::layout::Lang;
 
-fn offset(i: usize) -> usize {
-    u32::from_le_bytes(OFFSETS[i * 4..i * 4 + 4].try_into().unwrap()) as usize
+const WORDS_EN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words_en"));
+const OFFSETS_EN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets_en"));
+
+const WORDS_RU: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words_ru"));
+const OFFSETS_RU: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets_ru"));
+
+const WORDS_FR: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words_fr"));
+const OFFSETS_FR: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets_fr"));
+
+const WORDS_DE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words_de"));
+const OFFSETS_DE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets_de"));
+
+const WORDS_ES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/words_es"));
+const OFFSETS_ES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/offsets_es"));
+
+fn tables(lang: Lang) -> (&'static [u8], &'static [u8]) {
+    match lang {
+        Lang::Us => (WORDS_EN, OFFSETS_EN),
+        Lang::Ru => (WORDS_RU, OFFSETS_RU),
+        Lang::Fr => (WORDS_FR, OFFSETS_FR),
+        Lang::De => (WORDS_DE, OFFSETS_DE),
+        Lang::Es => (WORDS_ES, OFFSETS_ES),
+    }
 }
 
-pub fn contains(word: &str) -> bool {
+fn offset(offsets: &[u8], i: usize) -> usize {
+    u32::from_le_bytes(offsets[i * 4..i * 4 + 4].try_into().unwrap()) as usize
+}
+
+pub fn contains(lang: Lang, word: &str) -> bool {
     use std::cmp::Ordering;
-    if word.is_empty() || OFFSETS.len() < 8 {
+    let (words, offsets) = tables(lang);
+    if word.is_empty() || offsets.len() < 8 {
         return false;
     }
     let key = word.as_bytes();
     let mut lo = 0;
-    let mut hi = OFFSETS.len() / 4 - 1;
+    let mut hi = offsets.len() / 4 - 1;
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
-        let first = WORDS[offset(mid)..].split(|b| *b == 0).next().unwrap();
+        let first = words[offset(offsets, mid)..]
+            .split(|b| *b == 0)
+            .next()
+            .unwrap();
         match first.cmp(key) {
             Ordering::Equal => return true,
             Ordering::Less => lo = mid + 1,
@@ -27,14 +56,12 @@ pub fn contains(word: &str) -> bool {
     if lo == 0 {
         return false;
     }
-    let mut block = &WORDS[offset(lo - 1)..offset(lo)];
+    let mut block = &words[offset(offsets, lo - 1)..offset(offsets, lo)];
     let mut shared = 0;
     let mut matched = 0;
     loop {
         let end = block.iter().position(|b| *b == 0).unwrap();
         let suffix = &block[..end];
-        // If this entry inherits the previous word's mismatching byte, it
-        // is still less than the key. No reconstructed string is needed.
         if shared <= matched {
             let rest = &key[shared..];
             match suffix.cmp(rest) {
@@ -55,6 +82,8 @@ pub fn contains(word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use crate::layout::Lang;
+
     #[test]
     fn contains_inflected_and_normalized_forms() {
         for word in [
@@ -87,18 +116,32 @@ mod tests {
             "живёт",
             "черный",
             "чёрный",
-            "working",
-            "worked",
-            "apples",
-            "running",
-            "messages",
-            "settings",
-            "tot",
-            "net",
-            "hello",
-            "world",
         ] {
-            assert!(super::contains(word), "expected in lexicon: {word}");
+            assert!(super::contains(Lang::Ru, word), "expected in ru: {word}");
+        }
+        for word in [
+            "working", "worked", "apples", "running", "messages", "settings", "tot", "net",
+            "hello", "world",
+        ] {
+            assert!(super::contains(Lang::Us, word), "expected in en: {word}");
+        }
+        for (lang, samples) in [
+            (
+                Lang::Fr,
+                &["bonjour", "merci", "français", "déjà", "école"][..],
+            ),
+            (
+                Lang::De,
+                &["können", "über", "straße", "zeit", "mädchen"][..],
+            ),
+            (
+                Lang::Es,
+                &["español", "mañana", "niño", "señor", "gracias"][..],
+            ),
+        ] {
+            for &word in samples {
+                assert!(super::contains(lang, word), "expected in {lang:?}: {word}");
+            }
         }
         for absent in [
             "",
@@ -111,7 +154,8 @@ mod tests {
             "API",
             "HTTP",
         ] {
-            assert!(!super::contains(absent), "unexpected in lexicon: {absent}");
+            assert!(!super::contains(Lang::Us, absent));
+            assert!(!super::contains(Lang::Ru, absent));
         }
     }
 }

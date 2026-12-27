@@ -20,6 +20,26 @@ static gboolean option(GKeyFile *key, const char *name) {
     return !g_key_file_has_key(key, "Switcher", name, NULL) ||
            g_key_file_get_boolean(key, "Switcher", name, NULL);
 }
+static const char *normalize_layout_code(const char *raw, const char *fallback) {
+    if (!raw || !*raw)
+        return fallback;
+    g_autofree char *s = g_strstrip(g_ascii_strdown(raw, -1));
+    if (!strcmp(s, "us") || !strcmp(s, "en"))
+        return "us";
+    if (!strcmp(s, "ru"))
+        return "ru";
+    if (!strcmp(s, "fr"))
+        return "fr";
+    if (!strcmp(s, "de"))
+        return "de";
+    if (!strcmp(s, "es"))
+        return "es";
+    return fallback;
+}
+static void default_pair(Settings *s) {
+    g_strlcpy(s->primary, "us", sizeof s->primary);
+    g_strlcpy(s->secondary, "ru", sizeof s->secondary);
+}
 Settings settings(void) {
     static gboolean have_cache = FALSE;
     static Settings cached = {0};
@@ -32,17 +52,37 @@ Settings settings(void) {
     if (stat(path, &st) != 0) {
         have_cache = FALSE;
         cached_size = -1;
-        return (Settings){0};
+        Settings def = {0};
+        default_pair(&def);
+        cs_set_pair(def.primary, def.secondary);
+        return def;
     }
     if (!have_cache || st.st_mtim.tv_sec != cached_sec || st.st_mtim.tv_nsec != cached_nsec ||
         st.st_size != cached_size) {
         g_autoptr(GKeyFile) key = g_key_file_new();
         if (!g_key_file_load_from_file(key, path, G_KEY_FILE_NONE, NULL)) {
             have_cache = FALSE;
-            return (Settings){0};
+            Settings def = {0};
+            default_pair(&def);
+            cs_set_pair(def.primary, def.secondary);
+            return def;
         }
-        cached = (Settings){option(key, "enabled"), option(key, "layout"), option(key, "typos"),
-                            option(key, "single"),  option(key, "double"), option(key, "chord")};
+        cached = (Settings){option(key, "enabled"),     option(key, "layout"),
+                            option(key, "typos"),       option(key, "single"),
+                            option(key, "double"),      option(key, "chord"),
+                            option(key, "ai"),          option(key, "ai_learning"),
+                            "",                         ""};
+        g_autofree char *raw_p = g_key_file_get_string(key, "Switcher", "primary", NULL);
+        if (!raw_p)
+            raw_p = g_key_file_get_string(key, "Switcher", "latin", NULL);
+        g_autofree char *raw_s = g_key_file_get_string(key, "Switcher", "secondary", NULL);
+        const char *p = normalize_layout_code(raw_p, "us");
+        const char *sec = normalize_layout_code(raw_s, "ru");
+        if (!strcmp(p, sec))
+            sec = !strcmp(p, "ru") ? "us" : "ru";
+        g_strlcpy(cached.primary, p, sizeof cached.primary);
+        g_strlcpy(cached.secondary, sec, sizeof cached.secondary);
+        cs_set_pair(cached.primary, cached.secondary);
         cached_sec = st.st_mtim.tv_sec;
         cached_nsec = st.st_mtim.tv_nsec;
         cached_size = st.st_size;
@@ -175,6 +215,7 @@ gboolean current_focus(Focus *out, gboolean native_only, gboolean allow_terminal
         !(native_only && json_object_get_boolean(json_object_object_get(win, "xwayland")));
     if (ok) {
         g_strlcpy(out->address, address, sizeof out->address);
+        g_strlcpy(out->app_class, id, sizeof out->app_class);
         out->pid = json_object_get_int(json_object_object_get(win, "pid"));
         out->browser = g_str_has_prefix(id, "yandex-browser") ||
                        g_str_has_prefix(id, "ru.yandex.desktop.browser") || !strcmp(id, "code") ||
@@ -222,10 +263,20 @@ static json_object *pick_primary_keyboard(json_object *items) {
     }
     return phys_fallback ? phys_fallback : main_fallback;
 }
+static int layout_code_to_slot(const char *code, const Settings *opts) {
+    if (!code || !*code)
+        return -1;
+    if (!strcmp(code, opts->secondary))
+        return 1;
+    if (!strcmp(code, opts->primary))
+        return 0;
+    return !strcmp(code, "ru") ? 1 : 0;
+}
 static gboolean change_group(const char *requested, gboolean previous, gboolean force,
                              int *new_group_out) {
     if (new_group_out)
         *new_group_out = -1;
+    Settings opts = settings();
     json_object *devices = query("j/devices");
     json_object *items = json_object_object_get(devices, "keyboards");
     gboolean was_ru = FALSE;
@@ -241,12 +292,12 @@ static gboolean change_group(const char *requested, gboolean previous, gboolean 
     if (n < 2)
         goto done;
     guint index = (guint)json_object_get_int(json_object_object_get(main, "active_layout_index"));
-    was_ru = !strcmp(groups[(index + n - 1) % n], "ru");
+    was_ru = !strcmp(groups[(index + n - 1) % n], opts.secondary);
     if (previous)
         goto done;
     const char *target = requested ? requested : groups[(index + 1) % n];
     if (new_group_out)
-        *new_group_out = !strcmp(target, "ru") ? 1 : 0;
+        *new_group_out = layout_code_to_slot(target, &opts);
     for (size_t i = 0; i < count; i++) {
         json_object *kb = json_object_array_get_idx(items, i);
         const char *name = field(kb, "name");
@@ -290,6 +341,7 @@ int keyboard_group_force(const char *target) {
 void keyboard_group(const char *target) { (void)keyboard_group_sync(target); }
 gboolean previous_russian(void) { return change_group(NULL, TRUE, FALSE, NULL); }
 gboolean query_xkb_rules(XkbRules *out, int *layout_idx, gboolean *caps_lock) {
+    Settings opts = settings();
     json_object *devices = query("j/devices");
     if (!devices)
         return FALSE;
@@ -310,10 +362,12 @@ gboolean query_xkb_rules(XkbRules *out, int *layout_idx, gboolean *caps_lock) {
             guint idx =
                 (guint)json_object_get_int(json_object_object_get(main, "active_layout_index"));
             if (layout_idx) {
-                if (idx < n && !strcmp(groups[idx], "ru"))
+                if (idx < n && !strcmp(groups[idx], opts.secondary))
                     *layout_idx = 1;
-                else
+                else if (idx < n && !strcmp(groups[idx], opts.primary))
                     *layout_idx = 0;
+                else
+                    *layout_idx = (idx == 0) ? 0 : 1;
             }
             if (caps_lock)
                 *caps_lock = json_object_get_boolean(json_object_object_get(main, "capsLock"));
@@ -370,6 +424,38 @@ const char *text_group(const char *text) {
         if (script == G_UNICODE_SCRIPT_CYRILLIC)
             return "ru";
     }
+    return NULL;
+}
+static gboolean contains_ci(const char *hay, const char *needle) {
+    size_t nlen = strlen(needle);
+    if (nlen == 0)
+        return TRUE;
+    for (const char *p = hay; *p; p++) {
+        size_t i = 0;
+        while (i < nlen && p[i] && g_ascii_tolower(p[i]) == g_ascii_tolower(needle[i]))
+            i++;
+        if (i == nlen)
+            return TRUE;
+    }
+    return FALSE;
+}
+static gboolean has_code_prefix(const char *s, const char *code) {
+    return !g_ascii_strncasecmp(s, code, 2) && (s[2] == '\0' || !g_ascii_isalpha(s[2]));
+}
+const char *keymap_name_to_code(const char *keymap) {
+    if (!keymap || !*keymap)
+        return NULL;
+    if (contains_ci(keymap, "russian") || has_code_prefix(keymap, "ru"))
+        return "ru";
+    if (contains_ci(keymap, "french") || has_code_prefix(keymap, "fr"))
+        return "fr";
+    if (contains_ci(keymap, "german") || has_code_prefix(keymap, "de"))
+        return "de";
+    if (contains_ci(keymap, "spanish") || has_code_prefix(keymap, "es"))
+        return "es";
+    if (contains_ci(keymap, "english") || has_code_prefix(keymap, "us") ||
+        has_code_prefix(keymap, "en"))
+        return "us";
     return NULL;
 }
 static sqlite3 *learn_db;
@@ -547,6 +633,41 @@ gboolean corrected_phrase(const char *phrase, Settings options, size_t *replace_
     if (kind)
         *kind = k;
     return TRUE;
+}
+gboolean corrected_phrase_ai(const char *phrase, Settings options, unsigned active_slot,
+                             const char *app_class, size_t *replace_bytes, unsigned *kind,
+                             char *target_layout, size_t target_cap, char *out, size_t cap) {
+    if (!options.enabled || !(options.layout || options.typos) || !phrase || !*phrase ||
+        !replace_bytes)
+        return FALSE;
+    unsigned flags = (options.layout ? 1u : 0u) | (options.typos ? 2u : 0u) |
+                     (options.ai ? 4u : 0u) | (options.ai_learning ? 8u : 0u);
+    size_t rb = 0;
+    unsigned k = 0;
+    if (target_layout && target_cap > 0)
+        target_layout[0] = '\0';
+    if (!cs_correct_phrase_ai(phrase, flags, active_slot, app_class, &rb, &k, target_layout,
+                              target_cap, out, cap))
+        return FALSE;
+    size_t len = strlen(phrase);
+    if (rb == 0 || rb > len)
+        return FALSE;
+    const char *slice = phrase + len - rb;
+    if (is_word_ignored(slice))
+        return FALSE;
+    const char *last = last_token_ptr(phrase);
+    if (last && *last && strcmp(last, slice) != 0 && is_word_ignored(last))
+        return FALSE;
+    *replace_bytes = rb;
+    if (kind)
+        *kind = k;
+    return TRUE;
+}
+gboolean corrected_phrase_ex(const char *phrase, Settings options, unsigned active_slot,
+                             size_t *replace_bytes, unsigned *kind, char *target_layout,
+                             size_t target_cap, char *out, size_t cap) {
+    return corrected_phrase_ai(phrase, options, active_slot, NULL, replace_bytes, kind,
+                               target_layout, target_cap, out, cap);
 }
 int gesture_fifo(const char *name) {
     g_autofree char *path = g_build_filename(g_get_user_runtime_dir(), name, NULL);
