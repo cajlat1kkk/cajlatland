@@ -634,7 +634,7 @@ Singleton {
         // "glass", the terminal's ground over the compositor's blur, or
         // "liquid", a clear frost over it (`Theme.islandGround`).
         property string density: "default"
-        property int cornerSize: 22
+        property int cornerSize: 14
         property int settingsOpacity: 100
         property string deskEffect: "off"
         property bool dockFolder: false
@@ -644,7 +644,7 @@ Singleton {
         property bool cursorGlint: true
         property bool lockDepth: false
         property bool lockSummary: false
-        property string panelFinish: "adaptive"
+        property string panelFinish: "graphite"
         property bool focusMode: false
         property string surfaceStyle: "classic"
 

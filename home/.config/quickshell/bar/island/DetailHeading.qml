@@ -28,8 +28,8 @@ RowLayout {
     spacing: 10
 
     IconButton {
-        icon: "󰅁"
-        iconSize: 14
+        lucideIcon: "chevron-left"
+        iconSize: 16
         onClicked: root.back()
     }
 
@@ -49,7 +49,7 @@ RowLayout {
             text: root.detail
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.barMuted
+            color: Theme.panelMuted
         }
     }
 

@@ -162,12 +162,12 @@ Item {
         anchors.right: parent.right
         height: 17
         width: Math.max(height, digits.implicitWidth + 7)
-        radius: height / 2
-        color: "#cc3348"
+        radius: Theme.radiusPill
+        color: Theme.accent
         Text {
             id: digits
             anchors.centerIn: parent
-            color: "white"
+            color: Theme.accentText
             font.pixelSize: 10
             font.bold: true
             text: parent.count > 9 ? "9+" : parent.count
@@ -184,7 +184,7 @@ Item {
         anchors.bottomMargin: 3
         width: parent.width * 0.84
         height: 4
-        color: "#b3000000"
+        color: Theme.scrim
         radius: 2
         Rectangle {
             width: parent.width * Math.max(0, parent.fraction)

@@ -36,10 +36,11 @@ Rectangle {
     implicitWidth: root.units > 0 ? root.units * Theme.oskKey + (root.units - 1) * Theme.oskGap : Theme.oskKey
     implicitHeight: root.fn ? Theme.oskFnKey : Theme.oskKey
     Layout.fillWidth: root.units === 0
-    radius: Theme.radiusMedium
+    radius: Theme.radiusPopover
     opacity: root.kind === "gap" ? 0 : 1
-    color: root.lit ? Theme.accent : mouse.containsMouse ? Theme.islandSurfaceHover : Theme.islandSurface
-    border.color: Theme.islandBorder
+    color: root.lit ? Theme.accent : (mouse.containsMouse ? Theme.controlHover : Theme.surfaceCard)
+    border.color: root.lit ? Theme.accent : Theme.cardBorder
+    border.width: 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 

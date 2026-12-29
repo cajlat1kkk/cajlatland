@@ -67,15 +67,15 @@ ColumnLayout {
 
                             Layout.fillWidth: true
                             Layout.preferredHeight: 20
-                            radius: 2
-                            color: Theme.surfaceHoverIn(QsWindow.window)
+                            radius: 3
+                            color: Theme.controlBg
 
                             Rectangle {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
-                                height: Math.max(2, parent.height * Math.min(1, modelData / 100))
-                                radius: 2
+                                height: Math.max(3, parent.height * Math.min(1, modelData / 100))
+                                radius: 3
                                 color: modelData > 80 ? Theme.red : Theme.accent
 
                                 Behavior on height {
@@ -97,7 +97,7 @@ ColumnLayout {
                 reading: `${(StatsService.memoryFraction * 100).toFixed(0)}%`
                 detail: Tr.t("%1 of %2").arg(StatsService.bytes(StatsService.memoryUsed)).arg(StatsService.bytes(StatsService.memoryTotal))
                 series: StatsService.memoryHistory
-                accent: Theme.blue
+                accent: Theme.green
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -107,22 +107,23 @@ ColumnLayout {
                     Text {
                         text: "SWAP"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontSizeCaps - 1
                         font.weight: Font.DemiBold
-                        color: Theme.barMuted
+                        font.letterSpacing: Theme.letterSpacingCaps
+                        color: Theme.dimIn(QsWindow.window)
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 4
+                        Layout.preferredHeight: 5
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 2
-                        color: Theme.surfaceHoverIn(QsWindow.window)
+                        radius: 3
+                        color: Theme.controlBg
 
                         Rectangle {
                             width: parent.width * StatsService.swapFraction
                             height: parent.height
-                            radius: 2
+                            radius: 3
                             color: Theme.yellow
 
                             Behavior on width {
@@ -134,7 +135,8 @@ ColumnLayout {
                     Text {
                         text: StatsService.bytes(StatsService.swapUsed)
                         font.family: Theme.fontMono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
+                        font.features: { "tnum": 1 }
                         color: Theme.barMuted
                     }
                 }

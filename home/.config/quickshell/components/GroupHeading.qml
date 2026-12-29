@@ -1,21 +1,18 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   G R O U P   H E A D I N G                                              │
-// │   settings group heading · with optional details                         │
+// │   Graphite Studio 11px uppercase section label (0.08em tracking)         │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// A settings group's name, in the sidebar's small capitals. `note` and `hint`
-// open together behind the info glyph, by click rather than hover so the page
-// does not shift under the pointer.
 ColumnLayout {
     id: root
 
@@ -29,7 +26,7 @@ ColumnLayout {
         [root.note, root.hint].filter(text => text !== "").join(" ")
 
     Layout.fillWidth: true
-    spacing: 4
+    spacing: 5
 
     RowLayout {
         Layout.fillWidth: true
@@ -39,22 +36,20 @@ ColumnLayout {
         Text {
             text: root.title
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontSizeCaps
             font.weight: Font.DemiBold
-            font.letterSpacing: 0
-            font.capitalization: Font.MixedCase
-            color: Theme.mutedIn(QsWindow.window)
+            font.letterSpacing: Theme.letterSpacingCaps
+            font.capitalization: Font.AllUppercase
+            color: Theme.dimIn(QsWindow.window)
         }
 
-        Text {
+        LucideIcon {
             visible: root.told !== ""
-            text: "󰋼"
-            font.family: Theme.fontMono
-            font.pixelSize: 10
-            color: root.opened ? Theme.accent : Theme.mutedIn(QsWindow.window)
-            opacity: root.opened || hintMouse.containsMouse ? 1 : 0.5
+            name: "about"
+            size: 13
+            color: root.opened ? Theme.accent : Theme.dimIn(QsWindow.window)
+            opacity: root.opened || hintMouse.containsMouse ? 1 : 0.7
 
-            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
 
             MouseArea {
@@ -79,7 +74,7 @@ ColumnLayout {
         text: root.opened ? root.told : root.note
         wrapMode: Text.WordWrap
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSizeSmall
         color: Theme.mutedIn(QsWindow.window)
     }
 }

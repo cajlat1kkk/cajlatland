@@ -70,8 +70,10 @@ Item {
         Rectangle {
             width: 40
             height: 40
-            radius: width / 2
-            color: Theme.islandSurface
+            radius: Theme.radiusPill
+            color: Theme.accentWash
+            border.color: Theme.accentBorder
+            border.width: 1
 
             Text {
                 anchors.centerIn: parent
@@ -117,11 +119,11 @@ Item {
         anchors.verticalCenterOffset: 8
         width: parent.width - 12
         height: root.pillHeight
-        radius: height / 2
-        color: Theme.islandSurface
-        border.width: 1.5
+        radius: Theme.radiusPill
+        color: Theme.controlBg
+        border.width: 1
         border.color: PolkitService.failed ? Theme.indicatorBad
-            : field.activeFocus ? Theme.accent : Theme.islandBorder
+            : field.activeFocus ? Theme.accent : Theme.cardBorder
 
         Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 

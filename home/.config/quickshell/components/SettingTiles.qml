@@ -40,9 +40,9 @@ Item {
     ColumnLayout {
         id: body
 
-        x: 14
-        y: 14
-        width: root.width - 28
+        x: 20
+        y: 16
+        width: root.width - 40
         spacing: 0
 
         SettingLabel {

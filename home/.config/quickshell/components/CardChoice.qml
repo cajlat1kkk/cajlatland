@@ -30,15 +30,30 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: -8
         anchors.rightMargin: -8
-        radius: Theme.radiusSmall
-        color: Theme.surfaceHoverIn(QsWindow.window)
-        opacity: mouse.containsMouse && !root.chosen ? 1 : 0
+        radius: Theme.radiusPopover
+        color: root.chosen ? Theme.accentWash : Theme.surfaceHoverIn(QsWindow.window)
+        border.color: Theme.accentBorder
+        border.width: root.chosen ? 1 : 0
+        opacity: root.chosen || mouse.containsMouse ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+    }
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.leftMargin: -4
+        anchors.verticalCenter: parent.verticalCenter
+        width: 3
+        height: 12
+        radius: 2
+        color: Theme.accent
+        visible: root.chosen
     }
 
     Text {
         anchors.left: parent.left
+        anchors.leftMargin: root.chosen ? 6 : 0
         anchors.right: check.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter

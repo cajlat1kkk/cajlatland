@@ -87,7 +87,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radiusMedium
         color: Theme.groundOf(Theme.dockStyle)
-        border.color: Theme.rimOf(Theme.dockStyle)
+        border.color: Theme.cardBorder
         border.width: 1
 
         GlassSheen {
@@ -166,8 +166,11 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.dockMenuRow
-                radius: Theme.radiusSmall
-                color: windowMouse.containsMouse ? Theme.veilHoverOf(Theme.dockStyle) : Qt.alpha(Theme.veilHoverOf(Theme.dockStyle), 0)
+                radius: Theme.radiusPopover
+                color: window.modelData.front ? Theme.accentWash
+                    : (windowMouse.containsMouse ? Theme.veilHoverOf(Theme.dockStyle) : Qt.alpha(Theme.veilHoverOf(Theme.dockStyle), 0))
+                border.color: Theme.accentBorder
+                border.width: window.modelData.front ? 1 : 0
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -194,18 +197,30 @@ Item {
                         elide: Text.ElideRight
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
+                        font.weight: window.modelData.front ? Font.DemiBold : Font.Normal
                         color: Theme.text
                     }
 
-                    // The window's workspace, since choosing it also switches
-                    // workspace.
-                    Text {
+                    // The window's workspace, rendered as a right-side pill badge.
+                    Rectangle {
                         Layout.alignment: Qt.AlignVCenter
-                        // A minimized window has no workspace to name.
-                        text: window.modelData.minimized ? "󰖰" : `${window.modelData.workspace}`
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSizeLabel
-                        color: Theme.dockMuted
+                        implicitWidth: Math.max(20, wsText.implicitWidth + 10)
+                        implicitHeight: 18
+                        radius: Theme.radiusPill
+                        color: window.modelData.front ? Theme.accent : Theme.controlBg
+                        border.color: Theme.cardBorder
+                        border.width: window.modelData.front ? 0 : 1
+
+                        Text {
+                            id: wsText
+                            anchors.centerIn: parent
+                            // A minimized window has no workspace to name.
+                            text: window.modelData.minimized ? "󰖰" : `${window.modelData.workspace}`
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            color: window.modelData.front ? Theme.accentText : Theme.dockMuted
+                        }
                     }
                 }
 
@@ -247,7 +262,7 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.dockMenuRow
-                radius: Theme.radiusSmall
+                radius: Theme.radiusPopover
                 color: actionMouse.containsMouse ? Theme.veilHoverOf(Theme.dockStyle) : Qt.alpha(Theme.veilHoverOf(Theme.dockStyle), 0)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }

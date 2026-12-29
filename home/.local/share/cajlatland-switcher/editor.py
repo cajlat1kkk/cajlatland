@@ -666,23 +666,28 @@ STRINGS = {
 
 
 CSS = b"""
-/* Apple macOS System Settings aesthetic on Libadwaita */
+/* Graphite Studio fallback theme on Libadwaita */
+window, .background {
+    background-color: #11100E;
+    color: #EDE8E3;
+}
 .apple-sidebar-pane {
-    background-color: mix(@window_bg_color, @window_fg_color, 0.03);
-    border-right: 1px solid alpha(@window_fg_color, 0.08);
+    background-color: #0D0C0B;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 .apple-sidebar-top {
     padding: 12px 14px 10px 14px;
     min-height: 46px;
 }
 .apple-brand-name {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: -0.2px;
+    color: #EDE8E3;
 }
 .apple-brand-status {
-    font-size: 11.5px;
-    opacity: 0.58;
+    font-size: 11px;
+    color: #9A938C;
 }
 .status-dot {
     min-width: 7px;
@@ -690,52 +695,58 @@ CSS = b"""
     border-radius: 999px;
 }
 .status-dot.state-on {
-    background-color: #30d158;
+    background-color: #7BAE7F;
 }
 .status-dot.state-paused {
-    background-color: #ff9f0a;
+    background-color: #D9B26F;
 }
 .status-dot.state-off {
-    background-color: alpha(@window_fg_color, 0.28);
+    background-color: #6B6560;
 }
 
 list.apple-nav {
     background-color: transparent;
-    padding: 2px 10px;
+    padding: 4px 10px;
 }
 list.apple-nav > row {
-    border-radius: 8px;
-    padding: 0 9px;
-    margin: 1px 0;
-    min-height: 34px;
-    transition: background-color 110ms ease;
+    border-radius: 999px;
+    padding: 0 12px;
+    margin: 2px 0;
+    min-height: 36px;
+    color: #9A938C;
+    transition: background-color 110ms ease, color 110ms ease;
 }
 list.apple-nav > row:hover {
-    background-color: alpha(@window_fg_color, 0.05);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #EDE8E3;
 }
 list.apple-nav > row:selected {
-    background-color: alpha(@accent_bg_color, 0.18);
-    color: @window_fg_color;
+    background-color: #E8B98A;
+    color: #141210;
 }
 list.apple-nav > row:selected label {
+    color: #141210;
     font-weight: 600;
+}
+list.apple-nav > row:selected image {
+    color: #141210;
 }
 
 .nav-tile {
     min-width: 22px;
     min-height: 22px;
-    border-radius: 6px;
-    color: #ffffff;
+    border-radius: 999px;
+    color: #EDE8E3;
 }
 .nav-tile image {
-    color: #ffffff;
+    color: #EDE8E3;
 }
-.tile-blue   { background-color: #007aff; }
-.tile-indigo { background-color: #5856d6; }
-.tile-orange { background-color: #ff9500; }
-.tile-pink   { background-color: #ff2d55; }
-.tile-green  { background-color: #34c759; }
-.tile-slate  { background-color: #636366; }
+.tile-blue   { background-color: #545D6B; }
+.tile-indigo { background-color: #65586E; }
+.tile-orange { background-color: #785A50; }
+.tile-pink   { background-color: #6E585E; }
+.tile-green  { background-color: #4F635B; }
+.tile-slate  { background-color: #6E624F; }
 
 .apple-nav-label {
     font-size: 13px;
@@ -745,97 +756,109 @@ list.apple-nav > row:selected label {
     padding: 8px 10px 10px 10px;
 }
 button.apple-about-btn {
-    border-radius: 8px;
-    padding: 6px 9px;
+    border-radius: 999px;
+    padding: 6px 12px;
     font-size: 12px;
-    opacity: 0.65;
+    color: #9A938C;
+    background: transparent;
 }
 button.apple-about-btn:hover {
-    opacity: 1.0;
-    background-color: alpha(@window_fg_color, 0.06);
+    color: #EDE8E3;
+    background-color: rgba(255, 255, 255, 0.04);
 }
 
 .apple-page-title {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: -0.15px;
+    letter-spacing: -0.1px;
+    color: #EDE8E3;
 }
 
-/* Inset grouped cards (10px radius, quiet hairline border, zero gradients) */
+/* Inset grouped cards (14px radius, quiet hairline border) */
 list.boxed-list {
-    border-radius: 10px;
-    border: 1px solid alpha(@window_fg_color, 0.08);
+    background-color: #1A1816;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
 }
 list.boxed-list > row {
-    min-height: 44px;
+    min-height: 46px;
+    background-color: transparent;
+    color: #EDE8E3;
+}
+list.boxed-list > row:not(:first-child) {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .apple-shortcut {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    opacity: 0.54;
-    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #9A938C;
+    background-color: #211E1B;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 2px 10px;
 }
 
 .apple-stat-val {
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    opacity: 0.68;
+    color: #EDE8E3;
 }
 
 .apple-input-box {
-    background-color: @card_bg_color;
-    border: 1px solid alpha(@window_fg_color, 0.11);
-    border-radius: 10px;
+    background-color: #1A1816;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
     transition: border-color 140ms ease;
 }
 .apple-input-box:focus-within {
-    border-color: @accent_color;
+    border-color: #E8B98A;
 }
 .apple-input-box textview,
 .apple-input-box textview text {
     background-color: transparent;
-    color: @window_fg_color;
-    font-size: 13.5px;
+    color: #EDE8E3;
+    font-size: 13px;
 }
 
 button.apple-sample {
-    background: transparent;
-    border: none;
+    background-color: #211E1B;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
-    padding: 2px 7px;
+    padding: 3px 10px;
     min-height: 24px;
-    border-radius: 6px;
+    border-radius: 999px;
     font-family: monospace;
     font-size: 12px;
-    opacity: 0.72;
+    color: #9A938C;
 }
 button.apple-sample:hover {
-    opacity: 1.0;
-    background-color: alpha(@window_fg_color, 0.07);
+    color: #EDE8E3;
+    border-color: rgba(232, 185, 138, 0.34);
+    background-color: rgba(232, 185, 138, 0.14);
 }
 
 .apple-preview-line {
-    font-size: 12.5px;
-    opacity: 0.78;
+    font-size: 12px;
+    color: #E8B98A;
     padding: 2px 2px 0 2px;
 }
 
 button.apple-destructive-link {
     background: transparent;
-    border: none;
+    border: 1px solid rgba(212, 106, 106, 0.25);
     box-shadow: none;
-    color: @error_color;
-    font-size: 13.5px;
+    color: #D46A6A;
+    font-size: 13px;
     font-weight: 500;
-    padding: 6px 12px;
-    border-radius: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
 }
 button.apple-destructive-link:hover {
-    background-color: alpha(@error_color, 0.09);
+    background-color: rgba(212, 106, 106, 0.12);
 }
 button.apple-destructive-link:disabled {
     opacity: 0.36;
@@ -845,35 +868,85 @@ button.apple-destructive-link:disabled {
     min-width: 6px;
     min-height: 6px;
     border-radius: 999px;
-    background-color: #30d158;
+    background-color: #7BAE7F;
     margin-right: 4px;
 }
 
 .apple-search {
-    border-radius: 8px;
+    background-color: #211E1B;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
     min-height: 34px;
+    color: #EDE8E3;
+}
+.apple-search:focus-within {
+    border-color: #E8B98A;
 }
 .apple-muted-meta {
-    font-size: 12px;
-    opacity: 0.58;
+    font-size: 11px;
+    color: #6B6560;
     font-variant-numeric: tabular-nums;
 }
 .apple-dict-form {
-    background-color: @card_bg_color;
-    border: 1px solid alpha(@window_fg_color, 0.08);
-    border-radius: 10px;
-    padding: 12px;
+    background-color: #1A1816;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 14px;
 }
 .apple-dict-entry {
-    border-radius: 8px;
+    background-color: #211E1B;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
     min-height: 34px;
+    color: #EDE8E3;
+}
+.apple-dict-entry:focus-within {
+    border-color: #E8B98A;
 }
 button.apple-action-btn {
-    border-radius: 8px;
-    padding: 5px 12px;
+    border-radius: 999px;
+    padding: 6px 14px;
     min-height: 30px;
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #211E1B;
+    color: #EDE8E3;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+button.apple-action-btn:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+button.suggested-action {
+    border-radius: 999px;
+    background-color: #E8B98A;
+    color: #141210;
+    font-weight: 600;
+    border: none;
+}
+button.suggested-action:hover {
+    background-color: #D9A479;
+}
+switch {
+    background-color: #211E1B;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+}
+switch:checked {
+    background-color: #E8B98A;
+    border-color: #E8B98A;
+}
+switch slider {
+    background-color: #EDE8E3;
+    border-radius: 999px;
+}
+switch:checked slider {
+    background-color: #141210;
+}
+popover > contents {
+    background-color: #1D1A17;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    color: #EDE8E3;
 }
 """
 

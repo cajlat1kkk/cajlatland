@@ -51,13 +51,23 @@ Card {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 9
+            spacing: 10
 
-            Text {
-                text: root.icon
-                font.family: Theme.fontMono
-                font.pixelSize: 15
-                color: root.accent
+            Rectangle {
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                radius: 8
+                color: Qt.alpha(root.accent, 0.14)
+                border.color: Qt.alpha(root.accent, 0.28)
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.icon
+                    font.family: Theme.fontMono
+                    font.pixelSize: 13
+                    color: root.accent
+                }
             }
 
             Text {
@@ -75,6 +85,7 @@ Card {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLarge
                 font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
                 color: Theme.text
             }
         }
@@ -85,7 +96,7 @@ Card {
             elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabel
-            color: Theme.mutedIn(QsWindow.window)
+            color: Theme.dimIn(QsWindow.window)
         }
 
         Item { Layout.fillHeight: true }

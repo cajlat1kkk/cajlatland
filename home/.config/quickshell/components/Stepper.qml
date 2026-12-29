@@ -23,11 +23,11 @@ Rectangle {
 
     signal changed(int value)
 
-    implicitWidth: 62
-    implicitHeight: 26
-    radius: Theme.radiusSmall
-    color: Theme.surfaceIn(QsWindow.window)
-    border.color: Theme.borderIn(QsWindow.window)
+    implicitWidth: 68
+    implicitHeight: 28
+    radius: Theme.radiusPill
+    color: Theme.controlBg
+    border.color: Theme.cardBorder
     border.width: 1
 
     function step(delta: int): void {
@@ -36,17 +36,18 @@ Rectangle {
 
     Text {
         anchors.left: parent.left
-        anchors.leftMargin: 9
+        anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         text: `${root.value < 10 ? "0" : ""}${root.value} ${root.unit}`
         font.family: Theme.fontMono
         font.pixelSize: Theme.fontSizeSmall
+        font.features: { "tnum": 1 }
         color: Theme.inkIn(QsWindow.window)
     }
 
     Column {
         anchors.right: parent.right
-        anchors.rightMargin: 4
+        anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         spacing: 0
 

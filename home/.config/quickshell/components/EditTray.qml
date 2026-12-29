@@ -223,9 +223,9 @@ Item {
         height: root.fixedHeight > 0 ? root.fixedHeight
             : Math.min(root.span(root.shownRows, root.strideY) + 2 * root.pad,
                 Math.max(2 * root.pad, root.height - 2 * Theme.desktopGutter))
-        radius: Theme.radiusLarge
-        color: Theme.island
-        border.color: root.receiving ? Theme.accent : Theme.borderIn(QsWindow.window)
+        radius: Theme.radiusMedium
+        color: Theme.surfaceCard
+        border.color: root.receiving ? Theme.accent : Theme.cardBorder
         border.width: root.receiving ? 2 : 1
         opacity: root.stowed ? 0 : 1
 
@@ -301,11 +301,11 @@ Item {
                         text: Tr.t(modelData.label)
                         font.family: Theme.fontFamily
                         // A settings group's small capitals.
-                        font.pixelSize: Theme.fontSizeLabel
+                        font.pixelSize: Theme.fontSizeCaps
                         font.weight: Font.DemiBold
                         font.capitalization: Font.AllUppercase
-                        font.letterSpacing: 0.8
-                        color: Theme.mutedIn(QsWindow.window)
+                        font.letterSpacing: Theme.letterSpacingCaps
+                        color: Theme.dimIn(QsWindow.window)
                     }
                 }
 

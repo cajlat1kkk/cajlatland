@@ -73,43 +73,60 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: PackagesService.fieldHeight
-        spacing: 12
+        spacing: 10
 
-        Text {
-            text: root.viewIcons[root.view] ?? "󰍉"
-            font.family: Theme.fontMono
-            font.pixelSize: 17
-            color: Theme.accent
-        }
-
-        TextInput {
-            id: field
-
+        Rectangle {
             Layout.fillWidth: true
-            text: PackagesService.query
-            font.family: Theme.fontFamily
-            font.pixelSize: 16
-            color: Theme.text
-            clip: true
-            selectByMouse: true
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.accentText
+            Layout.preferredHeight: Math.min(36, PackagesService.fieldHeight)
+            radius: Theme.radiusPill
+            color: Theme.controlBg
+            border.color: field.activeFocus ? Theme.accent : Theme.cardBorder
+            border.width: 1
 
-            onTextEdited: PackagesService.query = text
-            Keys.onReturnPressed: root.activateSelected()
-            Keys.onEnterPressed: root.activateSelected()
-            Keys.onUpPressed: root.move(-1)
-            Keys.onDownPressed: root.move(1)
-            Keys.onTabPressed: PackagesService.step(1)
-            Keys.onBacktabPressed: PackagesService.step(-1)
+            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: field.text === ""
-                text: Tr.t(root.view === "find" ? "Find a package…"
-                    : (root.view === "updates" ? "Filter the updates…" : "Filter what is installed…"))
-                color: Theme.barMuted
-                font: field.font
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 8
+
+                LucideIcon {
+                    name: "search"
+                    size: 15
+                    color: field.activeFocus ? Theme.accent : Theme.panelDim
+                }
+
+                TextInput {
+                    id: field
+
+                    Layout.fillWidth: true
+                    text: PackagesService.query
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeRegular
+                    color: Theme.text
+                    clip: true
+                    selectByMouse: true
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+
+                    onTextEdited: PackagesService.query = text
+                    Keys.onReturnPressed: root.activateSelected()
+                    Keys.onEnterPressed: root.activateSelected()
+                    Keys.onUpPressed: root.move(-1)
+                    Keys.onDownPressed: root.move(1)
+                    Keys.onTabPressed: PackagesService.step(1)
+                    Keys.onBacktabPressed: PackagesService.step(-1)
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: field.text === ""
+                        text: Tr.t(root.view === "find" ? "Find a package…"
+                            : (root.view === "updates" ? "Filter the updates…" : "Filter what is installed…"))
+                        color: Theme.panelDim
+                        font: field.font
+                    }
+                }
             }
         }
 
@@ -199,8 +216,11 @@ ColumnLayout {
 
                 width: ListView.view.width
                 height: PackagesService.rowHeight
-                radius: Theme.radiusSmall
-                color: row.selected ? Theme.surfaceHoverIn(QsWindow.window) : "transparent"
+                radius: Theme.radiusPopover
+                color: row.selected ? Theme.accentWash
+                    : (row.hovered ? Theme.controlHover : "transparent")
+                border.color: Theme.accentBorder
+                border.width: row.selected ? 1 : 0
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -223,10 +243,12 @@ ColumnLayout {
                     // The row's kind in a disc: pending, installed or
                     // available, with AUR packages in the accent.
                     Rectangle {
-                        Layout.preferredWidth: 26
-                        Layout.preferredHeight: 26
-                        radius: width / 2
-                        color: Theme.surfaceHoverIn(QsWindow.window)
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        radius: Theme.radiusPill
+                        color: row.aur || row.update ? Theme.accentWash : Theme.controlBg
+                        border.color: row.aur || row.update ? Theme.accentBorder : Theme.cardBorder
+                        border.width: 1
 
                         Text {
                             anchors.centerIn: parent
@@ -269,16 +291,27 @@ ColumnLayout {
                             // The source, when known: the repository a search
                             // found it in, or the AUR, which is worth checking
                             // before installing.
-                            Text {
+                            Rectangle {
                                 readonly property string label: row.aur ? "AUR"
                                     : (root.view === "find" ? row.modelData.source : "")
                                 visible: label !== ""
-                                text: label
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeLabel
-                                font.weight: Font.DemiBold
-                                font.letterSpacing: 0.4
-                                color: row.aur ? Theme.accent : Theme.barMuted
+                                implicitWidth: srcLabel.implicitWidth + 12
+                                implicitHeight: 18
+                                radius: Theme.radiusPill
+                                color: row.aur ? Theme.accentWash : Theme.controlBg
+                                border.color: row.aur ? Theme.accentBorder : Theme.cardBorder
+                                border.width: 1
+
+                                Text {
+                                    id: srcLabel
+                                    anchors.centerIn: parent
+                                    text: parent.label
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    font.weight: Font.DemiBold
+                                    font.letterSpacing: 0.4
+                                    color: row.aur ? Theme.accent : Theme.barMuted
+                                }
                             }
 
                             Text {

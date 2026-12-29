@@ -284,8 +284,8 @@ PanelWindow {
         width: sliver.width
         height: Theme.dockReveal
         radius: height / 2
-        color: "#000000"
-        border.color: "#999999"
+        color: Theme.bgDeep
+        border.color: Theme.borderStrong
         border.width: 1
         visible: root.edge === "bottom" && !root.out && !DesktopService.editing
     }

@@ -1,25 +1,22 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   C A R D                                                                │
-// │   the surface every control centre section sits on                       │
+// │   Graphite Studio card surface (14px radius, subtle hairline)            │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-
 import Quickshell
+
 import "../theme"
 
-// The rounded surface every control centre section uses. `bare` drops the
-// surface and keeps the contents, for module details shown directly on the
-// island.
 Rectangle {
     id: root
 
     default property alias content: inner.data
-    property int padding: 14
+    property int padding: Theme.cardPadding
     property bool bare: false
 
     radius: Theme.radiusMedium

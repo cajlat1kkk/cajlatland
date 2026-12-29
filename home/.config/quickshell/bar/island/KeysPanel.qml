@@ -74,42 +74,59 @@ ColumnLayout {
         Layout.preferredHeight: ShortcutService.sheetFieldHeight
         spacing: 12
 
-        Text {
-            text: "󰌌"
-            font.family: Theme.fontMono
-            font.pixelSize: 17
-            color: Theme.accent
-        }
-
-        TextInput {
-            id: field
-
+        Rectangle {
             Layout.fillWidth: true
-            font.family: Theme.fontFamily
-            font.pixelSize: 16
-            color: Theme.text
-            clip: true
-            selectByMouse: true
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.accentText
+            Layout.preferredHeight: Math.min(36, ShortcutService.sheetFieldHeight)
+            radius: Theme.radiusPill
+            color: Theme.controlBg
+            border.color: field.activeFocus ? Theme.accent : Theme.cardBorder
+            border.width: 1
 
-            onTextChanged: list.contentY = 0
-            Keys.onUpPressed: root.scroll(-ShortcutService.sheetRowHeight)
-            Keys.onDownPressed: root.scroll(ShortcutService.sheetRowHeight)
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
-                    root.scroll((event.key === Qt.Key_PageUp ? -1 : 1) * list.height * 0.8)
-                    event.accepted = true
+            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 8
+
+                LucideIcon {
+                    name: "search"
+                    size: 15
+                    color: field.activeFocus ? Theme.accent : Theme.panelDim
                 }
-            }
-            // Escape is handled by the island for every panel.
 
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: field.text === ""
-                text: Tr.t("Find a key, or what it does…")
-                color: Theme.barMuted
-                font: field.font
+                TextInput {
+                    id: field
+
+                    Layout.fillWidth: true
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeRegular
+                    color: Theme.text
+                    clip: true
+                    selectByMouse: true
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+
+                    onTextChanged: list.contentY = 0
+                    Keys.onUpPressed: root.scroll(-ShortcutService.sheetRowHeight)
+                    Keys.onDownPressed: root.scroll(ShortcutService.sheetRowHeight)
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
+                            root.scroll((event.key === Qt.Key_PageUp ? -1 : 1) * list.height * 0.8)
+                            event.accepted = true
+                        }
+                    }
+                    // Escape is handled by the island for every panel.
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: field.text === ""
+                        text: Tr.t("Find a key, or what it does…")
+                        color: Theme.panelDim
+                        font: field.font
+                    }
+                }
             }
         }
 

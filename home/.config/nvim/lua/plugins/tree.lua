@@ -28,12 +28,15 @@ return {
             hijack_netrw = true,
 
             view = {
-                width = 32,
+                width = 30,
                 signcolumn = "no",   -- · the git mark is a letter, not a sign
+                cursorline = true,
             },
             renderer = {
                 group_empty = true,  -- · `a/b/c` on one row, not three
                 root_folder_label = ":t",
+                highlight_opened_files = "name",
+                highlight_git = "name",
                 indent_markers = { enable = true },
                 icons = {
                     git_placement = "after",

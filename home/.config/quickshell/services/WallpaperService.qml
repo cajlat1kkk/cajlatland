@@ -255,7 +255,15 @@ QtObject {
 
     function scan(): void {
         root.scanning = true
-        root.scanProcess.running = true
+        if (CoreService.ready) {
+            CoreService.request({ cmd: "list_wallpapers" }, resp => {
+                if (Array.isArray(resp.wallpapers))
+                    root.wallpapers = resp.wallpapers
+                root.scanning = false
+            })
+        } else {
+            root.scanProcess.running = true
+        }
         root.animatedProcess.running = true
     }
 

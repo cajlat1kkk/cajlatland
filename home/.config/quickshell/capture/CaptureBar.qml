@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import QtQuick.Effects
 
 import "../theme"
 import "../services"
@@ -26,10 +27,17 @@ Rectangle {
 
     implicitWidth: row.implicitWidth + 12
     implicitHeight: 52
-    radius: height / 2
-    color: Theme.island
-    border.color: Theme.islandBorder
+    radius: Theme.radiusPill
+    color: Theme.surfaceCard
+    border.color: Theme.cardBorder
     border.width: 1
+    layer.enabled: Theme.shadowOpacity > 0
+    layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: Theme.popoverShadow
+        shadowBlur: 0.65
+        shadowVerticalOffset: 8
+    }
 
     // The bar takes its own presses; without this, a click on a segment starts
     // a selection underneath it.
@@ -65,7 +73,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
             height: 22
-            color: Theme.islandBorder
+            color: Theme.cardBorder
         }
 
         SegmentedControl {
@@ -90,7 +98,7 @@ Rectangle {
             visible: CaptureService.kind === "photo" || RecorderService.canAudio
             width: 1
             height: 22
-            color: Theme.islandBorder
+            color: Theme.cardBorder
         }
 
         SegmentedControl {

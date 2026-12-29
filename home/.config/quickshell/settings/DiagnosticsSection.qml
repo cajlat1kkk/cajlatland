@@ -75,6 +75,29 @@ ColumnLayout {
                 label: modelData.name
                 reading: [modelData.version, modelData.message].filter(Boolean).join(" · ")
                 alarm: modelData.status === "warning"
+
+                Rectangle {
+                    implicitWidth: statusPill.implicitWidth + 16
+                    implicitHeight: 22
+                    radius: Theme.radiusPill
+                    color: modelData.status === "warning"
+                        ? Qt.alpha(Theme.indicatorWarn, 0.16)
+                        : Qt.alpha(Theme.indicatorGood, 0.16)
+                    border.color: modelData.status === "warning"
+                        ? Qt.alpha(Theme.indicatorWarn, 0.36)
+                        : Qt.alpha(Theme.indicatorGood, 0.32)
+                    border.width: 1
+
+                    Text {
+                        id: statusPill
+                        anchors.centerIn: parent
+                        text: modelData.status === "warning" ? "!" : "OK"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                        color: modelData.status === "warning" ? Theme.indicatorWarn : Theme.indicatorGood
+                    }
+                }
             }
         }
 
@@ -92,6 +115,8 @@ ColumnLayout {
 
         PillButton {
             text: Tr.t("Refresh diagnostics")
+            lucideIcon: "refresh"
+            active: true
             horizontalPadding: 14
             implicitHeight: 34
             enabled: !diagnostic.running

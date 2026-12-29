@@ -1,29 +1,24 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G   G R O U P                                              │
-// │   settings · a titled card of rows                                       │
+// │   Graphite Studio card container (14px radius, subtle hairline)          │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// Its heading, then one card holding the group's rows, divided by hairlines.
-// `bare` leaves the card out, for a control that draws its own surface.
 ColumnLayout {
     id: root
 
     property string title: ""
-
-    // Both open behind the heading's info glyph.
     property string note: ""
     property string hint: ""
-
     property bool bare: false
 
     default property alias rows: list.data
@@ -47,22 +42,11 @@ ColumnLayout {
         border.width: root.bare ? 0 : 1
         clip: !root.bare
 
-        Rectangle {
-            visible: !root.bare
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            height: 1
-            color: Qt.rgba(1, 1, 1, 0.04)
-        }
-
         ColumnLayout {
             id: list
 
             width: parent.width
-            spacing: root.bare ? 10 : 0
+            spacing: root.bare ? 12 : 0
         }
     }
 }

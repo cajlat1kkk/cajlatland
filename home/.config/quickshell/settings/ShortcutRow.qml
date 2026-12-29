@@ -77,7 +77,7 @@ Item {
     }
 
     Layout.fillWidth: true
-    implicitHeight: body.implicitHeight + (root.editing ? 28 : 18)
+    implicitHeight: body.implicitHeight + (root.editing ? 28 : 20)
 
     SettingDivider {}
 
@@ -87,8 +87,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
         spacing: 10
 
         RowLayout {
@@ -128,11 +128,11 @@ Item {
                 readonly property bool lit:
                     root.editing || (comboMouse.containsMouse && !root.fixed)
 
-                implicitWidth: Math.max(104, shown.implicitWidth + 18)
-                implicitHeight: 22
-                radius: Theme.radiusSmall - 2
-                color: combination.lit ? Theme.panelHover : Theme.panelField
-                border.color: combination.lit ? Theme.accent : Theme.islandBorder
+                implicitWidth: Math.max(108, shown.implicitWidth + 22)
+                implicitHeight: 28
+                radius: Theme.radiusPill
+                color: combination.lit ? Theme.accentWash : Theme.surfaceNested
+                border.color: combination.lit ? Theme.accent : Theme.cardBorder
                 border.width: 1
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -145,7 +145,8 @@ Item {
                     text: root.current !== "" ? root.displayCombination : Tr.t("unbound")
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: root.current !== "" ? Theme.panelText : Theme.panelMuted
+                    color: combination.lit ? Theme.panelAccent
+                        : (root.current !== "" ? Theme.panelText : Theme.panelDim)
                 }
 
                 MouseArea {
@@ -185,12 +186,12 @@ Item {
                         required property var modelData
                         readonly property bool on: root.mods.indexOf(chip.modelData.name) >= 0
 
-                        implicitWidth: 52
-                        implicitHeight: 28
-                        radius: Theme.radiusSmall
+                        implicitWidth: 58
+                        implicitHeight: 30
+                        radius: Theme.radiusPill
                         color: chip.on ? Theme.accent
-                            : (chipMouse.containsMouse ? Theme.panelHover : Theme.panelField)
-                        border.color: chip.on ? Theme.accent : Theme.islandBorder
+                            : (chipMouse.containsMouse ? Theme.hoverWash : Theme.surfaceNested)
+                        border.color: chip.on ? Theme.accent : Theme.cardBorder
                         border.width: 1
 
                         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -219,7 +220,7 @@ Item {
                     implicitHeight: 28
                     radius: Theme.radiusSmall
                     color: keyInput.activeFocus ? Theme.panelHover : Theme.panelField
-                    border.color: keyInput.activeFocus ? Theme.accent : Theme.islandBorder
+                    border.color: keyInput.activeFocus ? Theme.accent : Theme.cardBorder
                     border.width: 1
 
                     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }

@@ -121,8 +121,8 @@ GTK_MIN_CONTRAST = 4.5
 # background barely changes between wallpapers, and a GTK toolbar has nothing
 # else on it that carries the wallpaper's colour. Light palettes take a
 # smaller tint, since a pale ground shifts hue much faster.
-GTK_TINT_DARK = 0.18
-GTK_TINT_LIGHT = 0.07
+GTK_TINT_DARK = 0.02
+GTK_TINT_LIGHT = 0.02
 GTK_LIGHT_ABOVE = 0.5
 
 # ── FOLDER ICONS ────────────────────────────────────────────────────────────
@@ -418,7 +418,7 @@ MOTION_EXTENSIONS = (".mp4", ".webm", ".mkv", ".mov", ".gif")
 MPVPAPER_FLAGS = ["--auto-pause", "--auto-mode", "full"]
 MPV_OPTIONS = "no-audio loop hwdec=auto panscan=1.0"
 
-DEFAULT_STATE = {"activeTheme": "adaptive", "currentWallpaper": os.path.join(WALLPAPERS_DIR, "japanese-castle-full-moon.jpeg"), "currentMotion": ""}
+DEFAULT_STATE = {"activeTheme": "graphite_studio", "currentWallpaper": os.path.join(WALLPAPERS_DIR, "japanese-castle-full-moon.jpeg"), "currentMotion": ""}
 
 # Fallback accent when an image yields nothing usable.
 NEUTRAL_ACCENT = {"hex": "#89B4FA", "r": 137, "g": 180, "b": 250}
@@ -4226,30 +4226,31 @@ def pick_accent(swatches):
 
 
 def build_palette(image_path):
-    """Derive a full UI palette from the wallpaper's dominant accent."""
+    """Derive a calm Graphite Studio palette with a muted wallpaper accent."""
     accent = pick_accent(sample_colors(image_path))
     red, green, blue = accent["r"], accent["g"], accent["b"]
-
-    # Surfaces are near-black, tinted just enough to feel related to the accent.
-    background = (17 + red * 0.04, 19 + green * 0.04, 24 + blue * 0.05)
-    surface = tuple(channel + 14 for channel in background)
-    surface_hover = (surface[0] + 16, surface[1] + 16, surface[2] + 18)
-    border = (surface_hover[0] + 16, surface_hover[1] + 16, surface_hover[2] + 20)
+    # Keep saturation calm so adaptive mode still respects Graphite Studio.
+    h, l, s = colorsys.rgb_to_hls(red / 255.0, green / 255.0, blue / 255.0)
+    s = min(s, 0.48)
+    l = max(0.58, min(0.74, l))
+    mr, mg, mb = (c * 255.0 for c in colorsys.hls_to_rgb(h, l, s))
+    hr, hg, hb = (c * 255.0 for c in colorsys.hls_to_rgb(h, max(0.45, l - 0.08), s))
+    accent_hex = rgb_to_hex(mr, mg, mb)
 
     return {
-        "background": rgb_to_hex(*background),
-        "surface": rgb_to_hex(*surface),
-        "surfaceHover": rgb_to_hex(*surface_hover),
-        "border": rgb_to_hex(*border),
-        "text": "#eef2f7",
-        "textMuted": "#94a1b2",
-        "accent": accent["hex"],
-        "accentHover": rgb_to_hex(red * 1.15 + 15, green * 1.15 + 15, blue * 1.15 + 15),
-        "accentText": "#000000" if relative_luminance(red, green, blue) > CONTRAST_PIVOT else "#ffffff",
-        "red": "#f38ba8",
-        "green": "#a6e3a1",
-        "yellow": "#f9e2af",
-        "blue": "#89b4fa",
+        "background": "#0D0C0B",
+        "surface": "#1A1816",
+        "surfaceHover": "#24211E",
+        "border": "#2A2724",
+        "text": "#EDE8E3",
+        "textMuted": "#9A938C",
+        "accent": accent_hex,
+        "accentHover": rgb_to_hex(hr, hg, hb),
+        "accentText": "#141210" if relative_luminance(mr, mg, mb) > CONTRAST_PIVOT else "#EDE8E3",
+        "red": "#D46A6A",
+        "green": "#7BAE7F",
+        "yellow": "#D9B26F",
+        "blue": "#7A9EC2",
     }
 
 

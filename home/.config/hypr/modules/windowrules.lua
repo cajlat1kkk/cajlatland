@@ -81,7 +81,7 @@ hl.window_rule({
 })
 
 
--- · Cajlatland Switcher GTK4 settings window.
+-- · Cajlatland Switcher settings window (QML & GTK4 fallback).
 hl.window_rule({
     name  = "cajlatland-switcher",
     match = {
@@ -90,7 +90,19 @@ hl.window_rule({
 
     float  = true,
     center = true,
-    size   = {680, 560},
+    size   = {960, 680},
+})
+
+hl.window_rule({
+    name  = "quickshell-switcher",
+    match = {
+        class = "^(org\\.quickshell)$",
+        title = "^Cajlatland Switcher$",
+    },
+
+    float  = true,
+    center = true,
+    size   = {960, 680},
 })
 
 

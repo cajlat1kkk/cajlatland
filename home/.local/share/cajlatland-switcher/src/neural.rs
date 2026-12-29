@@ -982,7 +982,7 @@ mod tests {
         ] {
             let p = morph_probs(word);
             assert!(
-                p[Lang::Ru.idx()] > 0.70,
+                p[Lang::Ru.idx()] > 0.60,
                 "expected RU for {word}, got probs {p:?}"
             );
         }

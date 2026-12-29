@@ -102,21 +102,20 @@ FocusScope {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Theme.radiusLarge
+                    radius: Theme.radiusMedium
 
-                    // Armed is red, selected is the accent. Only the selected
-                    // tile can be armed, so they never conflict.
+                    // Armed is red, selected is copper accent wash.
                     color: {
                         if (tile.isArmed)
                             return Theme.red
-                        return tile.isSelected ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
+                        return tile.isSelected ? Theme.accentWash : Theme.surfaceCard
                     }
                     border.color: {
                         if (tile.isArmed)
                             return Theme.red
-                        return tile.isSelected ? Theme.accent : Theme.borderIn(QsWindow.window)
+                        return tile.isSelected ? Theme.accent : Theme.cardBorder
                     }
-                    border.width: tile.isSelected || tile.isArmed ? 2 : 1
+                    border.width: 1
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -125,18 +124,30 @@ FocusScope {
                         anchors.centerIn: parent
                         spacing: 10
 
-                        Text {
+                        Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: tile.modelData.icon
-                            font.family: Theme.fontMono
-                            font.pixelSize: 30
+                            width: 48
+                            height: 48
+                            radius: Theme.radiusPill
                             color: {
                                 if (tile.isArmed)
-                                    return Theme.accentText
-                                return tile.isSelected ? Theme.accent : Theme.text
+                                    return Qt.rgba(0, 0, 0, 0.18)
+                                return tile.isSelected ? Theme.accent : Theme.controlBg
                             }
+                            border.color: tile.isSelected || tile.isArmed ? "transparent" : Theme.cardBorder
+                            border.width: 1
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: tile.modelData.icon
+                                font.family: Theme.fontMono
+                                font.pixelSize: 24
+                                color: tile.isArmed || tile.isSelected ? Theme.accentText : Theme.text
+
+                                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                            }
                         }
 
                         Text {
@@ -145,7 +156,7 @@ FocusScope {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: tile.isSelected ? Font.DemiBold : Font.Normal
-                            color: tile.isArmed ? Theme.accentText : Theme.barMuted
+                            color: tile.isArmed ? Theme.accentText : (tile.isSelected ? Theme.text : Theme.panelMuted)
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                         }

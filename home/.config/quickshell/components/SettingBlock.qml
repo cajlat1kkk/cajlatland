@@ -18,7 +18,7 @@ import "../theme"
 Item {
     id: root
 
-    property int padding: 14
+    property int padding: 18
 
     default property alias content: body.data
 

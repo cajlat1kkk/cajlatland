@@ -37,6 +37,8 @@ ShellRoot {
     // Singletons are built on first use. Each of these has to be running from
     // boot, not from the moment a panel first reads it.
     Component.onCompleted: {
+        // Start persistent Rust core daemon (indexing, fuzzy search, watcher, media).
+        void CoreService.ready
         // Restores the saved palette.
         void ThemeService.activeId
         // Builds the launcher index ahead of the first open.
@@ -238,6 +240,25 @@ ShellRoot {
 
         // The palette and wallpaper pickers live on the island.
         onPanelRequested: panel => root.island?.open(panel)
+    }
+
+    SwitcherWindow {
+        id: switcherWindow
+    }
+
+    IpcHandler {
+        target: "switcher"
+
+        function open(): void {
+            root.island?.close()
+            switcherWindow.open()
+        }
+
+        function toggle(): void {
+            if (!switcherWindow.shown)
+                root.island?.close()
+            switcherWindow.toggle()
+        }
     }
 
     IpcHandler {

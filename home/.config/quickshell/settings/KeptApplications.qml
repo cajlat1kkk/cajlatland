@@ -32,8 +32,11 @@ ColumnLayout {
         for (const app of LauncherService.applications) {
             if (DockService.isPinned(app.id))
                 continue
-            if (!app.name.toLowerCase().includes(root.term)
-                    && !app.keywords.includes(root.term))
+            const nameLower = String(app.name ?? "").toLowerCase()
+            const kw = String(app.keywords ?? "").toLowerCase()
+            if (!nameLower.includes(root.term)
+                    && !kw.includes(root.term)
+                    && LauncherService.fuzzyScore(nameLower, root.term, app.name) < 0)
                 continue
             list.push(app)
         }
@@ -71,7 +74,7 @@ ColumnLayout {
                 ? Theme.appIcon(kept.entry.icon) : ""
 
             Layout.fillWidth: true
-            implicitHeight: 52
+            implicitHeight: 48
 
             SettingDivider {}
 
@@ -86,24 +89,35 @@ ColumnLayout {
                     text: `${kept.index + 1}`
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.fontSizeLabel
-                    color: Theme.panelMuted
+                    color: Theme.panelDim
                 }
 
-                Image {
-                    Layout.preferredWidth: 24
-                    Layout.preferredHeight: 24
-                    source: kept.picture
-                    sourceSize: Qt.size(48, 48)
-                    fillMode: Image.PreserveAspectFit
-                    visible: kept.picture !== "" && status === Image.Ready
-                }
+                Rectangle {
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
+                    radius: 8
+                    color: Theme.controlBg
+                    border.color: Theme.cardBorder
+                    border.width: 1
 
-                Text {
-                    visible: kept.picture === ""
-                    text: "󰀻"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 18
-                    color: Theme.panelMuted
+                    Image {
+                        anchors.centerIn: parent
+                        width: 20
+                        height: 20
+                        source: kept.picture
+                        sourceSize: Qt.size(40, 40)
+                        fillMode: Image.PreserveAspectFit
+                        visible: kept.picture !== "" && status === Image.Ready
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: kept.picture === ""
+                        text: "󰀻"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 15
+                        color: Theme.panelMuted
+                    }
                 }
 
                 ColumnLayout {
@@ -150,25 +164,24 @@ ColumnLayout {
 
         Rectangle {
             implicitWidth: 300
-            implicitHeight: 30
-            radius: Theme.radiusSmall
-            color: Theme.panelField
-            border.color: search.activeFocus ? Theme.accent : Theme.islandBorder
+            implicitHeight: 36
+            radius: Theme.radiusPill
+            color: Theme.controlBg
+            border.color: search.activeFocus ? Theme.accent : Theme.cardBorder
             border.width: 1
 
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 9
-                anchors.rightMargin: 9
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 spacing: 8
 
-                Text {
-                    text: "󰍉"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 12
-                    color: Theme.panelMuted
+                LucideIcon {
+                    name: "search"
+                    size: 15
+                    color: search.activeFocus ? Theme.accent : Theme.panelDim
                 }
 
                 TextInput {
@@ -208,7 +221,7 @@ ColumnLayout {
         Layout.leftMargin: 6
         Layout.rightMargin: 6
         Layout.bottomMargin: root.offered.length > 0 ? 6 : 0
-        Layout.preferredHeight: Math.min(root.offered.length, 6) * 34
+        Layout.preferredHeight: Math.min(root.offered.length, 6) * 42
         visible: root.offered.length > 0
         clip: true
         model: ScriptModel {
@@ -225,35 +238,44 @@ ColumnLayout {
                 ? Theme.appIcon(option.modelData.icon) : ""
 
             width: ListView.view.width
-            height: 34
-            radius: Theme.radiusSmall
+            height: 42
+            radius: Theme.radiusPopover
             color: optionMouse.containsMouse ? Theme.panelHover : Qt.alpha(Theme.panelHover, 0)
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 8
+                anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 spacing: 10
 
-                Image {
-                    Layout.preferredWidth: 20
-                    Layout.preferredHeight: 20
-                    source: option.picture
-                    sourceSize: Qt.size(40, 40)
-                    fillMode: Image.PreserveAspectFit
-                    visible: option.picture !== "" && status === Image.Ready
-                }
+                Rectangle {
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 28
+                    radius: 8
+                    color: Theme.controlBg
+                    border.color: Theme.cardBorder
+                    border.width: 1
 
-                Text {
-                    visible: option.picture === ""
-                    Layout.preferredWidth: 20
-                    horizontalAlignment: Text.AlignHCenter
-                    text: "󰀻"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 14
-                    color: Theme.panelMuted
+                    Image {
+                        anchors.centerIn: parent
+                        width: 18
+                        height: 18
+                        source: option.picture
+                        sourceSize: Qt.size(36, 36)
+                        fillMode: Image.PreserveAspectFit
+                        visible: option.picture !== "" && status === Image.Ready
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: option.picture === ""
+                        text: "󰀻"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                        color: Theme.panelMuted
+                    }
                 }
 
                 Text {
@@ -265,12 +287,19 @@ ColumnLayout {
                     color: Theme.panelText
                 }
 
-                Text {
+                Rectangle {
                     visible: optionMouse.containsMouse
-                    text: "󰐕"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    Layout.preferredWidth: 22
+                    Layout.preferredHeight: 22
+                    radius: Theme.radiusPill
                     color: Theme.accent
+
+                    LucideIcon {
+                        anchors.centerIn: parent
+                        name: "plus"
+                        size: 13
+                        color: Theme.accentText
+                    }
                 }
             }
 

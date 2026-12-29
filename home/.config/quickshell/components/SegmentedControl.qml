@@ -1,47 +1,40 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E G M E N T E D   C O N T R O L                                      │
-// │   pick one of a few, with all of them visible                            │
+// │   Graphite Studio pill segmented picker                                  │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
+import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// For two or three options, all visible at once.
 Rectangle {
     id: root
 
-    // Entries of { id, label }, or { id, label, icon }: an entry with an icon
-    // shows only the glyph, and its label appears above the control on hover,
-    // unless `labelled` writes the label beside the glyph.
     property var options: []
     property string current: ""
-    property int iconSize: Theme.fontSizeLarge
+    property int iconSize: Theme.fontSizeRegular + 2
     property bool labelled: false
-    // Segments share the control's width equally, for a control that spans
-    // its card.
     property bool stretch: false
-    // Distance from the control's top edge to the hovered label.
-    property int tipGap: 6
+    property int tipGap: 8
 
     signal selected(string id)
 
-    // The segment under the pointer.
     property Item hovered: null
 
     implicitWidth: layout.implicitWidth + 6
     implicitHeight: Theme.segmentHeight
-    radius: Theme.radiusSmall
-    opacity: root.enabled ? 1 : 0.45
+    radius: Theme.radiusPill
+    opacity: root.enabled ? 1 : 0.42
 
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
-    color: Theme.surfaceHoverIn(QsWindow.window)
+    color: Theme.themedIn(QsWindow.window) ? Theme.surfaceNested : Theme.surfaceIn(QsWindow.window)
     border.color: Theme.borderIn(QsWindow.window)
     border.width: 1
 
@@ -63,23 +56,23 @@ Rectangle {
                 Keys.onReturnPressed: root.selected(segment.modelData.id)
                 Keys.onEnterPressed: root.selected(segment.modelData.id)
                 Keys.onSpacePressed: root.selected(segment.modelData.id)
-                border.width: activeFocus ? 2 : 0
-                border.color: Theme.inkIn(QsWindow.window)
+                border.width: activeFocus ? 1.5 : 0
+                border.color: Theme.accent
 
                 required property var modelData
                 readonly property bool active: segment.modelData.id === root.current
                 readonly property bool glyph: (segment.modelData.icon ?? "") !== ""
-                // A glyph on its own: the label is shown on hover instead.
                 readonly property bool iconOnly: segment.glyph && !root.labelled
 
                 Layout.preferredHeight: root.implicitHeight - 6
                 Layout.fillWidth: root.stretch
                 Layout.preferredWidth: segment.iconOnly
                     ? Layout.preferredHeight
-                    : Math.max(64, content.implicitWidth + 20)
-                radius: Theme.radiusSmall - 2
-                color: segment.active ? Theme.accent
-                    : (segmentMouse.containsMouse ? Theme.borderIn(QsWindow.window) : Qt.alpha(Theme.borderIn(QsWindow.window), 0))
+                    : Math.max(60, content.implicitWidth + 22)
+                radius: Theme.radiusPill
+                color: segment.active
+                    ? (segmentMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                    : (segmentMouse.containsMouse ? Theme.hoverWash : "transparent")
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -87,8 +80,7 @@ Rectangle {
                     id: content
 
                     readonly property color ink: segment.active ? Theme.accentText
-                        : (segment.glyph && segmentMouse.containsMouse ? Theme.inkIn(QsWindow.window)
-                                                                        : Theme.mutedIn(QsWindow.window))
+                        : (segmentMouse.containsMouse ? Theme.inkIn(QsWindow.window) : Theme.mutedIn(QsWindow.window))
 
                     anchors.centerIn: parent
                     spacing: 6
@@ -109,7 +101,7 @@ Rectangle {
                         text: segment.modelData.label ?? ""
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
-                        font.weight: segment.active ? Font.DemiBold : Font.Normal
+                        font.weight: segment.active ? Font.DemiBold : Font.Medium
                         color: content.ink
                     }
                 }
@@ -132,12 +124,7 @@ Rectangle {
         }
     }
 
-    // ── LABEL ───────────────────────────────────────────────────────────────
-    //
-    // The hovered glyph's name, centred over it. It keeps the last segment
-    // through the fade-out, so the name does not blank before it is gone.
-
-    Rectangle {
+    Item {
         id: tip
 
         property Item target: null
@@ -154,16 +141,30 @@ Rectangle {
             : layout.x + tip.target.x + (tip.target.width - tip.width) / 2
         y: -tip.height - root.tipGap
         width: tipText.implicitWidth + 20
-        height: 26
-        radius: height / 2
-        color: (Theme.themedIn(QsWindow.window) ? Theme.panelField : Theme.island)
-        border.color: Theme.borderIn(QsWindow.window)
-        border.width: 1
+        height: 28
 
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
         Behavior on x {
             enabled: tip.opacity > 0
             NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
+        }
+
+        Rectangle {
+            id: tipBg
+            anchors.fill: parent
+            radius: Theme.radiusPopover
+            color: Theme.popoverBg
+            border.color: Theme.borderSubtle
+            border.width: 1
+        }
+
+        MultiEffect {
+            source: tipBg
+            anchors.fill: tipBg
+            shadowEnabled: true
+            shadowColor: Theme.popoverShadow
+            shadowBlur: 0.55
+            shadowVerticalOffset: 4
         }
 
         Text {
@@ -172,7 +173,7 @@ Rectangle {
             text: tip.target === null ? "" : tip.target.modelData.label
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
             color: Theme.inkIn(QsWindow.window)
         }
     }

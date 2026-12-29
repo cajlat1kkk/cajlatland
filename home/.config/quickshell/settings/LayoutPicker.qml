@@ -129,7 +129,7 @@ Rectangle {
                     height: 26
                     radius: height / 2
                     color: chipMouse.containsMouse ? Theme.panelHover : Theme.panelField
-                    border.color: chip.index === 0 ? Theme.accent : Theme.islandBorder
+                    border.color: chip.index === 0 ? Theme.accent : Theme.cardBorder
                     border.width: 1
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -171,25 +171,24 @@ Rectangle {
         Rectangle {
             visible: root.expanded
             Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            radius: Theme.radiusSmall
-            color: Theme.panelField
-            border.color: search.activeFocus ? Theme.accent : Theme.islandBorder
+            Layout.preferredHeight: 34
+            radius: Theme.radiusPill
+            color: Theme.controlBg
+            border.color: search.activeFocus ? Theme.accent : Theme.cardBorder
             border.width: 1
 
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 9
-                anchors.rightMargin: 9
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 spacing: 8
 
-                Text {
-                    text: "󰍉"
-                    font.family: Theme.fontMono
-                    font.pixelSize: 12
-                    color: Theme.panelMuted
+                LucideIcon {
+                    name: "search"
+                    size: 15
+                    color: search.activeFocus ? Theme.accent : Theme.panelDim
                 }
 
                 TextInput {
@@ -237,23 +236,26 @@ Rectangle {
                 readonly property bool taken: root.chosen.indexOf(row.modelData.id) >= 0
 
                 width: ListView.view.width
-                height: 28
-                radius: Theme.radiusSmall - 2
-                color: rowMouse.containsMouse ? Theme.panelHover : Qt.alpha(Theme.panelHover, 0)
+                height: 34
+                radius: Theme.radiusPopover
+                color: row.taken ? Theme.accentWash
+                    : (rowMouse.containsMouse ? Theme.panelHover : Qt.alpha(Theme.panelHover, 0))
+                border.color: Theme.accentBorder
+                border.width: row.taken ? 1 : 0
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 9
-                    anchors.rightMargin: 9
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
                     spacing: 10
 
                     Text {
                         text: row.taken ? "󰄬" : "󰝦"
                         font.family: Theme.fontMono
                         font.pixelSize: 11
-                        color: row.taken ? Theme.accent : Theme.islandBorder
+                        color: row.taken ? Theme.accent : Theme.panelDim
                     }
 
                     Text {

@@ -1,17 +1,20 @@
-/* Loaded only inside Nautilus, with values from Cajlatland's appearance settings. */
+/* Graphite Studio file explorer theme loaded inside Nautilus. */
 window.background {
     --window-bg-color: CAJLATLAND_GROUND;
-    --window-fg-color: #eef2f7;
+    --window-fg-color: CAJLATLAND_TEXT;
     --view-bg-color: transparent;
-    --view-fg-color: #eef2f7;
+    --view-fg-color: CAJLATLAND_TEXT;
     --sidebar-bg-color: CAJLATLAND_SIDEBAR;
     --sidebar-backdrop-color: CAJLATLAND_SIDEBAR;
-    --sidebar-fg-color: #eef2f7;
+    --sidebar-fg-color: CAJLATLAND_TEXT;
     --headerbar-bg-color: transparent;
     --headerbar-backdrop-color: transparent;
-    --headerbar-fg-color: #eef2f7;
-    --popover-bg-color: #242a31;
-    --popover-fg-color: #eef2f7;
+    --headerbar-fg-color: CAJLATLAND_TEXT;
+    --popover-bg-color: CAJLATLAND_POPOVER;
+    --popover-fg-color: CAJLATLAND_TEXT;
+    --accent-bg-color: CAJLATLAND_ACCENT;
+    --accent-fg-color: CAJLATLAND_ACCENT_TEXT;
+    --accent-color: CAJLATLAND_ACCENT;
     background-color: var(--window-bg-color);
     background-image: none;
     backdrop-filter: CAJLATLAND_BLUR;
@@ -28,5 +31,65 @@ window.background tabbar {
 }
 
 window.background headerbar {
-    box-shadow: inset 0 1px rgba(227, 237, 250, CAJLATLAND_EDGE);
+    box-shadow: inset 0 -1px CAJLATLAND_BORDER;
+}
+
+window.background .navigation-sidebar {
+    background-color: var(--sidebar-bg-color);
+    border-right: 1px solid CAJLATLAND_BORDER;
+    padding: 6px 8px;
+}
+
+window.background .navigation-sidebar row {
+    min-height: 36px;
+    border-radius: 999px;
+    margin: 1px 0;
+    padding: 0 10px;
+    color: CAJLATLAND_MUTED;
+    transition: background-color 120ms ease;
+}
+
+window.background .navigation-sidebar row:hover {
+    background-color: CAJLATLAND_HOVER;
+    color: CAJLATLAND_TEXT;
+}
+
+window.background .navigation-sidebar row:selected {
+    background-color: alpha(CAJLATLAND_ACCENT, 0.14);
+    box-shadow: inset 3px 0 0 CAJLATLAND_ACCENT;
+    color: CAJLATLAND_TEXT;
+}
+
+window.background columnview listview > row,
+window.background gridview > child {
+    border-radius: 10px;
+    transition: background-color 110ms ease;
+}
+
+window.background columnview listview > row {
+    min-height: 38px;
+}
+
+window.background columnview listview > row:hover,
+window.background gridview > child:hover {
+    background-color: CAJLATLAND_HOVER;
+}
+
+window.background columnview listview > row:selected,
+window.background gridview > child:selected {
+    background-color: alpha(CAJLATLAND_ACCENT, 0.16);
+    box-shadow: inset 3px 0 0 CAJLATLAND_ACCENT;
+}
+
+window.background headerbar button {
+    border-radius: 999px;
+}
+
+popover,
+popover > contents {
+    background-color: var(--popover-bg-color);
+    border: 1px solid CAJLATLAND_BORDER;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    color: var(--popover-fg-color);
 }

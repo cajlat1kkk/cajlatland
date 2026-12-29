@@ -143,7 +143,10 @@ def report(repo, fetch, version="", tree=""):
                        "--symbolic-full-name", "@{upstream}"))
     answer = {"available": True, "branch": branch, "upstream": upstream,
               "behind": 0, "ahead": 0, "target": "", "commits": [],
-              "offline": False}
+              "offline": False, "unsynced": False}
+    head_tree = out(git(repo, "rev-parse", "HEAD^{tree}"))
+    dirty_home = bool(out(git(repo, "status", "--porcelain", "--", "home")))
+    answer["unsynced"] = (not tree) or (bool(head_tree) and head_tree != tree) or dirty_home
     if not upstream:
         return answer
 

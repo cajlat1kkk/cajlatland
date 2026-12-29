@@ -1,10 +1,12 @@
 import QtQuick
 
-// Keep emphasis and line breaks, but don't let a sender or wallpaper tint the text.
+import "../theme"
+
+// Keep emphasis and line breaks, using the design system's primary text token.
 Text {
     property string bodyMarkup: ""
-    color: "#ffffff"
-    linkColor: "#ffffff"
+    color: Theme.text
+    linkColor: Theme.accent
     textFormat: Text.PlainText
     text: bodyMarkup.replace(/<\/?(?:font|span)\b[^>]*>/gi, "")
 }

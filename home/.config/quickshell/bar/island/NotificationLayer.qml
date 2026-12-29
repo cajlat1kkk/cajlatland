@@ -104,9 +104,11 @@ Item {
             ClippingRectangle {
                 anchors.fill: parent
                 radius: width / 2
-                color: Theme.surfaceHoverIn(QsWindow.window)
-                border.color: Theme.indicatorBad
-                border.width: root.critical ? 2 : 0
+                color: (!photo.visible && !mark.visible)
+                    ? Theme.avatarColor(root.notification?.appName ?? "notify")
+                    : Theme.surfaceHoverIn(QsWindow.window)
+                border.color: root.critical ? Theme.indicatorBad : Theme.cardBorder
+                border.width: root.critical ? 2 : 1
                 contentUnderBorder: true
 
                 Image {
@@ -230,21 +232,24 @@ Item {
 
                     width: label.implicitWidth + NotificationService.buttonPad
                     height: NotificationService.buttonHeight
-                    radius: height / 2
+                    radius: Theme.radiusPill
                     color: button.first
-                        ? Qt.tint(Theme.island, Qt.alpha(Theme.accent, press.containsMouse ? 0.46 : 0.36))
-                        : (press.containsMouse ? Theme.borderIn(QsWindow.window) : Theme.surfaceHoverIn(QsWindow.window))
+                        ? (press.containsMouse ? Theme.accentHover : Theme.accent)
+                        : (press.containsMouse ? Theme.controlHover : Theme.controlBg)
+                    border.color: Theme.cardBorder
+                    border.width: button.first ? 0 : 1
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
-                    NotificationText {
+                    Text {
                         id: label
 
                         anchors.centerIn: parent
                         text: button.modelData.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall + 1
-                        font.weight: Font.Medium
+                        font.weight: button.first ? Font.DemiBold : Font.Medium
+                        color: button.first ? Theme.accentText : Theme.text
                     }
 
                     MouseArea {
@@ -278,39 +283,43 @@ Item {
         }
 
         Row {
-            y: 7
+            y: 10
             width: parent.width
-            height: parent.height - 7
+            height: parent.height - 12
+            spacing: 8
 
             Repeater {
                 model: root.inline ? [] : root.buttons
 
-                Item {
+                Rectangle {
                     id: cell
 
                     required property var modelData
                     required property int index
 
-                    width: parent.width / root.buttons.length
+                    readonly property bool first: cell.index === 0
+
+                    width: (parent.width - Math.max(0, root.buttons.length - 1) * 8) / root.buttons.length
                     height: parent.height
+                    radius: Theme.radiusPill
+                    color: cell.first
+                        ? (cellMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                        : (cellMouse.containsMouse ? Theme.controlHover : Theme.controlBg)
+                    border.color: Theme.cardBorder
+                    border.width: cell.first ? 0 : 1
 
-                    Rectangle {
-                        visible: cell.index > 0
-                        width: 1
-                        height: parent.height - 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.borderIn(QsWindow.window)
-                    }
+                    Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
-                    NotificationText {
+                    Text {
                         anchors.centerIn: parent
-                        width: parent.width - 12
+                        width: parent.width - 16
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: cell.modelData.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall + 1
-                        font.weight: Font.Medium
+                        font.weight: cell.first ? Font.DemiBold : Font.Medium
+                        color: cell.first ? Theme.accentText : Theme.text
                     }
 
                     MouseArea {

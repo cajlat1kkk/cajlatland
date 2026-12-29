@@ -1,28 +1,17 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G   S L I D E R                                            │
-// │   a number you drag, with the number on it                               │
-// │                                                                          │
-// │   github.com/cajlat1kkk/cajlatland                                       │
+// │   Graphite Studio slider with inline numeric input                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
-import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// A setting row with a continuous value (a height, a radius, a blur): the
-// name on the left, the track and its figure on the same line at the right.
-//
-// Clicking the figure turns it into a field for an exact number: Enter
-// commits, Escape cancels, arrows step. The mouse wheel steps too, over the
-// track only, so scrolling the page never changes a value.
-//
-// The track is drawn here; the Controls slider on top is invisible and only
-// supplies the drag behaviour.
 Item {
     id: root
 
@@ -33,12 +22,7 @@ Item {
     property real stepSize: 1
     property int decimals: 0
     property string unit: ""
-
-    // Overridable, e.g. a blur of zero reads "Off".
-    property string reading:
-        `${root.value.toFixed(root.decimals)}${root.unit}`
-
-    // Same meaning as in `SettingRow`.
+    property string reading: `${root.value.toFixed(root.decimals)}${root.unit}`
     property bool locked: false
     property string reason: ""
 
@@ -46,7 +30,7 @@ Item {
 
     Layout.fillWidth: true
     implicitHeight: Math.max(48, body.implicitHeight + 16)
-    opacity: root.locked ? 0.55 : 1
+    opacity: root.locked ? 0.5 : 1
 
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
 
@@ -56,9 +40,9 @@ Item {
         id: body
 
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 12
+        anchors.leftMargin: 20
+        anchors.rightMargin: 20
+        spacing: 14
 
         SettingLabel {
             Layout.fillWidth: true
@@ -69,8 +53,8 @@ Item {
         }
 
         Item {
-            Layout.preferredWidth: 240
-            Layout.preferredHeight: 16
+            Layout.preferredWidth: 224
+            Layout.preferredHeight: 20
             Layout.alignment: Qt.AlignVCenter
             enabled: !root.locked
 
@@ -80,16 +64,16 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                height: 4
-                radius: 2
-                color: Theme.surfaceHoverIn(QsWindow.window)
+                height: 5
+                radius: Theme.radiusPill
+                color: Theme.themedIn(QsWindow.window) ? Theme.controlBg : Theme.surfaceHoverIn(QsWindow.window)
 
                 Rectangle {
                     anchors.left: parent.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: parent.width * slider.position
-                    radius: parent.radius
+                    radius: Theme.radiusPill
                     color: Theme.accent
                 }
             }
@@ -97,12 +81,12 @@ Item {
             Rectangle {
                 x: track.width * slider.position - width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                width: slider.pressed || slider.hovered ? 16 : 13
+                width: slider.pressed || slider.hovered ? 16 : 14
                 height: width
-                radius: width / 2
-                color: Theme.accentText
-                border.color: Theme.accent
-                border.width: 3
+                radius: Theme.radiusPill
+                color: Theme.accent
+                border.color: Theme.themedIn(QsWindow.window) ? Theme.cardBg : Theme.island
+                border.width: 2
 
                 Behavior on width {
                     NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
@@ -120,8 +104,6 @@ Item {
                 onMoved: root.moved(slider.value)
             }
 
-            // One step per notch, mouse only: a touchpad fling would jump
-            // many steps.
             WheelHandler {
                 acceptedDevices: PointerDevice.Mouse
                 onWheel: event => {
@@ -131,8 +113,6 @@ Item {
                 }
             }
 
-            // Dragging breaks a plain binding on `slider.value`; this keeps
-            // the track following external changes such as a reset.
             Binding {
                 target: slider
                 property: "value"
@@ -149,11 +129,10 @@ Item {
 
             Layout.preferredWidth: readingSlot.editing
                 ? 68 : Math.max(48, readout.implicitWidth)
-            Layout.preferredHeight: 22
+            Layout.preferredHeight: 24
             Layout.alignment: Qt.AlignVCenter
             enabled: !root.locked
 
-            // Clamped and snapped to the slider's steps.
             function commit(entered: string): void {
                 const parsed = parseFloat(entered.replace(",", "."))
                 if (isNaN(parsed))
@@ -205,8 +184,8 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 visible: readingSlot.editing
-                radius: Theme.radiusSmall - 2
-                color: (Theme.themedIn(QsWindow.window) ? Theme.panelField : Theme.island)
+                radius: Theme.radiusSmall - 3
+                color: Theme.themedIn(QsWindow.window) ? Theme.surfaceNested : Theme.island
                 border.color: Theme.accent
                 border.width: 1
 
@@ -233,8 +212,6 @@ Item {
                     Keys.onUpPressed: readingSlot.nudge(1)
                     Keys.onDownPressed: readingSlot.nudge(-1)
 
-                    // Enter or focus loss. Escape has already cleared
-                    // `editing`, so it does not commit.
                     onEditingFinished: {
                         if (!readingSlot.editing)
                             return

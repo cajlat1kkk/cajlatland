@@ -29,6 +29,7 @@ DRY=0
 NOCONFIRM=0
 WATCH=0
 RESTORE=0
+APPLY_ALL=0
 FILES_ARGS=()
 QUIET=0
 HELPER=
@@ -255,6 +256,8 @@ Options:
   -w, --watch         sync: copy again every time a file under home/ is saved
   --restore           install, update, sync, system: put back the installed
                       files that were deleted here
+  --apply-all         install, update, sync: apply every repository file
+                      (including locally edited ones, backed up first)
 
 What lands in $HOME and / is a copy. A file edited in place is kept, and the
 repository's version is written beside it as <name>.new; a file deleted here
@@ -606,13 +609,22 @@ deploy() {
             put "$src" "$dst"; say "new      $shown$rel"; said=1
         else
             have=$(digest "$dst")
-            [[ $have != "$want" ]] || continue
+            if [[ $have == "$want" ]]; then
+                if (( APPLY_ALL )) && [[ -f $dst.new ]]; then act rm -f "$dst.new"; fi
+                continue
+            fi
             was=${BEFORE[$rel]:-}
             if [[ -z $was ]]; then
                 keep_aside "$dst" "$tree/$rel"; put "$src" "$dst"
                 say "replaced $shown$rel — the old one is in the backups"; said=1
             elif [[ $have == "$was" ]]; then
-                put "$src" "$dst"; say "updated  $shown$rel"; said=1
+                put "$src" "$dst"
+                if [[ -f $dst.new ]]; then act rm -f "$dst.new"; fi
+                say "updated  $shown$rel"; said=1
+            elif (( APPLY_ALL )); then
+                keep_aside "$dst" "$tree/$rel"; put "$src" "$dst"
+                if [[ -f $dst.new ]]; then act rm -f "$dst.new"; fi
+                say "applied  $shown$rel — yours is in $BACKUPS"; said=1
             elif [[ $want == "$was" ]]; then
                 continue    # edited locally, nothing new in the repository
             elif [[ ! -f $dst.new ]] || [[ $(digest "$dst.new") != "$want" ]]; then
@@ -791,6 +803,22 @@ verb_files() {
         list)
             read_manifest "$manifest"
             files_list ;;
+        apply-all)
+            manifest_lock
+            read_manifest "$manifest"
+            AFTER=()
+            for rel in "${!BEFORE[@]}"; do AFTER[$rel]=${BEFORE[$rel]}; done
+            while IFS= read -r rel; do
+                [[ -n $rel && -f $REPO/home/$rel ]] || continue
+                if [[ ! -e $HOME/$rel ]]; then
+                    files_one restore "$rel"
+                elif [[ $(digest "$HOME/$rel") != "$(digest "$REPO/home/$rel")" || -f $HOME/$rel.new ]]; then
+                    files_one reset "$rel"
+                fi
+            done < <(printf '%s\n' "${!BEFORE[@]}" | sort)
+            write_manifest "$manifest"
+            manifest_unlock
+            reload_shell ;;
         restore|reset|keep)
             (( ${#paths[@]} )) || fail "files $action takes the paths list prints"
             manifest_lock
@@ -799,8 +827,9 @@ verb_files() {
             for rel in "${!BEFORE[@]}"; do AFTER[$rel]=${BEFORE[$rel]}; done
             for rel in "${paths[@]}"; do files_one "$action" "$rel"; done
             write_manifest "$manifest"
-            manifest_unlock ;;
-        *)       fail "files takes list, restore, reset or keep" ;;
+            manifest_unlock
+            reload_shell ;;
+        *)       fail "files takes list, apply-all, restore, reset or keep" ;;
     esac
 }
 
@@ -875,6 +904,9 @@ verb_sync() {
     if (( MODE_GIVEN )); then save_plan; fi
     reload_shell
     seed
+    if (( ! DRY )) && [[ -x $HOME/.local/bin/cajlatland-core ]]; then
+        "$HOME/.local/bin/cajlatland-core" --version >/dev/null 2>&1 || true
+    fi
     # What Settings → System shows: the version, the branch, the checkout
     # this copy came from — which is what its Update pulls and runs again —
     # and the tree that was copied.
@@ -1348,8 +1380,9 @@ verb_install() {
     if (( ! SHELL_ONLY )); then
         if command -v cargo >/dev/null 2>&1 && command -v cc >/dev/null 2>&1; then
             act "$HOME/.local/bin/cajlatland-switcher" --version
+            act "$HOME/.local/bin/cajlatland-core" --version
         else
-            say 'skipped  cajlatland-switcher (cargo/cc not installed)'
+            say 'skipped  cajlatland-switcher & cajlatland-core (cargo/cc not installed)'
         fi
         act python3 "$HOME/.local/share/cajlatland-switcher/configure_yandex.py" || true
     fi
@@ -2296,6 +2329,7 @@ main() {
             -n|--dry-run)    DRY=1 ;;
             -w|--watch)      WATCH=1 ;;
             --restore)       RESTORE=1 ;;
+            --apply-all)     APPLY_ALL=1 RESTORE=1 ;;
             -h|--help)       usage; exit 0 ;;
             -*)              fail "unknown option: $1 (./setup help)" ;;
             *)               if [[ $verb == files ]]; then FILES_ARGS+=("$1")

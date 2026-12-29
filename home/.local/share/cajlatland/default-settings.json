@@ -60,6 +60,8 @@
   "dockMagnify": true,
   "dockOpacity": 100,
   "dockShadow": false,
+  "cornerSize": 14,
+  "panelFinish": "graphite",
   "islandAttached": true,
   "islandSpectrum": true,
   "islandSummary": true,

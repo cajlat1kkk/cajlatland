@@ -282,7 +282,7 @@ Item {
             radius: Theme.radiusMedium
             color: Theme.controlBg
             border.color: root.moved && (root.overSide === "left" || root.overSide === "right")
-                ? Theme.accent : Theme.islandBorder
+                ? Theme.accent : Theme.cardBorder
             border.width: 1
             clip: true
 
@@ -543,7 +543,7 @@ Item {
             radius: Theme.radiusMedium
             color: Theme.controlBg
             border.color: root.moved && root.overSide === "tray" && root.heldFrom !== "tray"
-                ? Theme.accent : Theme.islandBorder
+                ? Theme.accent : Theme.cardBorder
             border.width: 1
 
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -688,7 +688,7 @@ Item {
             height: Theme.capsuleHeight
             radius: height / 2
             color: "transparent"
-            border.color: Theme.islandBorder
+            border.color: Theme.cardBorder
             border.width: 1
 
             Text {
@@ -1073,7 +1073,7 @@ Item {
         implicitHeight: root.tileHeight
         radius: height / 2
         color: Theme.panelField
-        border.color: Theme.islandBorder
+        border.color: Theme.cardBorder
         border.width: 1
 
         Row {

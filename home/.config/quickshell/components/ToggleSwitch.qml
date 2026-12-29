@@ -1,19 +1,17 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   T O G G L E   S W I T C H                                              │
-// │   an on/off control for a settings row                                   │
+// │   Graphite Studio pill toggle switch                                     │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-
 import Quickshell
+
 import "../theme"
 
-// The knob slides rather than jumping, so the switch shows which way it
-// went. Disabled, it fades instead of turning grey.
 Rectangle {
     id: root
     activeFocusOnTab: true
@@ -29,16 +27,19 @@ Rectangle {
 
     signal toggled(bool checked)
 
-    implicitWidth: 40
-    implicitHeight: 22
-    radius: height / 2
-    opacity: root.enabled ? 1 : 0.45
+    implicitWidth: 42
+    implicitHeight: 24
+    radius: Theme.radiusPill
+    opacity: root.enabled ? 1 : 0.42
 
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
 
-    color: root.checked ? Theme.accent : Theme.surfaceHoverIn(QsWindow.window)
-    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.checked ? Theme.accent : Theme.borderIn(QsWindow.window)
-    border.width: activeFocus ? 2 : 1
+    color: root.checked
+        ? (switchMouse.containsMouse ? Theme.accentHover : Theme.accent)
+        : (switchMouse.containsMouse ? Theme.controlHover : Theme.surfaceIn(QsWindow.window))
+    border.color: activeFocus ? Theme.accent
+        : root.checked ? Theme.accent : Theme.borderStrong
+    border.width: activeFocus ? 1.5 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -48,7 +49,7 @@ Rectangle {
         x: root.checked ? root.width - width - 3 : 3
         width: root.height - 6
         height: width
-        radius: width / 2
+        radius: Theme.radiusPill
         color: root.checked ? Theme.accentText : Theme.mutedIn(QsWindow.window)
 
         Behavior on x {
@@ -58,7 +59,9 @@ Rectangle {
     }
 
     MouseArea {
+        id: switchMouse
         anchors.fill: parent
+        hoverEnabled: true
         enabled: root.enabled
         cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: root.toggled(!root.checked)

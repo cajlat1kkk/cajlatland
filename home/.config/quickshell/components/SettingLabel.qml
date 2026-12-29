@@ -1,20 +1,18 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G   L A B E L                                              │
-// │   settings · a row's name and reading                                    │
+// │   Graphite Studio row label and secondary reading                        │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// The left half of every settings row: the name, and under it what the
-// setting says now — or, locked, a padlock and why it cannot change.
 ColumnLayout {
     id: root
 
@@ -24,7 +22,7 @@ ColumnLayout {
     property bool locked: false
     property string reason: ""
 
-    spacing: 3
+    spacing: 2
 
     Text {
         Layout.fillWidth: true
@@ -45,8 +43,8 @@ ColumnLayout {
             visible: root.locked
             text: "󰌾"
             font.family: Theme.fontMono
-            font.pixelSize: 9
-            color: Theme.mutedIn(QsWindow.window)
+            font.pixelSize: 10
+            color: Theme.dimIn(QsWindow.window)
         }
 
         Text {

@@ -276,11 +276,13 @@ Item {
             implicitWidth: summary.implicitWidth + 34
             implicitHeight: 40
             radius: 20
-            color: "#cc080b12"
+            color: Theme.scrim
+            border.color: Theme.borderSubtle
+            border.width: 1
             Text {
                 id: summary
                 anchors.centerIn: parent
-                color: "white"
+                color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeMedium
                 text: (WeatherService.available ? WeatherService.temperature + "°  ·  " : "")

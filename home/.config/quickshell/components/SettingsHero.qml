@@ -19,16 +19,35 @@ RowLayout {
     id: root
 
     property string icon: ""
+    property string sectionId: ""
     property string title: ""
 
-    spacing: 10
+    spacing: 12
 
-    Text {
-        Layout.leftMargin: 4
-        text: root.icon
-        font.family: Theme.fontMono
-        font.pixelSize: 17
-        color: Theme.accent
+    Rectangle {
+        Layout.preferredWidth: 34
+        Layout.preferredHeight: 34
+        radius: Theme.radiusPopover
+        color: Theme.accentWash
+        border.color: Theme.accentBorder
+        border.width: 1
+
+        LucideIcon {
+            anchors.centerIn: parent
+            visible: root.sectionId !== ""
+            name: root.sectionId
+            size: 18
+            color: Theme.accent
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.sectionId === ""
+            text: root.icon
+            font.family: Theme.fontMono
+            font.pixelSize: 16
+            color: Theme.accent
+        }
     }
 
     Text {

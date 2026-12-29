@@ -242,7 +242,18 @@ QtObject {
                 root.helperDebounce.restart()
             }
         } else if (mode.id === "ssh" && !root.sshLoaded && !root.sshProcess.running) {
-            root.sshProcess.running = true
+            if (CoreService.ready) {
+                CoreService.request({ cmd: "ssh_hosts" }, resp => {
+                    if (Array.isArray(resp.hosts)) {
+                        root.sshHosts = resp.hosts
+                        root.sshLoaded = true
+                    } else if (!root.sshProcess.running) {
+                        root.sshProcess.running = true
+                    }
+                })
+            } else {
+                root.sshProcess.running = true
+            }
         }
     }
 
@@ -252,10 +263,60 @@ QtObject {
         if (!term)
             return
         if (mode.id === "files") {
+            const isGrep = term.startsWith("/") || term.startsWith("g:")
+            if (isGrep) {
+                const contentTerm = (term.startsWith("g:") ? term.slice(2) : term.slice(1)).trim()
+                if (!contentTerm) {
+                    root.fileResults = []
+                    return
+                }
+                if (CoreService.ready) {
+                    const reqSeq = ++root.latestFileSeq
+                    CoreService.request({ cmd: "search_content", query: contentTerm, limit: root.maxResults }, resp => {
+                        if (reqSeq !== root.latestFileSeq)
+                            return
+                        const matches = Array.isArray(resp.matches) ? resp.matches : []
+                        root.fileResults = matches.map(m => {
+                            const fullPath = String(m.path ?? "")
+                            const baseName = fullPath.split("/").pop() || fullPath
+                            return {
+                                path: fullPath,
+                                name: baseName,
+                                folder: `${fullPath}:${m.line ?? 0} · ${String(m.text ?? "")}`,
+                                isDir: false,
+                                isContent: true
+                            }
+                        })
+                    })
+                    return
+                }
+                root.fileResults = []
+                return
+            }
+            if (CoreService.ready) {
+                const reqSeq = ++root.latestFileSeq
+                CoreService.request({ cmd: "search_files", query: term, limit: root.maxResults }, resp => {
+                    if (reqSeq === root.latestFileSeq && Array.isArray(resp.files))
+                        root.fileResults = resp.files
+                })
+                return
+            }
             root.fileProcess.running = false
             root.fileProcess.command = ["python3", root.helperScript, "files", term, String(root.maxResults)]
             root.fileProcess.running = true
         } else if (mode.id === "convert") {
+            if (CoreService.ready) {
+                CoreService.request({ cmd: "convert", expr: term }, resp => {
+                    if (Array.isArray(resp.results) && resp.results.length > 0) {
+                        root.convertResults = resp.results
+                    } else {
+                        root.convertProcess.running = false
+                        root.convertProcess.command = ["python3", root.helperScript, "convert", term]
+                        root.convertProcess.running = true
+                    }
+                })
+                return
+            }
             root.convertProcess.running = false
             root.convertProcess.command = ["python3", root.helperScript, "convert", term]
             root.convertProcess.running = true
@@ -324,7 +385,7 @@ QtObject {
 
     readonly property Process applicationsProcess: Process {
         command: [Quickshell.shellPath("scripts/applications.py")]
-        running: true
+        running: !CoreService.ready
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!text || text.trim() === "")
@@ -338,10 +399,45 @@ QtObject {
         }
     }
 
-    // Launches use execDetached, not Process: a Process child dies with a
-    // config reload, and gtk-launch run that way exits 0 without launching.
+    readonly property Connections coreBridge: Connections {
+        target: CoreService
+
+        function onReadyChanged(): void {
+            if (CoreService.ready) {
+                CoreService.request({ cmd: "list_apps" }, resp => {
+                    if (Array.isArray(resp.apps) && resp.apps.length > 0)
+                        root.applications = resp.apps
+                })
+            }
+        }
+
+        function onIndexUpdated(apps, wallpapers, files): void {
+            CoreService.request({ cmd: "list_apps" }, resp => {
+                if (Array.isArray(resp.apps))
+                    root.applications = resp.apps
+            })
+        }
+
+        function onFsChanged(count, paths): void {
+            if (paths.some(p => String(p).endsWith(".desktop"))) {
+                CoreService.request({ cmd: "list_apps" }, resp => {
+                    if (Array.isArray(resp.apps))
+                        root.applications = resp.apps
+                })
+            }
+        }
+    }
+
+    property int latestFileSeq: 0
 
     function refresh(): void {
+        if (CoreService.ready) {
+            CoreService.request({ cmd: "list_apps" }, resp => {
+                if (Array.isArray(resp.apps))
+                    root.applications = resp.apps
+            })
+            return
+        }
         root.applicationsProcess.running = true
     }
 
@@ -421,44 +517,113 @@ QtObject {
         return rows
     }
 
+    // Fast fuzzy subsequence + word-boundary scorer (nucleo-inspired).
+    // Returns -1 when `needle` does not match `hay`.
+    function fuzzyScore(hay: string, needle: string, origHay: string): int {
+        const hLen = hay.length
+        const nLen = needle.length
+        if (nLen === 0)
+            return 0
+        if (nLen > hLen)
+            return -1
+        let score = 0
+        let hi = 0
+        let prevMatch = -2
+        for (let ni = 0; ni < nLen; ni++) {
+            const ch = needle.charAt(ni)
+            let found = -1
+            let bestPos = -1
+            let bestBonus = -1
+            for (let scan = hi; scan < hLen; scan++) {
+                if (hay.charAt(scan) !== ch)
+                    continue
+                let bonus = 0
+                if (scan === prevMatch + 1)
+                    bonus += 16
+                if (scan === 0) {
+                    bonus += 14
+                } else {
+                    const prev = hay.charAt(scan - 1)
+                    if (prev === " " || prev === "-" || prev === "_" || prev === "." || prev === "/") {
+                        bonus += 12
+                    } else if (origHay) {
+                        const oc = origHay.charAt(scan)
+                        const op = origHay.charAt(scan - 1)
+                        if (oc >= "A" && oc <= "Z" && op >= "a" && op <= "z")
+                            bonus += 10
+                    }
+                }
+                if (found < 0 || bonus > bestBonus) {
+                    found = scan
+                    bestPos = scan
+                    bestBonus = bonus
+                    if (bonus >= 16)
+                        break
+                }
+            }
+            if (bestPos < 0)
+                return -1
+            score += 4 + bestBonus - Math.min(8, Math.max(0, bestPos - hi))
+            prevMatch = bestPos
+            hi = bestPos + 1
+        }
+        return score
+    }
+
     // All applications matching `term`, sorted by:
     //
-    //   1. name starts with the term (applies in every order)
-    //   2. weight: decayed launches plus the favourite bonus
-    //   3. dock order, between two favourites of equal weight
-    //   4. name
+    //   1. match tier: prefix (0), exact substring (1), fuzzy subsequence (2)
+    //   2. fuzzy score (within fuzzy tier)
+    //   3. weight: decayed launches plus the favourite bonus
+    //   4. dock order, between two favourites of equal weight
+    //   5. name
     //
-    // With `order` set to alphabetical only 1 and 4 apply.
+    // With `order` set to alphabetical, weight and dock order are skipped.
     function rank(term: string): var {
-        const found = []
+        const scored = []
         for (const app of root.applications) {
-            if (term !== "" && !app.name.toLowerCase().includes(term)
-                    && !app.keywords.includes(term))
+            if (term === "") {
+                scored.push({ app: app, tier: 0, score: 0 })
                 continue
-            found.push(app)
+            }
+            const nameOrig = String(app.name ?? "")
+            const nameLower = nameOrig.toLowerCase()
+            const keywords = String(app.keywords ?? "").toLowerCase()
+            if (nameLower.startsWith(term)) {
+                scored.push({ app: app, tier: 0, score: 200 - Math.min(100, nameLower.length - term.length) })
+            } else if (nameLower.includes(term) || keywords.includes(term)) {
+                scored.push({ app: app, tier: 1, score: nameLower.includes(term) ? 100 : 60 })
+            } else {
+                const nameFuzzy = root.fuzzyScore(nameLower, term, nameOrig)
+                const kwFuzzy = nameFuzzy >= 0 ? -1 : root.fuzzyScore(keywords, term, "")
+                const best = nameFuzzy >= 0 ? nameFuzzy : kwFuzzy
+                if (best < 0)
+                    continue
+                scored.push({ app: app, tier: 2, score: best })
+            }
         }
 
         const byUse = root.order !== "alphabetical"
-        found.sort((a, b) => {
+        scored.sort((a, b) => {
             if (term !== "") {
-                const leadA = a.name.toLowerCase().startsWith(term) ? 0 : 1
-                const leadB = b.name.toLowerCase().startsWith(term) ? 0 : 1
-                if (leadA !== leadB)
-                    return leadA - leadB
+                if (a.tier !== b.tier)
+                    return a.tier - b.tier
+                if (a.tier === 2 && a.score !== b.score)
+                    return b.score - a.score
             }
             if (byUse) {
-                const weight = root.weightOf(b) - root.weightOf(a)
+                const weight = root.weightOf(b.app) - root.weightOf(a.app)
                 if (Math.abs(weight) > 0.0001)
                     return weight
-                const keptA = root.favourites.indexOf(a.id)
-                const keptB = root.favourites.indexOf(b.id)
+                const keptA = root.favourites.indexOf(a.app.id)
+                const keptB = root.favourites.indexOf(b.app.id)
                 if (keptA >= 0 && keptB >= 0 && keptA !== keptB)
                     return keptA - keptB
             }
             // Accents and case aside, so Á files under A as the index does.
-            return a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+            return a.app.name.localeCompare(b.app.name, undefined, { sensitivity: "base" })
         })
-        return found
+        return scored.map(item => item.app)
     }
 
     function calculate(expression: string): var {

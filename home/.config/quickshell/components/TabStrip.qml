@@ -1,38 +1,35 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   T A B   S T R I P                                                      │
-// │   tabs within a settings page                                            │
+// │   Graphite Studio pill tabs within a page                                │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// Pills naming the parts of a settings page, all visible, the current one
-// filled. A page with a single part gets no strip.
 Item {
     id: root
 
-    // Entries of { id, label }.
     property var tabs: []
     property string current: ""
 
     signal picked(string id)
 
     Layout.fillWidth: true
-    implicitHeight: root.tabs.length > 1 ? 30 : 0
+    implicitHeight: root.tabs.length > 1 ? 34 : 0
     visible: root.tabs.length > 1
 
     Row {
         anchors.left: parent.left
         anchors.leftMargin: 2
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
+        spacing: 6
 
         Repeater {
             model: root.tabs
@@ -41,14 +38,14 @@ Item {
                 id: pill
 
                 required property var modelData
-
                 readonly property bool active: pill.modelData.id === root.current
 
-                width: caption.implicitWidth + 24
-                height: 26
-                radius: height / 2
-                color: pill.active ? Theme.accent
-                    : (pillMouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window))
+                width: caption.implicitWidth + 26
+                height: 30
+                radius: Theme.radiusPill
+                color: pill.active
+                    ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
+                    : (pillMouse.containsMouse ? Theme.hoverWash : Theme.surfaceIn(QsWindow.window))
                 border.color: pill.active ? Theme.accent : Theme.borderIn(QsWindow.window)
                 border.width: 1
 
@@ -62,7 +59,7 @@ Item {
                     text: pill.modelData.label
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
-                    font.weight: pill.active ? Font.DemiBold : Font.Normal
+                    font.weight: pill.active ? Font.DemiBold : Font.Medium
                     color: pill.active ? Theme.accentText : Theme.mutedIn(QsWindow.window)
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }

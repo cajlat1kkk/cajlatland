@@ -176,7 +176,7 @@ ColumnLayout {
         implicitHeight: Theme.capsuleHeight
         radius: height / 2
         color: Theme.panelField
-        border.color: Theme.islandBorder
+        border.color: Theme.cardBorder
         border.width: 1
 
         Row {

@@ -1,21 +1,19 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S L I D E R   R O W                                                    │
-// │   a level control · icon, track and reading                              │
+// │   Graphite Studio capsule level slider                                   │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
-import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// The track is the control: it is dragged directly, and the icon sitting
-// inside it is the target for muting rather than a separate button.
 Item {
     id: root
 
@@ -23,41 +21,35 @@ Item {
     property int value: 0
     property int from: 0
     property int to: 100
-
-    // What the reading is counted in.
     property string unit: "%"
     property bool available: true
     property bool dimmed: false
-
-    // A chevron at the end that opens more, as Wi-Fi's tile does. The drag
-    // stops short of it.
     property bool expandable: false
 
     signal moved(int value)
     signal iconClicked()
     signal expandClicked()
 
-    implicitHeight: 40
+    implicitHeight: 42
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Theme.radiusPill
         color: Theme.surfaceIn(QsWindow.window)
-        border.color: slider.hovered ? Theme.borderIn(QsWindow.window) : Qt.alpha(Theme.borderIn(QsWindow.window), 0)
+        border.color: slider.hovered ? Theme.borderStrong : Theme.borderIn(QsWindow.window)
         border.width: 1
-        opacity: root.available ? 1 : 0.45
+        opacity: root.available ? 1 : 0.42
 
         Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
-        // Fill behind everything: the whole row is the track.
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: Math.max(parent.height, parent.width * slider.position)
-            radius: parent.radius
-            color: root.dimmed ? Theme.surfaceHoverIn(QsWindow.window) : Theme.accent
-            opacity: root.dimmed ? 1 : 0.9
+            radius: Theme.radiusPill
+            color: root.dimmed ? Theme.controlHover : Theme.accent
+            opacity: root.dimmed ? 1 : 0.92
 
             Behavior on width {
                 NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
@@ -67,7 +59,7 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 13
+            anchors.leftMargin: 14
             anchors.rightMargin: 14
             spacing: 10
 
@@ -87,8 +79,6 @@ Item {
 
             Item { Layout.fillWidth: true }
 
-            // Theme.inkIn(QsWindow.window) rather than accentText: the fill only reaches the
-            // reading at 100%.
             Text {
                 text: `${root.value}${root.unit}`
                 font.family: Theme.fontFamily
@@ -108,7 +98,6 @@ Item {
             }
         }
 
-        // Invisible; supplies only the drag behaviour.
         Slider {
             id: slider
             anchors.fill: parent

@@ -1,26 +1,22 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   P R E V I E W   T I L E                                                │
-// │   settings option shown as a preview                                     │
+// │   Graphite Studio preview card                                           │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// An option shown as a live miniature of the real component (a bar, a chip,
-// the clock in the offered format) above its caption. Built from the same
-// components, so it follows the palette and cannot go stale the way a
-// screenshot would.
 Rectangle {
     id: root
     activeFocusOnTab: true
-    scale: mouse.pressed && Theme.motion > 0 ? 0.96 : 1
+    scale: mouse.pressed && Theme.motion > 0 ? 0.97 : 1
     Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
     Accessible.role: Accessible.Button
     Accessible.name: root.caption
@@ -31,29 +27,25 @@ Rectangle {
 
     property bool selected: false
     property string caption: ""
-    // Fixed stage height so tiles in a row line up.
     property int stageHeight: 62
 
     default property alias stage: stage.data
 
     signal picked()
 
-    // For previews that react to hover.
     readonly property alias hovered: mouse.containsMouse
 
     implicitWidth: 128
-    implicitHeight: root.stageHeight + 34
-    // Share a row's width evenly.
+    implicitHeight: root.stageHeight + 36
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     radius: Theme.radiusMedium
-    // Hovered takes the selected tile's fill, and the accent rim is what
-    // still tells the chosen one apart.
-    color: root.selected || mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window)
-        : Qt.alpha(Theme.surfaceHoverIn(QsWindow.window), 0)
-    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.selected ? Theme.accent
-        : (mouse.containsMouse ? Theme.borderIn(QsWindow.window) : Theme.surfaceHoverIn(QsWindow.window))
-    border.width: activeFocus ? 2 : 1
+    color: root.selected ? Theme.accentWash
+        : (mouse.containsMouse ? Theme.hoverWash : Theme.surfaceNested)
+    border.color: activeFocus ? Theme.accent
+        : root.selected ? Theme.accent
+        : (mouse.containsMouse ? Theme.borderStrong : Theme.borderSubtle)
+    border.width: activeFocus || root.selected ? 1.5 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -64,7 +56,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 1
+        anchors.margins: 2
         height: root.stageHeight
         clip: true
     }
@@ -72,13 +64,12 @@ Rectangle {
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 9
+        anchors.bottomMargin: 10
         text: root.caption
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeLabel
+        font.pixelSize: Theme.fontSizeSmall
         font.weight: root.selected ? Font.DemiBold : Font.Normal
-        color: root.selected ? (Theme.themedIn(QsWindow.window) ? Theme.panelAccent : Theme.accent)
-            : Theme.mutedIn(QsWindow.window)
+        color: root.selected ? Theme.panelAccent : Theme.mutedIn(QsWindow.window)
     }
 
     MouseArea {

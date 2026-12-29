@@ -9,6 +9,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 
 import "../../theme"
 
@@ -28,10 +29,11 @@ ColumnLayout {
         verticalAlignment: Text.AlignVCenter
         text: root.title
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeLabel
+        font.pixelSize: Theme.fontSizeCaps
         font.weight: Font.DemiBold
+        font.letterSpacing: Theme.letterSpacingCaps
         font.capitalization: Font.AllUppercase
-        color: Theme.barMuted
+        color: Theme.dimIn(QsWindow.window)
     }
 
     Column {

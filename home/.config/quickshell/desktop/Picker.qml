@@ -115,9 +115,9 @@ Item {
             : (root.board.width - card.width) / 2
         y: Math.max(Theme.desktopGutter, Math.min(
             root.board.height - Theme.desktopGutter - card.height, root.box.y))
-        radius: Theme.radiusLarge
-        color: Theme.island
-        border.color: Theme.borderIn(QsWindow.window)
+        radius: Theme.radiusMedium
+        color: Theme.surfaceCard
+        border.color: Theme.cardBorder
         border.width: 1
 
         // Exclusive from the press; otherwise the background's tap handler also
@@ -221,16 +221,18 @@ Item {
                     readonly property bool current: placeRow.index === root.place
 
                     width: side.width
-                    height: 32
-                    radius: Theme.radiusSmall
-                    color: placeRow.current || placeHover.hovered
-                        ? Theme.surfaceHoverIn(QsWindow.window) : "transparent"
+                    height: 34
+                    radius: Theme.radiusPill
+                    color: placeRow.current ? Theme.accent
+                        : (placeHover.hovered ? Theme.controlHover : "transparent")
+
+                    Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
                     Row {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 10
 
@@ -239,7 +241,7 @@ Item {
                             text: placeRow.modelData.glyph
                             font.family: Theme.fontMono
                             font.pixelSize: 14
-                            color: placeRow.current ? Theme.accent : Theme.deskMuted
+                            color: placeRow.current ? Theme.accentText : Theme.panelMuted
                         }
 
                         Text {
@@ -251,7 +253,8 @@ Item {
                                 : placeRow.modelData.path.split("/").pop()
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
-                            color: placeRow.current ? Theme.text : Theme.deskMuted
+                            font.weight: placeRow.current ? Font.DemiBold : Font.Normal
+                            color: placeRow.current ? Theme.accentText : Theme.panelMuted
                         }
                     }
 

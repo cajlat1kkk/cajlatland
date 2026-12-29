@@ -1,27 +1,19 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   P O P   M E N U                                                        │
-// │   context menu · opened at the click position                            │
+// │   Graphite Studio popover context menu                                   │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 
 import "../theme"
 
-// A small context menu with the dock menu's look (plate, row height, fixed
-// width), so right-click menus on the wallpaper, widgets and dock match.
-//
-// Drawn inside the owning surface, not as a popup (see `DockMenu`). It never
-// takes the keyboard: it closes on a click outside, a right click, or a
-// choice.
-//
-//   rows   [{ id, label, icon, warn }] — `warn` reddens under the pointer,
-//          for destructive actions
 Item {
     id: root
 
@@ -35,11 +27,21 @@ Item {
     height: implicitHeight
 
     Rectangle {
+        id: bg
         anchors.fill: parent
-        radius: Theme.radiusMedium
-        color: Theme.island
-        border.color: Theme.borderIn(QsWindow.window)
+        radius: Theme.radiusPopover
+        color: Theme.popoverBg
+        border.color: Theme.borderSubtle
         border.width: 1
+    }
+
+    MultiEffect {
+        source: bg
+        anchors.fill: bg
+        shadowEnabled: true
+        shadowColor: Theme.popoverShadow
+        shadowBlur: 0.7
+        shadowVerticalOffset: 8
     }
 
     ColumnLayout {
@@ -47,7 +49,7 @@ Item {
 
         anchors.fill: parent
         anchors.margins: Theme.dockMenuPadding
-        spacing: 0
+        spacing: 2
 
         Repeater {
             model: ScriptModel {
@@ -61,8 +63,8 @@ Item {
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.dockMenuRow
-                radius: Theme.radiusSmall
-                color: rowMouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Qt.alpha(Theme.surfaceHoverIn(QsWindow.window), 0)
+                radius: Theme.radiusSmall - 2
+                color: rowMouse.containsMouse ? Theme.hoverWash : "transparent"
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -77,7 +79,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: row.modelData.icon ?? ""
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         color: row.modelData.warn && rowMouse.containsMouse
                             ? Theme.red : Theme.mutedIn(QsWindow.window)
                     }
@@ -89,7 +91,7 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         color: row.modelData.warn && rowMouse.containsMouse
-                            ? Theme.red : Theme.text
+                            ? Theme.red : Theme.inkIn(QsWindow.window)
                     }
                 }
 

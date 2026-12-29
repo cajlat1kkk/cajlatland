@@ -139,7 +139,7 @@ FocusScope {
         anchors.topMargin: TrayService.rowSpacing
         width: parent.width
         height: 1
-        color: Theme.borderIn(QsWindow.window)
+        color: Theme.cardBorder
     }
 
     // ── ENTRIES ─────────────────────────────────────────────────────────────
@@ -174,14 +174,16 @@ FocusScope {
                 visible: row.modelData.isSeparator
                 width: parent.width
                 height: 1
-                color: Theme.borderIn(QsWindow.window)
+                color: Theme.cardBorder
             }
 
             Rectangle {
                 anchors.fill: parent
                 visible: !row.modelData.isSeparator
-                radius: Theme.radiusSmall
-                color: Theme.surfaceHoverIn(QsWindow.window)
+                radius: Theme.radiusPopover
+                color: row.lit ? Theme.accentWash : "transparent"
+                border.color: Theme.accentBorder
+                border.width: row.lit ? 1 : 0
                 opacity: row.lit ? 1 : 0
 
                 Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }

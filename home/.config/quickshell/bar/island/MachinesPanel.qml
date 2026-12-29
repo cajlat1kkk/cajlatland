@@ -229,34 +229,50 @@ ColumnLayout {
             color: VmService.running.length === 0 ? Theme.barMuted : Theme.text
         }
 
-        Text {
-            visible: root.view === "new"
-            text: "󰍉"
-            font.family: Theme.fontMono
-            font.pixelSize: 17
-            color: Theme.accent
-        }
-
-        TextInput {
-            id: search
-
+        Rectangle {
             Layout.fillWidth: true
+            Layout.preferredHeight: 34
             visible: root.view === "new"
-            font.family: Theme.fontFamily
-            font.pixelSize: 16
-            color: Theme.text
-            clip: true
-            selectByMouse: true
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.accentText
-            onTextEdited: catalogList.currentIndex = 0
+            radius: Theme.radiusPill
+            color: Theme.controlBg
+            border.color: search.activeFocus ? Theme.accent : Theme.cardBorder
+            border.width: 1
 
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: search.text === ""
-                text: Tr.t("Find a system…")
-                color: Theme.barMuted
-                font: search.font
+            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 8
+
+                LucideIcon {
+                    name: "search"
+                    size: 15
+                    color: search.activeFocus ? Theme.accent : Theme.panelDim
+                }
+
+                TextInput {
+                    id: search
+
+                    Layout.fillWidth: true
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeRegular
+                    color: Theme.text
+                    clip: true
+                    selectByMouse: true
+                    selectionColor: Theme.accent
+                    selectedTextColor: Theme.accentText
+                    onTextEdited: catalogList.currentIndex = 0
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: search.text === ""
+                        text: Tr.t("Find a system…")
+                        color: Theme.panelDim
+                        font: search.font
+                    }
+                }
             }
         }
 

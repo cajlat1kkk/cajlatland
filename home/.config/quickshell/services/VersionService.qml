@@ -60,6 +60,8 @@ Singleton {
     property int behind: 0
     // Commits of your own the remote has not: what stops a fast-forward.
     property int ahead: 0
+    // Checkout has changes under home/ or a different HEAD tree than last sync.
+    property bool unsynced: false
     property string upstream: ""
     // The branch the checkout is on, which is what the counts are against.
     // Not the one the version file records: a checkout moved to another
@@ -120,6 +122,7 @@ Singleton {
                 root.checkoutBranch = report.branch ?? ""
                 root.behind = report.behind ?? 0
                 root.ahead = report.ahead ?? 0
+                root.unsynced = report.unsynced === true
                 root.target = report.target ?? ""
                 root.commits = report.commits ?? []
                 root.offline = report.offline === true
@@ -145,6 +148,26 @@ Singleton {
                                  "sh", "-c", PackagesService.holdScript, "sh",
                                  `${root.repo}/setup`, "update"])
     }
+
+    function updateApplyAll(): void {
+        if (root.repo === "")
+            return
+        Quickshell.execDetached(["kitty", "--class", "cajlatland-update",
+                                 "--title", "cajlatland update",
+                                 "sh", "-c", PackagesService.holdScript, "sh",
+                                 `${root.repo}/setup`, "update", "--apply-all"])
+    }
+
+    function syncApplyAll(): void {
+        if (root.repo === "")
+            return
+        Quickshell.execDetached(["kitty", "--class", "cajlatland-update",
+                                 "--title", "cajlatland sync",
+                                 "sh", "-c", PackagesService.holdScript, "sh",
+                                 `${root.repo}/setup`, "sync", "--apply-all"])
+    }
+
+    readonly property int pendingFilesCount: root.edited.length + root.deleted.length
 
     // ── YOUR CHANGES ────────────────────────────────────────────────────────
     //
@@ -202,11 +225,20 @@ Singleton {
     // Detached for the update's reason: putting back one of the shell's own
     // files reloads it, and a child of this shell would go with the reload.
     function changeFiles(action: string, paths: var): void {
-        if (root.repo === "" || root.changing || paths.length === 0)
+        if (root.repo === "" || root.changing)
+            return
+        if (action !== "apply-all" && paths.length === 0)
             return
         root.changing = true
         root.settle.restart()
-        Quickshell.execDetached([`${root.repo}/setup`, "files", action].concat(paths))
+        const cmd = action === "apply-all"
+            ? [`${root.repo}/setup`, "files", "apply-all"]
+            : [`${root.repo}/setup`, "files", action].concat(paths)
+        Quickshell.execDetached(cmd)
+    }
+
+    function applyAllFiles(): void {
+        root.changeFiles("apply-all", [])
     }
 
     // An action that failed before rewriting the manifest must not leave the

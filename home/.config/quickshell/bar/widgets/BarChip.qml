@@ -103,10 +103,13 @@ Item {
         width: parent.width - (root.alone ? 2 : 4)
         height: root.alone ? parent.height - 2 : Theme.capsuleHeight - 8
         radius: height / 2
-        color: Theme.surfaceHoverIn(QsWindow.window)
+        color: root.open ? Theme.accentWash : Theme.surfaceHoverIn(QsWindow.window)
+        border.color: Theme.accentBorder
+        border.width: root.open ? 1 : 0
         opacity: mouse.containsMouse || root.open ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     }
 
     Text {
@@ -115,7 +118,9 @@ Item {
         text: root.door ? root.door.glyph : ""
         font.family: Theme.fontMono
         font.pixelSize: Math.round(Theme.capsuleHeight * 0.44)
-        color: Theme.text
+        color: root.open ? Theme.accent : Theme.text
+
+        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     }
 
     ChipFace {

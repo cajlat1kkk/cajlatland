@@ -74,9 +74,10 @@ PanelWindow {
         anchors.centerIn: parent
         width: content.implicitWidth + 2 * Theme.oskPadding
         height: content.implicitHeight + 2 * Theme.oskPadding
-        radius: Theme.radiusLarge
+        radius: Theme.radiusMedium
         color: Theme.islandGround
-        border.color: Theme.islandRim
+        border.color: Theme.cardBorder
+        border.width: 1
 
         RowLayout {
             id: content
@@ -102,8 +103,10 @@ PanelWindow {
 
                         implicitWidth: Theme.oskButton
                         implicitHeight: Theme.oskButton
-                        radius: Theme.radiusMedium
-                        color: side.lit ? Theme.accent : sideMouse.containsMouse ? Theme.islandSurfaceHover : Theme.islandSurface
+                        radius: Theme.radiusPill
+                        color: side.lit ? Theme.accent : sideMouse.containsMouse ? Theme.controlHover : Theme.surfaceCard
+                        border.color: side.lit ? Theme.accent : Theme.cardBorder
+                        border.width: 1
 
                         Text {
                             anchors.centerIn: parent

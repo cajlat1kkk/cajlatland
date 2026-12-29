@@ -1,22 +1,19 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   Q U I C K   T I L E                                                    │
-// │   a control centre toggle · icon, name and current state                 │
+// │   Graphite Studio control centre toggle tile                             │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 import "../services"
 
-// A toggle that states what it is doing ("Bluetooth · WH-1000XM4", not
-// "On"). The on state shows on the icon badge; filling the whole tile would
-// turn a panel of toggles into blocks of accent.
 Rectangle {
     id: root
 
@@ -25,30 +22,23 @@ Rectangle {
     property string detail: ""
     property bool active: false
     property bool available: true
-
-    // Tiles with a detail view get a chevron that opens it; the rest of the
-    // tile still toggles.
     property bool expandable: false
-    // An expandable tile opens its menu from anywhere on it but the icon,
-    // which is what toggles.
     readonly property bool labelOpens: root.expandable
 
     signal toggled()
     signal expanded()
 
     radius: Theme.radiusMedium
-    opacity: root.available ? 1 : 0.45
+    opacity: root.available ? 1 : 0.42
 
     color: mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
-    border.color: root.active ? Theme.accent : Theme.borderIn(QsWindow.window)
+    border.color: root.active ? Theme.accentBorder : Theme.borderIn(QsWindow.window)
     border.width: 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
 
-    // Above the tile-wide click area, so the icon's own area under it takes
-    // the icon's clicks; the texts take none, and a click on them falls through.
     RowLayout {
         z: 1
         anchors.fill: parent
@@ -59,8 +49,8 @@ Rectangle {
             Layout.preferredWidth: 34
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
-            radius: width / 2
-            color: root.active ? Theme.accent : Theme.surfaceHoverIn(QsWindow.window)
+            radius: Theme.radiusPill
+            color: root.active ? Theme.accent : Theme.controlBg
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -86,8 +76,6 @@ Rectangle {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             spacing: 1
-            // Room for the chevron, which sits above this row rather than in
-            // the layout so it can have its own hit area.
             Layout.rightMargin: root.expandable ? 16 : 0
 
             Text {
@@ -97,7 +85,7 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
-                color: Theme.text
+                color: Theme.inkIn(QsWindow.window)
             }
 
             Text {
@@ -122,7 +110,6 @@ Rectangle {
         onClicked: root.labelOpens ? root.expanded() : root.toggled()
     }
 
-    // Declared last so it sits above the tile's own mouse area.
     Item {
         anchors.right: parent.right
         anchors.top: parent.top

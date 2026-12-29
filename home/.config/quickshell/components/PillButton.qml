@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   P I L L   B U T T O N                                                  │
-// │   capsule action · fills with the accent when active                     │
+// │   Graphite Studio capsule action button                                  │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -13,12 +13,10 @@ import QtQuick.Layouts
 
 import "../theme"
 
-// Capsule action button. `active` fills it with the accent, which is how the
-// Quick Controls show a radio or profile that is currently on.
 Rectangle {
     id: root
     activeFocusOnTab: true
-    scale: mouse.pressed && Theme.motion > 0 ? 0.96 : 1
+    scale: mouse.pressed && Theme.motion > 0 ? 0.97 : 1
     Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
     Accessible.role: Accessible.Button
     Accessible.name: root.text || root.icon
@@ -29,25 +27,31 @@ Rectangle {
 
     property string text: ""
     property string icon: ""
+    property string lucideIcon: ""
     property bool active: false
-    property int horizontalPadding: 10
+    property bool destructive: false
+    property int horizontalPadding: 14
 
     signal clicked()
 
     readonly property bool filled: root.active
-    readonly property color foreground: root.filled ? Theme.accentText : Theme.inkIn(QsWindow.window)
+    readonly property color foreground: root.filled
+        ? Theme.accentText
+        : (root.destructive ? Theme.red : Theme.inkIn(QsWindow.window))
 
-    implicitHeight: 28
+    implicitHeight: 32
     implicitWidth: layout.implicitWidth + root.horizontalPadding * 2
     radius: Theme.radiusPill
-    opacity: root.enabled ? 1 : 0.4
+    opacity: root.enabled ? 1 : 0.42
 
     color: root.filled
         ? (mouse.containsMouse ? Theme.accentHover : Theme.accent)
-        : (mouse.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window))
-    border.color: activeFocus ? Theme.inkIn(QsWindow.window) : root.filled ? Theme.accent
-        : (mouse.containsMouse ? Theme.accent : Theme.borderIn(QsWindow.window))
-    border.width: activeFocus ? 2 : 1
+        : (mouse.containsMouse ? Theme.hoverWash : Theme.surfaceIn(QsWindow.window))
+    border.color: activeFocus ? Theme.accent
+        : root.filled ? (mouse.containsMouse ? Theme.accentHover : Theme.accent)
+        : (root.destructive ? Qt.alpha(Theme.red, 0.35)
+            : (mouse.containsMouse ? Theme.borderStrong : Theme.borderIn(QsWindow.window)))
+    border.width: activeFocus ? 1.5 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -56,14 +60,21 @@ Rectangle {
     RowLayout {
         id: layout
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 7
+
+        LucideIcon {
+            visible: root.lucideIcon !== ""
+            name: root.lucideIcon
+            size: 16
+            color: root.filled ? Theme.accentText : (root.destructive ? Theme.red : Theme.mutedIn(QsWindow.window))
+        }
 
         Text {
-            visible: root.icon !== ""
+            visible: root.lucideIcon === "" && root.icon !== ""
             text: root.icon
             font.family: Theme.fontMono
-            font.pixelSize: 12
-            color: root.filled ? Theme.accentText : Theme.accent
+            font.pixelSize: 13
+            color: root.filled ? Theme.accentText : (root.destructive ? Theme.red : Theme.accent)
         }
 
         Text {
@@ -71,7 +82,7 @@ Rectangle {
             text: root.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            font.weight: root.filled ? Font.DemiBold : Font.Normal
+            font.weight: root.filled ? Font.DemiBold : Font.Medium
             color: root.foreground
         }
     }
@@ -81,7 +92,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         enabled: root.enabled
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: root.clicked()
     }
 }

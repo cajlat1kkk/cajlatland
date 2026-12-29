@@ -1,22 +1,21 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G   D I V I D E R                                          │
-// │   settings · the hairline between two rows                               │
+// │   Graphite Studio quiet hairline divider (rgba(255,255,255,0.06))        │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-
 import Quickshell
+
 import "../theme"
 
-// Drawn by the lower of two rows in a `SettingGroup`, and only when there is
-// a row above it: the first visible row sits at the top of the card.
 Rectangle {
     visible: parent !== null && parent.y > 0
-    width: parent ? parent.width : 0
+    x: 16
+    width: parent ? Math.max(0, parent.width - 32) : 0
     height: 1
     color: Theme.borderIn(QsWindow.window)
 }

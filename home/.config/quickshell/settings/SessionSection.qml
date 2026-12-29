@@ -581,7 +581,7 @@ SettingsSection {
                     Layout.preferredHeight: 150
                     radius: Theme.radiusSmall
                     color: Theme.panelField
-                    border.color: Theme.islandBorder
+                    border.color: Theme.cardBorder
                     border.width: 1
                     contentUnderBorder: true
 

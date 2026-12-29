@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   F O N T   P I C K E R                                                  │
-// │   every family rendered in itself                                        │
+// │   Graphite Studio virtualized font picker                                │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -13,7 +13,6 @@ import Quickshell
 
 import "../theme"
 
-// Each row is rendered in the family it names.
 Rectangle {
     id: root
 
@@ -24,12 +23,9 @@ Rectangle {
 
     signal picked(string family)
 
-    // Sits in a `SettingBlock`, on the group's card.
     color: "transparent"
     clip: true
 
-    // The stored value may be a comma-separated stack; the first entry is
-    // the one selected.
     readonly property string preferred: root.current.split(",")[0].trim()
 
     Text {
@@ -43,14 +39,15 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 1
-        spacing: 0
+        anchors.margins: 2
+        spacing: 4
         visible: root.families.length > 0
 
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            spacing: 2
             model: ScriptModel {
                 values: root.families
             }
@@ -64,23 +61,26 @@ Rectangle {
                 readonly property bool active: row.modelData === root.preferred
 
                 width: ListView.view.width
-                height: 30
+                height: 36
                 radius: Theme.radiusSmall
-                color: row.active ? Theme.panelHover
-                    : (rowMouse.containsMouse ? Theme.islandBorder : Qt.alpha(Theme.islandBorder, 0))
+                color: row.active ? Theme.accentWash
+                    : (rowMouse.containsMouse ? Theme.hoverWash : "transparent")
+                border.color: row.active ? Theme.accentBorder : "transparent"
+                border.width: 1
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 11
-                    anchors.rightMargin: 11
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
                     spacing: 10
 
                     Text {
                         text: row.modelData
                         font.family: row.modelData
                         font.pixelSize: Theme.fontSizeSmall
+                        font.weight: row.active ? Font.DemiBold : Font.Normal
                         color: row.active ? Theme.panelAccent : Theme.panelText
                     }
 
@@ -98,7 +98,7 @@ Rectangle {
                         visible: row.active
                         text: "󰄬"
                         font.family: Theme.fontMono
-                        font.pixelSize: 12
+                        font.pixelSize: 13
                         color: Theme.panelAccent
                     }
                 }
@@ -115,18 +115,20 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: root.warning === "" ? 0 : 24
+            Layout.preferredHeight: root.warning === "" ? 0 : 26
             visible: root.warning !== ""
             radius: Theme.radiusSmall
-            color: Theme.panelHover
+            color: Theme.surfaceNested
+            border.color: Theme.cardBorder
+            border.width: 1
 
             Text {
                 anchors.fill: parent
-                anchors.leftMargin: 11
+                anchors.leftMargin: 12
                 verticalAlignment: Text.AlignVCenter
                 text: root.warning
                 font.family: Theme.fontFamily
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontSizeCaps
                 color: Theme.yellow
             }
         }

@@ -20,9 +20,9 @@ Text {
     Layout.preferredHeight: Theme.cardRow
     verticalAlignment: Text.AlignBottom
     font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontSizeLabel
+    font.pixelSize: Theme.fontSizeCaps
     font.weight: Font.DemiBold
-    font.letterSpacing: 0.8
+    font.letterSpacing: Theme.letterSpacingCaps
     font.capitalization: Font.AllUppercase
-    color: Theme.mutedIn(QsWindow.window)
+    color: Theme.dimIn(QsWindow.window)
 }

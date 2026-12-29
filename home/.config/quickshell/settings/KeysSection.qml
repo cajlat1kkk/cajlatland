@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   K E Y S   S E C T I O N                                                │
-// │   every binding hyprland has, with what it does                          │
+// │   Graphite Studio shortcut editor with custom SelectField & ListView     │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -9,60 +9,44 @@
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
+import Quickshell
 
 import "../theme"
 import "../services"
 import "../components"
 
-// Bindings are read from the running compositor. Lua binds are closures, so
-// hyprctl reports their dispatcher as `__lua`; the description every bind in
-// keybinds.lua carries is what identifies it.
-//
-// Every profile holds a combination for every bind and keybinds.lua binds the
-// active profile's (`ShortcutService`), so the shell's and the compositor's
-// keys are both edited here. Mouse binds are shown but not editable.
 SettingsSection {
     id: root
 
-    // The visible part; set by `SettingsPanel`.
     property string tab: "all"
+    property string filter: ""
 
     Component.onCompleted: {
         HyprlandService.loadBinds()
         ShortcutService.refreshLaunchApplications()
     }
 
-    // The filter stays in place when switching tabs.
-    property string filter: ""
-
-    // ── SEARCH ──────────────────────────────────────────────────────────────
-    //
-    // Placed on both parts. Kept visually quieter than the sidebar's search,
-    // which moves between sections rather than within one.
     component BindSearch: Rectangle {
         Layout.fillWidth: true
-        Layout.maximumWidth: 280
-        Layout.leftMargin: 4
-        implicitHeight: 26
-        radius: Theme.radiusSmall
-        color: field.activeFocus ? Theme.panelField : "transparent"
-        border.color: field.activeFocus ? Theme.accent : Theme.hairline
+        Layout.maximumWidth: 320
+        implicitHeight: 36
+        radius: Theme.radiusPill
+        color: Theme.surfaceNested
+        border.color: field.activeFocus ? Theme.accent : Theme.cardBorder
         border.width: 1
 
         Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 9
-            anchors.rightMargin: 9
+            anchors.leftMargin: 12
+            anchors.rightMargin: 10
             spacing: 8
 
-            Text {
-                text: "󰍉"
-                font.family: Theme.fontMono
-                font.pixelSize: 11
-                color: Theme.panelMuted
+            LucideIcon {
+                name: "search"
+                size: 16
+                color: field.activeFocus ? Theme.panelAccent : Theme.panelDim
             }
 
             TextInput {
@@ -71,7 +55,7 @@ SettingsSection {
                 Layout.fillWidth: true
                 text: root.filter
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeSmall
                 color: Theme.panelText
                 selectByMouse: true
                 selectionColor: Theme.accent
@@ -86,15 +70,14 @@ SettingsSection {
                     visible: field.text === ""
                     text: Tr.t("Find a key or an action")
                     font: field.font
-                    color: Theme.panelMuted
+                    color: Theme.panelDim
                 }
             }
 
-            Text {
+            LucideIcon {
                 visible: root.filter !== ""
-                text: "󰅖"
-                font.family: Theme.fontMono
-                font.pixelSize: 10
+                name: "x"
+                size: 14
                 color: Theme.panelMuted
 
                 MouseArea {
@@ -107,15 +90,13 @@ SettingsSection {
         }
     }
 
-    // The part's heading over the search field, closer to it than the gap
-    // between groups.
     component PartHead: ColumnLayout {
         property alias title: heading.title
         property alias note: heading.note
         property alias hint: heading.hint
 
         Layout.fillWidth: true
-        spacing: 7
+        spacing: 10
 
         GroupHeading { id: heading }
         BindSearch {}
@@ -123,8 +104,8 @@ SettingsSection {
 
     component NoMatch: Text {
         Layout.fillWidth: true
-        Layout.topMargin: 12
-        Layout.bottomMargin: 12
+        Layout.topMargin: 16
+        Layout.bottomMargin: 16
         horizontalAlignment: Text.AlignHCenter
         text: Tr.t("No binding matches that")
         font.family: Theme.fontFamily
@@ -196,72 +177,11 @@ SettingsSection {
                           ShortcutService.applicationFor(modelData.description)].filter(Boolean).join(" · ")
                 locked: !ShortcutService.canChooseApplications
 
-                Controls.ComboBox {
-                    id: chooser
-                    width: 240
-                    height: 36
-                    model: ShortcutService.applicationChoices(appRow.modelData)
-                    textRole: "label"
-                    valueRole: "id"
-                    currentIndex: model.findIndex(option => option.id ===
-                        (ShortcutService.preferredApplications[appRow.modelData.id] ?? ""))
-                    onActivated: index => ShortcutService.chooseApplication(appRow.modelData.id, valueAt(index))
-
-                    background: Rectangle {
-                        radius: Theme.radiusSmall
-                        color: chooser.hovered ? Theme.panelHover : Theme.panelField
-                        border.color: chooser.activeFocus ? Theme.accent : Theme.islandBorder
-                        border.width: 1
-                    }
-
-                    delegate: Controls.ItemDelegate {
-                        required property int index
-                        required property var modelData
-                        width: chooser.width - 10
-                        highlighted: chooser.highlightedIndex === index
-                        contentItem: Text {
-                            text: modelData.label
-                            textFormat: Text.PlainText
-                            color: Theme.panelText
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
-                        }
-                        background: Rectangle {
-                            radius: Theme.radiusSmall
-                            color: parent.highlighted || parent.hovered ? Theme.panelHover : "transparent"
-                        }
-                    }
-
-                    popup: Controls.Popup {
-                        y: chooser.height + 4
-                        width: chooser.width
-                        padding: 5
-                        background: Rectangle {
-                            radius: Theme.radiusSmall
-                            color: Theme.panelField
-                            border.color: Theme.islandBorder
-                        }
-                        contentItem: ListView {
-                            implicitHeight: Math.min(contentHeight, 260)
-                            clip: true
-                            model: chooser.popup.visible ? chooser.delegateModel : null
-                            currentIndex: chooser.highlightedIndex
-                        }
-                    }
-
-                    contentItem: Text {
-                        text: chooser.displayText
-                        textFormat: Text.PlainText
-                        color: Theme.panelText
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: 11
-                        rightPadding: 24
-                        elide: Text.ElideRight
-                    }
+                SelectField {
+                    minWidth: 240
+                    options: ShortcutService.applicationChoices(appRow.modelData)
+                    current: ShortcutService.preferredApplications[appRow.modelData.id] ?? ""
+                    onSelected: id => ShortcutService.chooseApplication(appRow.modelData.id, id)
                 }
             }
         }
@@ -272,7 +192,7 @@ SettingsSection {
             color: Theme.yellow
             font.pixelSize: Theme.fontSizeSmall
             Layout.fillWidth: true
-            Layout.margins: 12
+            Layout.margins: 14
             wrapMode: Text.WordWrap
         }
     }
@@ -305,25 +225,65 @@ SettingsSection {
         visible: root.tab !== "applications" && HyprlandService.bindStatus === "ready" && root.groups.length === 0
     }
 
-    Repeater {
-        model: root.tab === "applications" ? [] : root.groups
+    // Virtualized flattened rows for fast rendering even with 100+ shortcuts
+    readonly property var flatRows: {
+        const out = []
+        for (const group of root.groups) {
+            out.push({ kind: "head", name: group.name })
+            for (const item of group.items)
+                out.push({ kind: "row", item: item })
+        }
+        return out
+    }
 
-        SettingGroup {
-            id: group
-            required property var modelData
-            title: Tr.t(group.modelData.name)
+    Rectangle {
+        visible: root.tab !== "applications" && root.flatRows.length > 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(540, Math.max(200, keysList.contentHeight + 16))
+        radius: Theme.radiusMedium
+        color: Theme.cardBg
+        border.color: Theme.cardBorder
+        border.width: 1
+        clip: true
 
-            Repeater {
-                model: group.modelData.items
+        ListView {
+            id: keysList
+            anchors.fill: parent
+            anchors.margins: 8
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: ScriptModel { values: root.flatRows }
+
+            delegate: Item {
+                required property var modelData
+                width: keysList.width
+                height: modelData.kind === "head" ? 36 : shortcutItem.implicitHeight
+
+                Text {
+                    visible: modelData.kind === "head"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 6
+                    text: modelData.kind === "head" ? Tr.t(modelData.name) : ""
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeCaps
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: Theme.letterSpacingCaps
+                    font.capitalization: Font.AllUppercase
+                    color: Theme.panelDim
+                }
 
                 ShortcutRow {
-                    required property var modelData
-                    description: modelData.description
-                    label: modelData.action
-                    activeCombination: modelData.combination
-                    readOnly: modelData.readOnly
-                    detail: modelData.details
-                    application: modelData.application ?? ""
+                    id: shortcutItem
+                    visible: modelData.kind === "row"
+                    width: parent.width
+                    description: modelData.item?.description ?? ""
+                    label: modelData.item?.action ?? ""
+                    activeCombination: modelData.item?.combination ?? ""
+                    readOnly: modelData.item?.readOnly ?? true
+                    detail: modelData.item?.details ?? ""
+                    application: modelData.item?.application ?? ""
                 }
             }
         }

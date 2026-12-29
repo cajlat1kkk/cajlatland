@@ -181,10 +181,11 @@ ColumnLayout {
 
             width: ListView.view.width
             height: entry.open ? 88 : 48
-            radius: Theme.radiusMedium
-            color: entry.modelData.active || entryMouse.containsMouse || entry.open
-                ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
-            border.color: entry.modelData.active ? Theme.accent : Theme.borderIn(QsWindow.window)
+            radius: Theme.radiusPopover
+            color: entry.modelData.active ? Theme.accentWash
+                : (entryMouse.containsMouse || entry.open
+                    ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window))
+            border.color: entry.modelData.active ? Theme.accentBorder : Theme.cardBorder
             border.width: 1
             clip: true
 
@@ -266,18 +267,18 @@ ColumnLayout {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 30
-                        radius: Theme.radiusSmall
-                        color: Theme.island
-                        border.color: password.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
+                        Layout.preferredHeight: 32
+                        radius: Theme.radiusPill
+                        color: Theme.controlBg
+                        border.color: password.activeFocus ? Theme.accent : Theme.cardBorder
                         border.width: 1
 
                         TextInput {
                             id: password
 
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             verticalAlignment: TextInput.AlignVCenter
                             echoMode: TextInput.Password
                             font.family: Theme.fontFamily

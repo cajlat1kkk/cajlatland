@@ -45,7 +45,7 @@ Image {
             width: frost ? 3 : 1.5
             height: frost ? 3 : 6
             radius: 1.5
-            color: frost ? "white" : "#75c7fc"
+            color: frost ? Theme.text : Theme.blue
             property real phase: 0
             readonly property real t: (phase + index * 0.38) % 1
             x: root.width * (0.25 + 0.13 * index) - t * 3

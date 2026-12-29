@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   A V A T A R                                                            │
-// │   a face, or the letters that stand in for one                           │
+// │   Graphite Studio round avatar with dusty muted tones                    │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -14,32 +14,29 @@ import Quickshell.Widgets
 import "../theme"
 import "../services"
 
-// A round picture, or initials when there is none (the common case: most
-// machines have no `~/.face`).
 Item {
     id: root
 
     property string source: ""
     property string initials: "?"
-    property color ring: Theme.hairline
+    property string toneSeed: root.initials
+    property color ring: Theme.borderSubtle
 
-    implicitWidth: 86
-    implicitHeight: 86
+    implicitWidth: Theme.avatarListSize
+    implicitHeight: Theme.avatarListSize
 
     ClippingRectangle {
         anchors.fill: parent
         radius: width / 2
-        color: Theme.surfaceIn(QsWindow.window)
+        color: Theme.avatarColor(root.toneSeed)
         border.color: root.ring
-        border.width: 2
+        border.width: 1
         contentUnderBorder: true
 
         Image {
             id: picture
 
             anchors.fill: parent
-            // The revision is a fragment: a new key for the image cache, and
-            // the same file read, so a picture replaced in place shows.
             source: root.source !== "" ? `file://${root.source}#${AccountService.revision}` : ""
             visible: root.source !== "" && picture.status === Image.Ready
             fillMode: Image.PreserveAspectCrop
@@ -53,8 +50,8 @@ Item {
             visible: !picture.visible
             text: root.initials
             font.family: Theme.fontFamily
-            font.pixelSize: Math.round(root.height * 0.36)
-            font.weight: Font.Light
+            font.pixelSize: Math.max(10, Math.round(root.height * 0.38))
+            font.weight: Font.DemiBold
             color: Theme.text
         }
     }

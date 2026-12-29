@@ -22,10 +22,10 @@ Rectangle {
 
     signal accepted()
 
-    implicitHeight: 30
-    radius: Theme.radiusSmall
-    color: Theme.panelField
-    border.color: input.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
+    implicitHeight: 34
+    radius: Theme.radiusPill
+    color: Theme.controlBg
+    border.color: input.activeFocus ? Theme.accent : Theme.cardBorder
     border.width: 1
 
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -34,8 +34,8 @@ Rectangle {
         id: input
 
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
         verticalAlignment: TextInput.AlignVCenter
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
@@ -51,7 +51,7 @@ Rectangle {
             visible: input.text === ""
             text: field.placeholder
             font: input.font
-            color: Theme.panelMuted
+            color: Theme.panelDim
         }
     }
 }

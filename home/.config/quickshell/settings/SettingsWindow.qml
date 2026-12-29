@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G S   W I N D O W                                          │
-// │   settings window · a regular, movable window                            │
+// │   Graphite Studio settings window · regular movable window               │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -13,18 +13,10 @@ import Quickshell
 import "../components"
 import "../theme"
 
-// Settings is a window rather than an island panel, so the bar and island stay
-// visible and react live while their own settings change.
-//
-// It is an xdg-shell toplevel, not a layer surface: Hyprland moves, resizes,
-// focuses and closes it like any other window, and draws its rounding and
-// shadow. `windowrules.lua` floats and sizes it, matched on the title.
 FloatingWindow {
     id: root
     CornerGuard {}
 
-    // Kept in sync with `visible` both ways, so closing the window from the
-    // compositor resets it and it can be opened again.
     property bool shown: false
 
     property var requestedPage: null
@@ -44,10 +36,8 @@ FloatingWindow {
     function close(): void { root.shown = false }
     function toggle(): void { root.shown = !root.shown }
 
-    // Island panels are opened by the shell, not by this window.
     signal panelRequested(string panel)
 
-    // Matched by the window rule in `windowrules.lua`.
     title: Tr.t("Settings")
 
     readonly property bool themedWindow: true
@@ -55,7 +45,7 @@ FloatingWindow {
     implicitWidth: 1240
     implicitHeight: 820
 
-    color: Qt.alpha(Theme.windowBg, Theme.settingsAlpha)
+    color: "transparent"
     visible: root.shown
 
     onVisibleChanged: {
@@ -63,14 +53,22 @@ FloatingWindow {
             root.shown = false
     }
 
-    // Built on open and destroyed on close, so pages query state when created
-    // and release their subscriptions when gone.
-    Loader {
-        id: content
-        onLoaded: root.showRequestedPage()
+    Rectangle {
         anchors.fill: parent
-        active: root.visible
-        sourceComponent: panel
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Theme.bgDeep, Theme.settingsAlpha) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.bgElevated, Theme.settingsAlpha) }
+        }
+        border.color: Theme.borderSubtle
+        border.width: 1
+
+        Loader {
+            id: content
+            onLoaded: root.showRequestedPage()
+            anchors.fill: parent
+            active: root.visible
+            sourceComponent: panel
+        }
     }
 
     Component {

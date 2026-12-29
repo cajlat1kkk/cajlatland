@@ -111,8 +111,10 @@ ColumnLayout {
 
                 width: serverList.width
                 height: ServersService.rowHeight
-                radius: 20
-                color: open.containsMouse ? Theme.islandSurfaceHover : Theme.islandSurface
+                radius: Theme.radiusMedium
+                color: open.containsMouse ? Theme.controlHover : Theme.surfaceCard
+                border.color: Theme.cardBorder
+                border.width: 1
                 opacity: server.stopping ? 0.5 : 1
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -130,26 +132,28 @@ ColumnLayout {
                 }
 
                 Rectangle {
-                    x: 12
+                    x: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 52
-                    height: 52
-                    radius: 15
-                    color: Theme.island
+                    width: 44
+                    height: 44
+                    radius: 11
+                    color: Theme.avatarColor(server.modelData.kind ?? "other")
+                    border.color: Theme.cardBorder
+                    border.width: 1
 
                     Text {
                         anchors.centerIn: parent
                         text: root.glyphs[server.modelData.kind] ?? root.glyphs.other
                         font.family: Theme.fontMono
-                        font.pixelSize: 26
+                        font.pixelSize: 22
                         color: Theme.text
                     }
                 }
 
                 Column {
-                    x: 78
+                    x: 72
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 230
+                    width: 234
                     spacing: 3
 
                     Text {
@@ -175,16 +179,28 @@ ColumnLayout {
                 }
 
                 Column {
-                    x: 320
+                    x: 316
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 1
+                    spacing: 4
 
-                    Text {
-                        text: `:${server.modelData.port}`
-                        font.family: Theme.fontMono
-                        font.pixelSize: 22
-                        font.weight: Font.Bold
-                        color: Theme.accent
+                    Rectangle {
+                        implicitWidth: portText.implicitWidth + 16
+                        implicitHeight: 24
+                        radius: Theme.radiusPill
+                        color: Theme.accentWash
+                        border.color: Theme.accentBorder
+                        border.width: 1
+
+                        Text {
+                            id: portText
+                            anchors.centerIn: parent
+                            text: `:${server.modelData.port}`
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSizeRegular
+                            font.weight: Font.DemiBold
+                            font.features: { "tnum": 1 }
+                            color: Theme.accent
+                        }
                     }
 
                     Text {

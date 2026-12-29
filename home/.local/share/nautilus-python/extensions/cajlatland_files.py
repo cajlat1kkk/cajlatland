@@ -26,14 +26,14 @@ IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".bmp")
 TERMINAL_EDITORS = ("nvim", "vim", "vi", "nano", "hx", "helix", "micro", "emacs")
 
 GROUNDS_DARK = {
-    "classic": ((0, 0, 0), "none", 0),
-    "glass": ((32, 39, 50), "blur(16px)", 0.08),
-    "liquid": ((15, 18, 23), "blur(24px)", 0.14),
+    "classic": ((13, 12, 11), "none", 0),
+    "glass": ((20, 18, 16), "blur(16px)", 0.06),
+    "liquid": ((16, 15, 13), "blur(24px)", 0.10),
 }
 GROUNDS_LIGHT = {
-    "classic": ((239, 241, 245), "none", 0),
-    "glass": ((230, 233, 239), "blur(16px)", 0.12),
-    "liquid": ((242, 244, 248), "blur(24px)", 0.18),
+    "classic": ((245, 242, 238), "none", 0),
+    "glass": ((236, 231, 225), "blur(16px)", 0.08),
+    "liquid": ((245, 242, 238), "blur(24px)", 0.12),
 }
 SUPPORTED_LANGS = ("en", "ru", "fr", "de", "es")
 STRINGS = {
@@ -113,7 +113,7 @@ def current_language():
 def is_light_theme():
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        return isinstance(state, dict) and state.get("activeTheme") == "catppuccin_latte"
+        return isinstance(state, dict) and state.get("activeTheme") in ("catppuccin_latte", "graphite_light")
     except (OSError, ValueError):
         return False
 
@@ -134,13 +134,27 @@ def build_css(template, style, opacity, shade_sidebar, light):
     classic = style == "classic"
     opacity = 1.0 if classic else opacity / 100
     if light:
-        sidebar = "rgba(220, 224, 232, 0.72)" if classic else "rgba(215, 220, 230, 0.48)"
+        sidebar = "rgba(236, 231, 225, 0.96)" if classic else "rgba(236, 231, 225, 0.72)"
+        text, muted, popover = "#1A1816", "#5C5650", "#FFFFFF"
+        border, hover = "rgba(20, 18, 16, 0.08)", "rgba(20, 18, 16, 0.05)"
+        accent, accent_text = "#C88D5D", "#FFFFFF"
     else:
-        sidebar = "rgba(38, 42, 48, 0.55)" if classic else "rgba(10, 13, 18, 0.32)"
-    return (template.replace("CAJLATLAND_GROUND", f"rgba({red}, {green}, {blue}, {opacity})")
+        sidebar = "rgba(26, 24, 22, 0.96)" if classic else "rgba(20, 18, 16, 0.66)"
+        text, muted, popover = "#EDE8E3", "#9A938C", "#1D1A17"
+        border, hover = "rgba(255, 255, 255, 0.06)", "rgba(255, 255, 255, 0.04)"
+        accent, accent_text = "#E8B98A", "#141210"
+    return (template
+            .replace("CAJLATLAND_GROUND", f"rgba({red}, {green}, {blue}, {opacity})")
             .replace("CAJLATLAND_SIDEBAR", sidebar if shade_sidebar else "transparent")
             .replace("CAJLATLAND_BLUR", blur)
-            .replace("CAJLATLAND_EDGE", str(edge)))
+            .replace("CAJLATLAND_EDGE", str(edge))
+            .replace("CAJLATLAND_TEXT", text)
+            .replace("CAJLATLAND_MUTED", muted)
+            .replace("CAJLATLAND_POPOVER", popover)
+            .replace("CAJLATLAND_BORDER", border)
+            .replace("CAJLATLAND_HOVER", hover)
+            .replace("CAJLATLAND_ACCENT_TEXT", accent_text)
+            .replace("CAJLATLAND_ACCENT", accent))
 
 
 def find_editor():

@@ -166,10 +166,11 @@ ColumnLayout {
 
             width: ListView.view.width
             height: 48
-            radius: Theme.radiusMedium
-            color: entry.modelData.connected || entryMouse.containsMouse
-                ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window)
-            border.color: entry.modelData.connected ? Theme.accent : Theme.borderIn(QsWindow.window)
+            radius: Theme.radiusPopover
+            color: entry.modelData.connected ? Theme.accentWash
+                : (entryMouse.containsMouse
+                    ? Theme.surfaceHoverIn(QsWindow.window) : Theme.surfaceIn(QsWindow.window))
+            border.color: entry.modelData.connected ? Theme.accentBorder : Theme.cardBorder
             border.width: 1
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }

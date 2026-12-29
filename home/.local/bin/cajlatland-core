@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source_dir="$HOME/.local/share/cajlatland-core"
+build_dir="${XDG_CACHE_HOME:-$HOME/.cache}/cajlatland-core/build"
+binary="$build_dir/release/cajlatland-core"
+needs_build=0
+if [[ ! -x "$binary" ]]; then
+    needs_build=1
+elif [[ "$source_dir/Cargo.toml" -nt "$binary" || "$source_dir/Cargo.lock" -nt "$binary" ]]; then
+    needs_build=1
+else
+    for src_file in "$source_dir"/src/*.rs; do
+        if [[ "$src_file" -nt "$binary" ]]; then
+            needs_build=1
+            break
+        fi
+    done
+fi
+if (( needs_build )); then
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "cajlatland-core: cargo is required to build the native binary" >&2
+        exit 1
+    fi
+    cargo build --quiet --locked --release --manifest-path "$source_dir/Cargo.toml" --target-dir "$build_dir"
+fi
+exec "$binary" "$@"

@@ -127,8 +127,11 @@ Item {
                         Layout.preferredWidth: 64
                         Layout.maximumWidth: 64
                         Layout.preferredHeight: 40
-                        radius: height * Theme.pictureCorner
-                        color: Theme.panelField
+                        radius: 8
+                        color: Theme.controlBg
+                        border.color: Theme.cardBorder
+                        border.width: 1
+                        contentUnderBorder: true
 
                         Image {
                             id: thumbnail
@@ -179,9 +182,9 @@ Item {
                             Rectangle {
                                 visible: card.naming
                                 Layout.preferredWidth: 220
-                                Layout.preferredHeight: 24
-                                radius: Theme.radiusSmall
-                                color: Theme.panelField
+                                Layout.preferredHeight: 28
+                                radius: Theme.radiusPill
+                                color: Theme.controlBg
                                 border.color: Theme.accent
                                 border.width: 1
 
@@ -193,8 +196,8 @@ Item {
                                     property bool leaving: false
 
                                     anchors.fill: parent
-                                    anchors.leftMargin: 8
-                                    anchors.rightMargin: 8
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
                                     verticalAlignment: TextInput.AlignVCenter
                                     maximumLength: ProfileService.nameLength
                                     font.family: Theme.fontFamily
@@ -239,10 +242,8 @@ Item {
                         visible: card.inUse && !card.asking
                         implicitWidth: inUse.implicitWidth + 20
                         implicitHeight: 26
-                        radius: height / 2
-                        color: "transparent"
-                        border.color: Theme.accent
-                        border.width: 1
+                        radius: Theme.radiusPill
+                        color: Theme.accent
 
                         Text {
                             id: inUse
@@ -252,7 +253,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
                             font.weight: Font.DemiBold
-                            color: Theme.accent
+                            color: Theme.accentText
                         }
                     }
 
@@ -270,6 +271,7 @@ Item {
                         visible: card.asking
                         text: Tr.t("Delete")
                         icon: "󰆴"
+                        destructive: true
                         onClicked: {
                             root.confirming = ""
                             ProfileService.remove(card.key)

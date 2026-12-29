@@ -56,7 +56,7 @@ FloatingWindow {
     implicitWidth: 1240
     implicitHeight: 820
 
-    color: Theme.windowBg
+    color: "transparent"
     visible: root.shown
 
     onVisibleChanged: {
@@ -70,8 +70,14 @@ FloatingWindow {
         }
     }
 
-    Item {
+    Rectangle {
         anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Theme.bgDeep, Theme.settingsAlpha) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.bgElevated, Theme.settingsAlpha) }
+        }
+        border.color: Theme.borderSubtle
+        border.width: 1
 
         ColumnLayout {
             id: column
@@ -177,8 +183,10 @@ FloatingWindow {
 
                                     width: stack.width
                                     height: cardColumn.implicitHeight + 2 * 16
-                                    radius: Theme.radiusLarge
-                                    color: Theme.controlBg
+                                    radius: Theme.radiusMedium
+                                    color: Theme.cardBg
+                                    border.color: Theme.cardBorder
+                                    border.width: 1
 
                                     ColumnLayout {
                                         id: cardColumn
@@ -230,9 +238,10 @@ FloatingWindow {
 
                                                             width: Math.max(26, capLabel.implicitWidth + 14)
                                                             height: 24
-                                                            radius: Theme.radiusSmall
-                                                            color: Theme.panelHover
-                                                            border.color: Theme.islandBorder
+                                                            radius: Theme.radiusPill
+                                                            color: Theme.surfaceNested
+                                                            border.color: Theme.cardBorder
+                                                            border.width: 1
 
                                                             Text {
                                                                 id: capLabel

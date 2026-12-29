@@ -24,10 +24,23 @@ Rectangle {
 
     width: parent ? parent.width : 0
     height: Theme.detailRow
-    radius: Theme.radiusSmall
-    color: root.chosen || pick.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : Qt.alpha(Theme.surfaceHoverIn(QsWindow.window), 0)
+    radius: Theme.radiusPopover
+    color: root.chosen ? Theme.accentWash
+        : (pick.containsMouse ? Theme.surfaceHoverIn(QsWindow.window) : "transparent")
+    border.color: Theme.accentBorder
+    border.width: root.chosen ? 1 : 0
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+
+    Rectangle {
+        x: 8
+        anchors.verticalCenter: parent.verticalCenter
+        width: 3
+        height: 14
+        radius: 2
+        color: Theme.accent
+        visible: root.chosen
+    }
 
     Text {
         x: 30
@@ -37,6 +50,7 @@ Rectangle {
         text: root.text
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeRegular - 1
+        font.weight: root.chosen ? Font.DemiBold : Font.Normal
         color: Theme.text
     }
 

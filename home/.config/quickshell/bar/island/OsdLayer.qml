@@ -31,13 +31,22 @@ Item {
         anchors.centerIn: parent
         spacing: 12
 
-        Text {
+        Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.icon
-            font.family: Theme.fontMono
-            font.pixelSize: 15
-            // The glyph identifies the control; the level carries the palette.
-            color: Theme.indicator
+            width: 24
+            height: 24
+            radius: Theme.radiusPill
+            color: Theme.accentWash
+            border.color: Theme.accentBorder
+            border.width: 1
+
+            Text {
+                anchors.centerIn: parent
+                text: root.icon
+                font.family: Theme.fontMono
+                font.pixelSize: 13
+                color: Theme.accent
+            }
         }
 
         // The bar carries the magnitude; the number is only for confirming it.
@@ -47,7 +56,7 @@ Item {
             width: 130
             height: 6
             radius: height / 2
-            color: Theme.surfaceHoverIn(QsWindow.window)
+            color: Theme.controlBg
 
             Rectangle {
                 width: Math.max(parent.height, parent.width * Math.min(1, Math.max(0, root.progress)))
@@ -72,6 +81,7 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
             font.weight: Font.DemiBold
+            font.features: { "tnum": 1 }
             color: Theme.text
         }
     }

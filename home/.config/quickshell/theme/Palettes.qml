@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   P A L E T T E S                                                        │
-// │   curated colour schemes · single source of truth                        │
+// │   Graphite Studio curated colour schemes · zero neon                     │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -11,119 +11,143 @@ pragma Singleton
 
 import QtQuick
 
-// Curated palettes. This is the only place a palette is described: the
-// customizer reads its label and swatches from here, and ThemeService reads
-// the tokens from the same entry, so the two can never disagree.
+// Single source of truth for studio palettes.
+// Existing IDs are preserved for profile & gallery compatibility, while every
+// palette follows the calm Graphite Studio tonal language with zero neon.
 QtObject {
     id: root
 
     readonly property var list: [
         {
-            id: "catppuccin_mocha",
-            name: "Catppuccin Mocha",
-            badge: "Dark Pastel",
-            swatches: ["#89b4fa", "#f5c2e7", "#a6e3a1", "#fab387"],
+            id: "graphite_studio",
+            name: "Graphite Studio",
+            badge: "Warm Graphite",
+            swatches: ["#E8B98A", "#D9A479", "#785A50", "#4F635B"],
             colors: {
-                background: "#1e1e2e", surface: "#181825", surfaceHover: "#313244",
-                border: "#45475a", text: "#cdd6f4", textMuted: "#a6adc8",
-                accent: "#89b4fa", accentHover: "#b4befe", accentText: "#11111b",
-                red: "#f38ba8", green: "#a6e3a1", yellow: "#f9e2af", blue: "#89b4fa"
+                background: "#0D0C0B", surface: "#1A1816", surfaceHover: "#24211E",
+                border: "#2A2724", text: "#EDE8E3", textMuted: "#9A938C",
+                accent: "#E8B98A", accentHover: "#D9A479", accentText: "#141210",
+                red: "#D46A6A", green: "#7BAE7F", yellow: "#D9B26F", blue: "#7A9EC2"
+            }
+        },
+        {
+            id: "graphite_light",
+            name: "Graphite Studio Light",
+            badge: "Warm Stone",
+            swatches: ["#C88D5D", "#B57B4C", "#8C7268", "#5E756B"],
+            colors: {
+                background: "#F5F2EE", surface: "#FFFFFF", surfaceHover: "#EFEAE3",
+                border: "#DDD6CE", text: "#1A1816", textMuted: "#5C5650",
+                accent: "#C88D5D", accentHover: "#B57B4C", accentText: "#FFFFFF",
+                red: "#B85555", green: "#527F57", yellow: "#B0893D", blue: "#53769B"
+            }
+        },
+        {
+            id: "catppuccin_mocha",
+            name: "Studio Slate",
+            badge: "Dusty Plum",
+            swatches: ["#9F8CAB", "#B59EB8", "#7A9EC2", "#7BAE7F"],
+            colors: {
+                background: "#100F12", surface: "#1B191E", surfaceHover: "#252229",
+                border: "#2C2830", text: "#EDE8E3", textMuted: "#9A938C",
+                accent: "#A893B5", accentHover: "#967FA5", accentText: "#141210",
+                red: "#CC727A", green: "#7FA886", yellow: "#CBB382", blue: "#839CB8"
             }
         },
         {
             id: "catppuccin_latte",
-            name: "Catppuccin Latte",
-            badge: "Light Clean",
-            swatches: ["#1e66f5", "#8839ef", "#40a02b", "#ea76cb"],
+            name: "Warm Parchment",
+            badge: "Light Stone",
+            swatches: ["#785A50", "#4F635B", "#65586E", "#545D6B"],
             colors: {
-                background: "#eff1f5", surface: "#e6e9ef", surfaceHover: "#ccd0da",
-                border: "#bcc0cc", text: "#4c4f69", textMuted: "#6c6f85",
-                accent: "#1e66f5", accentHover: "#04a5e5", accentText: "#eff1f5",
-                red: "#d20f39", green: "#40a02b", yellow: "#df8e1d", blue: "#1e66f5"
+                background: "#F2EEE9", surface: "#FAF8F5", surfaceHover: "#EAE4DC",
+                border: "#D8D0C6", text: "#23201D", textMuted: "#665F58",
+                accent: "#8C6549", accentHover: "#75523A", accentText: "#FAF8F5",
+                red: "#AD5252", green: "#4F7854", yellow: "#A37E38", blue: "#4E6E91"
             }
         },
         {
             id: "tokyo_night",
-            name: "Tokyo Night",
-            badge: "Cyber City",
-            swatches: ["#7aa2f7", "#bb9af7", "#9ece6a", "#f7768e"],
+            name: "Midnight Steel",
+            badge: "Cool Graphite",
+            swatches: ["#8AA4BE", "#708BA6", "#65586E", "#7BAE7F"],
             colors: {
-                background: "#1a1b26", surface: "#16161e", surfaceHover: "#24283b",
-                border: "#292e42", text: "#c0caf5", textMuted: "#7982a9",
-                accent: "#7aa2f7", accentHover: "#bb9af7", accentText: "#15161e",
-                red: "#f7768e", green: "#9ece6a", yellow: "#e0af68", blue: "#7aa2f7"
+                background: "#0D0E10", surface: "#17191C", surfaceHover: "#202328",
+                border: "#26292E", text: "#E8E6E3", textMuted: "#91969E",
+                accent: "#8FA8C2", accentHover: "#7A94B0", accentText: "#111316",
+                red: "#C97272", green: "#7EA684", yellow: "#CBB17D", blue: "#8FA8C2"
             }
         },
         {
             id: "gruvbox_dark",
-            name: "Gruvbox Dark",
-            badge: "Warm Retro",
-            swatches: ["#d79921", "#83a598", "#b8bb26", "#fb4934"],
+            name: "Bourbon Bronze",
+            badge: "Warm Umber",
+            swatches: ["#D4A36A", "#BE8E55", "#7C6E58", "#89A37E"],
             colors: {
-                background: "#282828", surface: "#1d2021", surfaceHover: "#3c3836",
-                border: "#504945", text: "#ebdbb2", textMuted: "#a89984",
-                accent: "#d79921", accentHover: "#fabd2f", accentText: "#282828",
-                red: "#fb4934", green: "#b8bb26", yellow: "#fabd2f", blue: "#83a598"
+                background: "#12100E", surface: "#1D1A17", surfaceHover: "#28231E",
+                border: "#2E2924", text: "#ECE5DB", textMuted: "#9E9386",
+                accent: "#D4A36A", accentHover: "#C28F54", accentText: "#141210",
+                red: "#C97065", green: "#8AA37B", yellow: "#D4AE6A", blue: "#8098A6"
             }
         },
         {
             id: "nord",
-            name: "Nord",
-            badge: "Arctic Frost",
-            swatches: ["#88c0d0", "#81a1c1", "#a3be8c", "#bf616a"],
+            name: "Nordic Mist",
+            badge: "Muted Frost",
+            swatches: ["#8EADB8", "#7494A1", "#5C6B73", "#8FA896"],
             colors: {
-                background: "#2e3440", surface: "#242933", surfaceHover: "#3b4252",
-                border: "#434c5e", text: "#eceff4", textMuted: "#d8dee9",
-                accent: "#88c0d0", accentHover: "#81a1c1", accentText: "#2e3440",
-                red: "#bf616a", green: "#a3be8c", yellow: "#ebcb8b", blue: "#81a1c1"
+                background: "#0F1112", surface: "#191C1E", surfaceHover: "#222629",
+                border: "#282D30", text: "#EAEAE8", textMuted: "#939A9E",
+                accent: "#91B0BB", accentHover: "#7C9CA8", accentText: "#101314",
+                red: "#C27575", green: "#85A38C", yellow: "#CEB584", blue: "#86A0B5"
             }
         },
         {
             id: "rose_pine",
-            name: "Rosé Pine",
-            badge: "Soho Dusk",
-            swatches: ["#ebbcba", "#f6c177", "#31748f", "#eb6f92"],
+            name: "Dusk Terracotta",
+            badge: "Soft Clay",
+            swatches: ["#D4A59A", "#C18E82", "#65586E", "#7B989E"],
             colors: {
-                background: "#191724", surface: "#1f1d2e", surfaceHover: "#26233a",
-                border: "#403d52", text: "#e0def4", textMuted: "#908caa",
-                accent: "#ebbcba", accentHover: "#f6c177", accentText: "#191724",
-                red: "#eb6f92", green: "#31748f", yellow: "#f6c177", blue: "#9ccfd8"
+                background: "#110F0F", surface: "#1C1919", surfaceHover: "#262222",
+                border: "#2D2828", text: "#EDE7E4", textMuted: "#9C928E",
+                accent: "#D4A59A", accentHover: "#C28F84", accentText: "#141210",
+                red: "#C9767D", green: "#7FA096", yellow: "#D6B485", blue: "#86A2B0"
             }
         },
         {
             id: "cyberpunk",
-            name: "Cyberpunk",
-            badge: "Neon Synth",
-            swatches: ["#ff007f", "#00e5ff", "#ffea00", "#00e676"],
+            name: "Carbon Amber",
+            badge: "Studio Amber",
+            swatches: ["#DFB07A", "#C49159", "#6E5D4F", "#87A68F"],
             colors: {
-                background: "#0d0f18", surface: "#141726", surfaceHover: "#21253b",
-                border: "#ff007f", text: "#e0f7fa", textMuted: "#00e5ff",
-                accent: "#ff007f", accentHover: "#00e5ff", accentText: "#ffffff",
-                red: "#ff1744", green: "#00e676", yellow: "#ffea00", blue: "#00e5ff"
+                background: "#0B0A09", surface: "#161412", surfaceHover: "#211E1B",
+                border: "#2A2622", text: "#EDE8E3", textMuted: "#968E86",
+                accent: "#DFB07A", accentHover: "#CCA06B", accentText: "#141210",
+                red: "#CC706B", green: "#7FA886", yellow: "#DFB07A", blue: "#7D9AB5"
             }
         },
         {
             id: "bauhaus",
-            name: "Bauhaus",
-            badge: "Modernist",
-            swatches: ["#e52521", "#2b82d9", "#f5a623", "#f5f5f5"],
+            name: "Raw Clay",
+            badge: "Architectural",
+            swatches: ["#C97C63", "#B4674E", "#D6B480", "#8A9AA6"],
             colors: {
-                background: "#1a1a1a", surface: "#242424", surfaceHover: "#333333",
-                border: "#444444", text: "#f5f5f5", textMuted: "#999999",
-                accent: "#e52521", accentHover: "#f5a623", accentText: "#ffffff",
-                red: "#e52521", green: "#2b82d9", yellow: "#f5a623", blue: "#2b82d9"
+                background: "#100F0E", surface: "#1B1917", surfaceHover: "#262320",
+                border: "#2D2926", text: "#ECE7E2", textMuted: "#99918A",
+                accent: "#C97C63", accentHover: "#B56A52", accentText: "#141210",
+                red: "#C96D63", green: "#7FA17E", yellow: "#D4B07A", blue: "#7E98AD"
             }
         },
         {
             id: "crimson",
-            name: "Crimson Moon",
-            badge: "Vampiric",
-            swatches: ["#e63946", "#ff4d6d", "#ad8394", "#f7e1ea"],
+            name: "Aged Copper",
+            badge: "Smoked Cedar",
+            swatches: ["#C98878", "#B27060", "#785A50", "#919E8A"],
             colors: {
-                background: "#120a0d", surface: "#1c1015", surfaceHover: "#2d1822",
-                border: "#4a2133", text: "#f7e1ea", textMuted: "#ad8394",
-                accent: "#e63946", accentHover: "#ff4d6d", accentText: "#ffffff",
-                red: "#e63946", green: "#52b788", yellow: "#ee9b00", blue: "#a2d2ff"
+                background: "#0F0C0C", surface: "#1A1514", surfaceHover: "#241E1D",
+                border: "#2C2422", text: "#EDE6E2", textMuted: "#9B908C",
+                accent: "#C98878", accentHover: "#B67363", accentText: "#141210",
+                red: "#C96E6E", green: "#7E9E82", yellow: "#D1AD75", blue: "#7D97AD"
             }
         }
     ]

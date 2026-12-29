@@ -480,10 +480,10 @@ SettingsSection {
 
         SettingGroup {
             title: Tr.t("What's new")
-            SettingRow { label: Tr.t("Multilingual desktop"); reading: Tr.t("Interface, Switcher, diagnostics and file actions in 5 languages.") }
-            SettingRow { label: Tr.t("Settings & theme"); reading: Tr.t("Accent-tinted surfaces, refined cards and cohesive controls.") }
-            SettingRow { label: Tr.t("Touchpad & input"); reading: Tr.t("Two-, three- and four-finger gestures and Cajlatland Switcher.") }
-            SettingRow { label: Tr.t("Diagnostics"); reading: Tr.t("Live desktop checks and one-click panel recovery.") }
+            SettingRow { label: Tr.t("Graphite Studio UI"); reading: Tr.t("Unified dark graphite palette, Lucide icons, pills and live theme preview.") }
+            SettingRow { label: Tr.t("Rust core engine"); reading: Tr.t("Fast indexing, fuzzy search, content grep, thumbnails and live file watcher.") }
+            SettingRow { label: Tr.t("Cajlatland Switcher"); reading: Tr.t("Context-LM & Lite engines, phrase rules, user dictionary and native QML window.") }
+            SettingRow { label: Tr.t("One-click updates"); reading: Tr.t("Apply all repository changes and backups directly from Updates.") }
             SettingRow {
                 label: Tr.t("Update source")
                 reading: "cajlat1kkk / cajlatland · main"
@@ -528,13 +528,39 @@ SettingsSection {
                 locked: VersionService.ahead > 0
                 reason: Tr.t("Commits of your own are not on the remote")
 
+                Row {
+                    spacing: 8
+
+                    PillButton {
+                        text: Tr.t("Update")
+                        icon: "󰚰"
+                        implicitHeight: 30
+                        onClicked: VersionService.update()
+                    }
+
+                    PillButton {
+                        text: Tr.t("Update & apply all")
+                        icon: "󰄬"
+                        active: true
+                        implicitHeight: 30
+                        onClicked: VersionService.updateApplyAll()
+                    }
+                }
+            }
+
+            SettingRow {
+                visible: root.checkout && (VersionService.behind > 0 || VersionService.unsynced || VersionService.pendingFilesCount > 0)
+                label: Tr.t("Apply all changes")
+                reading: Tr.t("Applies every file from the checkout and backs up local edits")
+
                 PillButton {
-                    text: Tr.t("Update")
-                    icon: "󰚰"
+                    text: Tr.t("Apply all changes")
+                    icon: "󰄬"
                     active: true
-                    implicitWidth: 112
                     implicitHeight: 30
-                    onClicked: VersionService.update()
+                    onClicked: VersionService.behind > 0 && VersionService.ahead === 0
+                        ? VersionService.updateApplyAll()
+                        : VersionService.syncApplyAll()
                 }
             }
 
@@ -605,13 +631,13 @@ SettingsSection {
                 reason: Tr.t("No checkout to restore from")
 
                 PillButton {
-                    visible: VersionService.deleted.length > 1
-                    text: Tr.t("Restore all")
-                    icon: "󰑓"
+                    visible: VersionService.pendingFilesCount > 0
+                    text: Tr.t("Apply all")
+                    icon: "󰄬"
+                    active: true
                     enabled: !VersionService.changing
-                    implicitWidth: 112
                     implicitHeight: 30
-                    onClicked: VersionService.changeFiles("restore", VersionService.deleted)
+                    onClicked: VersionService.applyAllFiles()
                 }
             }
 

@@ -42,12 +42,12 @@ Item {
         if (!root.available)
             return Theme.textMuted
         if (root.charging || root.full)
-            return "#32d74b"
+            return Theme.indicatorGood
         if (root.percent <= 15)
             return Theme.indicatorBad
         if (root.percent <= 35)
             return Theme.indicatorWarn
-        return "#32d74b"
+        return Theme.indicatorGood
     }
 
     readonly property string glyph: {
@@ -127,7 +127,7 @@ Item {
 
         ShapePath {
             strokeWidth: root.thickness
-            strokeColor: "#4d4d4d"
+            strokeColor: Theme.indicatorDim
             fillColor: "transparent"
 
             PathAngleArc {

@@ -7,6 +7,7 @@ singleton Board              1.0 theme/Board.qml
 singleton Tr                 1.0 theme/Tr.qml
 
 singleton SettingsService    1.0 services/SettingsService.qml
+singleton CoreService        1.0 services/CoreService.qml
 singleton ThemeService       1.0 services/ThemeService.qml
 singleton WallpaperService   1.0 services/WallpaperService.qml
 singleton LauncherService    1.0 services/LauncherService.qml
@@ -111,6 +112,8 @@ Stepper          1.0 components/Stepper.qml
 StatCard         1.0 components/StatCard.qml
 SliderRow        1.0 components/SliderRow.qml
 IconButton       1.0 components/IconButton.qml
+LucideIcon       1.0 components/LucideIcon.qml
+SelectField      1.0 components/SelectField.qml
 PadIcon          1.0 components/PadIcon.qml
 PillButton       1.0 components/PillButton.qml
 SettingSlider    1.0 components/SettingSlider.qml
@@ -184,6 +187,7 @@ NotificationsModule 1.0 bar/modules/NotificationsModule.qml
 ChipFace         1.0 bar/modules/ChipFace.qml
 
 SettingsWindow        1.0 settings/SettingsWindow.qml
+SwitcherWindow        1.0 settings/SwitcherWindow.qml
 SettingsPanel         1.0 settings/SettingsPanel.qml
 SettingsSection       1.0 settings/SettingsSection.qml
 BarSection            1.0 settings/BarSection.qml

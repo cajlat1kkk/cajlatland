@@ -1223,13 +1223,13 @@ PanelWindow {
         Rectangle {
             width: parent.width
             height: peek.fullHeight
-            color: peek.ground
-            topLeftRadius: peek.joined ? 0 : 12
-            topRightRadius: peek.joined ? 0 : 12
-            bottomLeftRadius: 12
-            bottomRightRadius: 12
+            color: peek.joined ? peek.ground : Theme.surfaceCard
+            topLeftRadius: peek.joined ? 0 : Theme.radiusPopover
+            topRightRadius: peek.joined ? 0 : Theme.radiusPopover
+            bottomLeftRadius: Theme.radiusPopover
+            bottomRightRadius: Theme.radiusPopover
             border.width: peek.joined ? 0 : 1
-            border.color: Theme.islandRim
+            border.color: Theme.cardBorder
         }
 
         Text {

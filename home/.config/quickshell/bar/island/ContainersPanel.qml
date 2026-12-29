@@ -177,9 +177,9 @@ Item {
 
                 width: list.width
                 height: ContainersService.rowHeight
-                radius: Theme.radiusLarge
-                color: Theme.islandSurface
-                border.color: row.modelData.running ? Theme.accent : Theme.border
+                radius: Theme.radiusMedium
+                color: Theme.surfaceCard
+                border.color: row.modelData.running ? Theme.accentBorder : Theme.cardBorder
                 border.width: 1
                 opacity: row.busy ? 0.6 : 1
 
@@ -192,8 +192,10 @@ Item {
                     Rectangle {
                         width: 44
                         height: 44
-                        radius: Theme.radiusMedium
-                        color: Theme.island
+                        radius: 11
+                        color: row.modelData.running ? Theme.accentWash : Theme.controlBg
+                        border.color: row.modelData.running ? Theme.accentBorder : Theme.cardBorder
+                        border.width: 1
 
                         Text {
                             anchors.centerIn: parent

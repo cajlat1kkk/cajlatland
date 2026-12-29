@@ -96,7 +96,7 @@ SettingsSection {
                 implicitHeight: rows.implicitHeight + 20
                 radius: Theme.radiusMedium
                 color: Theme.panelField
-                border.color: Theme.islandBorder
+                border.color: Theme.cardBorder
                 border.width: 1
 
                 ColumnLayout {
@@ -159,7 +159,7 @@ SettingsSection {
                                     Layout.preferredHeight: 9
                                     radius: 3
                                     color: Theme.panelHover
-                                    border.color: Theme.islandBorder
+                                    border.color: Theme.cardBorder
                                     border.width: 1
                                 }
 
@@ -221,11 +221,12 @@ SettingsSection {
                 reading: Tr.t(mode.modelData.hint)
 
                 Rectangle {
-                    implicitWidth: 34
+                    implicitWidth: 40
                     implicitHeight: 28
-                    radius: Theme.radiusSmall
-                    color: Theme.panelField
-                    border.color: sigil.activeFocus ? Theme.accent : Theme.islandBorder
+                    radius: Theme.radiusPill
+                    color: mode.fixed ? Theme.accentWash : Theme.controlBg
+                    border.color: sigil.activeFocus ? Theme.accent
+                        : (mode.fixed ? Theme.accentBorder : Theme.cardBorder)
                     border.width: 1
 
                     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -235,7 +236,7 @@ SettingsSection {
                         visible: mode.fixed
                         text: "abc"
                         font.family: Theme.fontMono
-                        font.pixelSize: 8
+                        font.pixelSize: 10
                         font.weight: Font.DemiBold
                         color: Theme.accent
                     }

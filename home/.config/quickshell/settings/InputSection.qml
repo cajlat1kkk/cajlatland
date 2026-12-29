@@ -9,7 +9,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as Controls
 
 import "../theme"
 import "../services"
@@ -177,7 +176,7 @@ SettingsSection {
                             radius: height / 2
                             color: chipMouse.containsMouse
                                 ? Theme.panelHover : Theme.panelField
-                            border.color: colourChip.taken ? Theme.accent : Theme.islandBorder
+                            border.color: colourChip.taken ? Theme.accent : Theme.cardBorder
                             border.width: 1
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -322,58 +321,9 @@ SettingsSection {
                         required property var modelData
                         readonly property string key: gestureGroup.modelData + "_" + modelData.id
                         label: modelData.label
-                        Controls.ComboBox {
-                            id: gestureChoice
-                            background: Rectangle {
-                                color: gestureChoice.hovered ? Theme.controlHover : Theme.controlBg
-                                radius: Theme.radiusSmall
-                                border.width: 1
-                                border.color: gestureChoice.activeFocus ? Theme.accent : Theme.cardBorder
-                            }
-                            indicator: Text {
-                                anchors.right: parent.right
-                                anchors.rightMargin: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "󰅀"
-                                font.family: Theme.fontMono
-                                font.pixelSize: 12
-                                color: Theme.panelMuted
-                            }
-                            contentItem: Text {
-                                text: gestureChoice.displayText
-                                color: Theme.panelText
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
-                                verticalAlignment: Text.AlignVCenter
-                                leftPadding: 10
-                                rightPadding: 26
-                                elide: Text.ElideRight
-                            }
-                            popup: Controls.Popup {
-                                y: gestureChoice.height + 4
-                                width: gestureChoice.width
-                                padding: 6
-                                background: Rectangle { color: Theme.cardBg; radius: 12; border.color: Theme.cardBorder; border.width: 1 }
-                                contentItem: ListView {
-                                    implicitHeight: contentHeight
-                                    model: gestureChoice.popup.visible ? gestureChoice.delegateModel : null
-                                    clip: true
-                                }
-                            }
-                            delegate: Controls.ItemDelegate {
-                                required property int index
-                                required property var modelData
-                                width: gestureChoice.width - 12
-                                height: 38
-                                text: modelData.label
-                                contentItem: Text { text: modelData.label; color: Theme.panelText; font.family: Theme.fontFamily; font.pixelSize: 13; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
-                                background: Rectangle { radius: 8; color: parent.hovered || gestureChoice.currentIndex === parent.index ? Qt.alpha(Theme.accent, 0.22) : "transparent" }
-                            }
-                            implicitWidth: 220
-                            implicitHeight: 38
-                            textRole: "label"
-                            valueRole: "id"
-                            model: [
+                        SelectField {
+                            minWidth: 220
+                            options: [
                                 {id:"default",label:Tr.t("Default")},
                                 {id:"none",label:Tr.t("No action")},
                                 {id:"volumeUp",label:Tr.t("Volume up")},
@@ -381,10 +331,10 @@ SettingsSection {
                                 {id:"play",label:Tr.t("Play or pause")},
                                 {id:"next",label:Tr.t("Next track")}
                             ]
-                            currentIndex: model.findIndex(option => option.id === (SettingsService.touchpadGestures[gestureRow.key] || "default"))
-                            onActivated: {
+                            current: SettingsService.touchpadGestures[gestureRow.key] || "default"
+                            onSelected: id => {
                                 const next = Object.assign({}, SettingsService.touchpadGestures)
-                                next[gestureRow.key] = currentValue
+                                next[gestureRow.key] = id
                                 SettingsService.set("touchpadGestures", next)
                             }
                         }

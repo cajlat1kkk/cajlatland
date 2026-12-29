@@ -2,22 +2,22 @@
 
 // Only visual settings belong here. Keep the user's widgets, launchers and shortcuts.
 const collection = [
-    ["Midnight", "japanese-castle-full-moon", "tokyo_night", "glass", "adaptive", 22, "stacked", 100],
-    ["Sakura", "pagoda-fuji-blossom", "rose_pine", "liquid", "light", 26, "inline", 105],
-    ["Ocean", "capri-faraglioni", "nord", "liquid", "adaptive", 24, "inline", 95],
-    ["Forest", "emerald-cliffs", "adaptive", "glass", "graphite", 18, "stacked", 90],
-    ["Bourbon", "orange-tree-coast", "gruvbox_dark", "glass", "adaptive", 16, "flip", 85],
-    ["Monochrome", "marble-statue-back", "adaptive", "classic", "oled", 10, "inline", 70],
-    ["Frost", "tiger-snow", "catppuccin_latte", "liquid", "light", 24, "stacked", 95],
-    ["Nebula", "heather-pond-moon", "catppuccin_mocha", "liquid", "adaptive", 28, "flip", 110],
-    ["Carbon", "red-lamborghini-urus-rain", "crimson", "classic", "graphite", 12, "flip", 75],
-    ["Sunset", "jason-lucia-sunset", "adaptive", "glass", "adaptive", 20, "inline", 100]
+    ["Graphite", "japanese-castle-full-moon", "graphite_studio", "classic", "graphite", 14, "stacked", 100],
+    ["Stone", "marble-statue-back", "graphite_light", "classic", "light", 14, "inline", 95],
+    ["Sakura", "pagoda-fuji-blossom", "rose_pine", "glass", "graphite", 14, "inline", 95],
+    ["Ocean", "capri-faraglioni", "nord", "glass", "graphite", 14, "inline", 90],
+    ["Forest", "emerald-cliffs", "adaptive", "classic", "graphite", 12, "stacked", 90],
+    ["Bourbon", "orange-tree-coast", "gruvbox_dark", "glass", "graphite", 14, "flip", 85],
+    ["Steel", "warrior-blue-mist", "tokyo_night", "classic", "graphite", 12, "inline", 85],
+    ["Slate", "heather-pond-moon", "catppuccin_mocha", "glass", "graphite", 16, "flip", 95],
+    ["Carbon", "red-lamborghini-urus-rain", "crimson", "classic", "oled", 12, "flip", 75],
+    ["Sunset", "jason-lucia-sunset", "cyberpunk", "glass", "graphite", 14, "inline", 100]
 ].map(([name, image, palette, style, panelFinish, cornerSize, lockClock, motionScale]) => ({
     name, file: image + ".jpeg", palette,
     settings: {
         surfaceStyle: style, desktopGround: style, dockGround: style,
         panelFinish, cornerSize, lockClock, motionScale,
-        accentSaturation: name === "Monochrome" ? 0 : 100,
+        accentSaturation: 100,
         dockShadow: style !== "classic", widgetShadow: style === "glass",
         barShadow: style === "liquid", wallpaperTransition: "fade"
     }

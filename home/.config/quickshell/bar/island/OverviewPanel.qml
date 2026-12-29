@@ -396,7 +396,7 @@ ColumnLayout {
                                     // rescale the thumbnail by a pixel.
                                     border.width: 2
                                     border.color: windowHover.containsMouse
-                                        ? Theme.blue : Theme.borderIn(QsWindow.window)
+                                        ? Theme.accent : Theme.borderIn(QsWindow.window)
 
                                     Behavior on border.color {
                                         ColorAnimation { duration: Theme.durationFast }
@@ -728,7 +728,7 @@ ColumnLayout {
             visible: ghost.client !== null && ghost.dragging
             radius: Theme.radiusSmall
             color: Theme.island
-            border.color: Theme.blue
+            border.color: Theme.accent
             border.width: 2
             opacity: 0.92
             z: 100

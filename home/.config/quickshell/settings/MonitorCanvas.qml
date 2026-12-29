@@ -139,7 +139,7 @@ Item {
         anchors.fill: parent
         radius: Theme.radiusSmall
         color: Theme.panelField
-        border.color: Theme.islandBorder
+        border.color: Theme.cardBorder
         border.width: 1
     }
 
@@ -170,7 +170,7 @@ Item {
 
                 radius: Theme.radiusSmall
                 color: plate.chosen ? Theme.accent : Theme.panelHover
-                border.color: plate.chosen ? Theme.accent : Theme.islandBorder
+                border.color: plate.chosen ? Theme.accent : Theme.cardBorder
                 border.width: 1
                 z: drag.active ? 2 : (plate.chosen ? 1 : 0)
 

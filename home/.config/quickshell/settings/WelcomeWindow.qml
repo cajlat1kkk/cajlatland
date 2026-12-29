@@ -33,7 +33,7 @@ FloatingWindow {
     title: Tr.t("Welcome to Cajlatland")
     implicitWidth: 900
     implicitHeight: 600
-    color: Theme.windowBg
+    color: "transparent"
     visible: root.shown
 
     onVisibleChanged: {
@@ -54,6 +54,16 @@ FloatingWindow {
             if (SettingsService.welcomeOpen)
                 root.open()
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha(Theme.bgDeep, Theme.settingsAlpha) }
+            GradientStop { position: 1.0; color: Qt.alpha(Theme.bgElevated, Theme.settingsAlpha) }
+        }
+        border.color: Theme.borderSubtle
+        border.width: 1
     }
 
     ColumnLayout {

@@ -1,35 +1,31 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G   F I E L D                                              │
-// │   a preference that is a piece of text                                   │
+// │   Graphite Studio text input row                                         │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
+import Quickshell
 
 import "../theme"
 
-// A setting row whose control is a text field, as wide as a slider's track
-// and figure so the two line up. The placeholder is what applies while the
-// field is empty.
 Item {
     id: root
 
     property string label: ""
     property string reading: ""
     property bool alarm: false
-
     property string placeholder: ""
     property string value: ""
 
     signal edited(string value)
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(64, body.implicitHeight + 24)
+    implicitHeight: Math.max(Theme.listRowHeight + 10, body.implicitHeight + 20)
 
     SettingDivider {}
 
@@ -50,12 +46,12 @@ Item {
         }
 
         Rectangle {
-            Layout.preferredWidth: 300
-            Layout.preferredHeight: 34
+            Layout.preferredWidth: 288
+            Layout.preferredHeight: 36
             Layout.alignment: Qt.AlignVCenter
             radius: Theme.radiusSmall
-            color: Theme.controlBg
-            border.color: input.activeFocus ? Theme.accent : Theme.cardBorder
+            color: Theme.themedIn(QsWindow.window) ? Theme.surfaceNested : Theme.surfaceIn(QsWindow.window)
+            border.color: input.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
             border.width: 1
 
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -64,8 +60,8 @@ Item {
                 id: input
 
                 anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.value
                 font.family: Theme.fontFamily
@@ -86,7 +82,7 @@ Item {
                     text: root.placeholder
                     elide: Text.ElideRight
                     font: input.font
-                    color: Theme.mutedIn(QsWindow.window)
+                    color: Theme.dimIn(QsWindow.window)
                 }
             }
         }

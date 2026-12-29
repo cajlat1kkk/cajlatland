@@ -8,6 +8,7 @@
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 
@@ -101,10 +102,17 @@ Item {
 
         width: root.cardWidth
         height: column.implicitHeight + 2 * root.pad
-        radius: Theme.radiusLarge
-        color: Theme.island
-        border.color: Theme.borderIn(QsWindow.window)
+        radius: Theme.radiusMedium
+        color: Theme.surfaceCard
+        border.color: Theme.cardBorder
         border.width: 1
+        layer.enabled: Theme.shadowOpacity > 0
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: Theme.popoverShadow
+            shadowBlur: 0.65
+            shadowVerticalOffset: 8
+        }
 
         Behavior on x { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
         Behavior on y { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
@@ -147,6 +155,7 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: Tr.t("Remove")
+                    destructive: true
                     implicitHeight: 26
                     onClicked: DesktopService.remove(root.key)
                 }
@@ -163,9 +172,11 @@ Item {
                 visible: !root.deck && !root.strip
                 text: Tr.t("Shape")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Row {
@@ -221,9 +232,11 @@ Item {
                 visible: root.onNote || root.onSpectrum
                 text: Tr.t("Where")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Row {
@@ -508,9 +521,11 @@ Item {
                 visible: root.deck
                 text: Tr.t("Along the edge")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Row {
@@ -585,9 +600,11 @@ Item {
                 visible: root.deck
                 text: Tr.t("Which notes")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Column {
@@ -694,9 +711,11 @@ Item {
                 visible: root.onNote && !root.deck
                 text: Tr.t("Which note")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Flow {
@@ -778,9 +797,11 @@ Item {
                 visible: root.onPhoto
                 text: Tr.t("Picture")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Row {
@@ -839,18 +860,20 @@ Item {
                 visible: root.captioned
                 text: Tr.t("Caption")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Rectangle {
                 visible: root.captioned
                 width: parent.width
                 height: 34
-                radius: Theme.radiusSmall
-                color: Theme.surfaceIn(QsWindow.window)
-                border.color: caption.activeFocus ? Theme.accent : Theme.borderIn(QsWindow.window)
+                radius: Theme.radiusPill
+                color: Theme.controlBg
+                border.color: caption.activeFocus ? Theme.accent : Theme.cardBorder
                 border.width: 1
 
                 Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
@@ -859,8 +882,8 @@ Item {
                     id: caption
 
                     anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
                     verticalAlignment: TextInput.AlignVCenter
                     text: root.row && typeof root.row.caption === "string" ? root.row.caption : ""
                     maximumLength: 40
@@ -898,9 +921,11 @@ Item {
                 visible: root.moduleId !== "notes" && root.moduleId !== "lyrics" && !root.onSpectrum
                 text: Tr.t("Face")
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabel
+                font.pixelSize: Theme.fontSizeCaps
                 font.weight: Font.DemiBold
-                color: Theme.deskMuted
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: Theme.letterSpacingCaps
+                color: Theme.panelDim
             }
 
             Row {
@@ -1010,9 +1035,11 @@ Item {
 
     component Heading: Text {
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeLabel
+        font.pixelSize: Theme.fontSizeCaps
         font.weight: Font.DemiBold
-        color: Theme.deskMuted
+        font.capitalization: Font.AllUppercase
+        font.letterSpacing: Theme.letterSpacingCaps
+        color: Theme.panelDim
     }
 
     // This strip with one thing changed, as a tile.

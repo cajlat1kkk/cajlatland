@@ -150,110 +150,156 @@ ColumnLayout {
     }
 
     // ── FIELD ───────────────────────────────────────────────────────────────
-    //
-    // Text on the panel's own black with a rule underneath, not a bordered
-    // box: the field always has focus, so a focus ring would never turn off.
-    RowLayout {
+    Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: LauncherService.fieldHeight
-        spacing: LauncherService.gap
+        Layout.preferredHeight: 44
+        radius: Theme.radiusPill
+        color: Theme.surfaceCard
+        border.color: searchField.activeFocus ? Theme.accent : Theme.borderSubtle
+        border.width: 1
 
-        // The current mode's glyph rather than a magnifier.
-        Text {
-            text: root.mode.icon
-            font.family: Theme.fontMono
-            font.pixelSize: 17
-            color: Theme.accent
+        Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
-            Behavior on text { enabled: false }
-        }
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            spacing: 10
 
-        TextInput {
-            id: searchField
+            // Mode pill badge
+            Rectangle {
+                Layout.preferredHeight: 26
+                Layout.preferredWidth: modeBadgeRow.implicitWidth + 16
+                radius: Theme.radiusPill
+                color: Theme.accentWash
+                border.color: Theme.accentBorder
+                border.width: 1
 
-            Layout.fillWidth: true
-            text: LauncherService.query
-            font.family: Theme.fontFamily
-            font.pixelSize: 16
-            color: Theme.text
-            clip: true
-            selectByMouse: true
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.accentText
-
-            onTextEdited: LauncherService.query = text
-            Keys.onReturnPressed: event => root.confirm(root.results[root.view.currentIndex], event.modifiers)
-            Keys.onEnterPressed: event => root.confirm(root.results[root.view.currentIndex], event.modifiers)
-            Keys.onUpPressed: root.move(root.grid ? -LauncherService.emojiColumns : -1)
-            Keys.onDownPressed: root.move(root.grid ? LauncherService.emojiColumns : 1)
-            // In the grid the arrows move along a line; the field is a search
-            // term, rarely edited in the middle.
-            Keys.onLeftPressed: event => {
-                event.accepted = root.grid
-                if (root.grid)
-                    root.move(-1)
-            }
-            Keys.onRightPressed: event => {
-                event.accepted = root.grid
-                if (root.grid)
-                    root.move(1)
-            }
-            // Tab steps through the emoji groups; elsewhere it does nothing.
-            Keys.onTabPressed: {
-                if (root.mode.id === "emoji")
-                    EmojiService.stepGroup(1)
-            }
-            Keys.onBacktabPressed: {
-                if (root.mode.id === "emoji")
-                    EmojiService.stepGroup(-1)
-            }
-            // Shift+Delete: plain Delete edits the text, and this cannot be
-            // undone.
-            Keys.onDeletePressed: event => {
-                if (event.modifiers & Qt.ShiftModifier) {
-                    root.forgetSelected()
-                    event.accepted = true
-                } else {
-                    event.accepted = false
-                }
-            }
-            // Escape is handled by the island for every panel.
-
-            // The query can be set from outside (a key that opens the launcher
-            // in a mode). Typing breaks the `text` binding, so it is resynced
-            // here, or the field would show a stale query.
-            Connections {
-                target: LauncherService
-
-                function onQueryChanged(): void {
-                    if (searchField.text !== LauncherService.query)
-                        searchField.text = LauncherService.query
+                Row {
+                    id: modeBadgeRow
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.mode.icon
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                        color: Theme.accent
+                        Behavior on text { enabled: false }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.mode.prefix !== ""
+                        text: root.mode.label
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeCaps
+                        font.weight: Font.DemiBold
+                        color: Theme.accent
+                    }
                 }
             }
 
-            // Only while the field is empty; it would draw over a typed sigil.
+            TextInput {
+                id: searchField
+
+                Layout.fillWidth: true
+                text: LauncherService.query
+                font.family: Theme.fontFamily
+                font.pixelSize: 15
+                color: Theme.textPrimary
+                clip: true
+                selectByMouse: true
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentText
+
+                onTextEdited: LauncherService.query = text
+                Keys.onReturnPressed: event => root.confirm(root.results[root.view.currentIndex], event.modifiers)
+                Keys.onEnterPressed: event => root.confirm(root.results[root.view.currentIndex], event.modifiers)
+                Keys.onUpPressed: root.move(root.grid ? -LauncherService.emojiColumns : -1)
+                Keys.onDownPressed: root.move(root.grid ? LauncherService.emojiColumns : 1)
+                Keys.onLeftPressed: event => {
+                    event.accepted = root.grid
+                    if (root.grid)
+                        root.move(-1)
+                }
+                Keys.onRightPressed: event => {
+                    event.accepted = root.grid
+                    if (root.grid)
+                        root.move(1)
+                }
+                Keys.onTabPressed: {
+                    if (root.mode.id === "emoji")
+                        EmojiService.stepGroup(1)
+                }
+                Keys.onBacktabPressed: {
+                    if (root.mode.id === "emoji")
+                        EmojiService.stepGroup(-1)
+                }
+                Keys.onDeletePressed: event => {
+                    if (event.modifiers & Qt.ShiftModifier) {
+                        root.forgetSelected()
+                        event.accepted = true
+                    } else {
+                        event.accepted = false
+                    }
+                }
+
+                Connections {
+                    target: LauncherService
+
+                    function onQueryChanged(): void {
+                        if (searchField.text !== LauncherService.query)
+                            searchField.text = LauncherService.query
+                    }
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Tr.t("Search…")
+                    visible: searchField.text === ""
+                    color: Theme.textDim
+                    font: searchField.font
+                }
+            }
+
             Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Tr.t("Search…")
-                visible: searchField.text === ""
-                color: Theme.barMuted
-                font: searchField.font
+                visible: root.mode.id === "emoji"
+                text: EmojiService.toneMarks[EmojiService.tone]
+                font.family: Theme.fontFamily
+                font.pixelSize: 18
+
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: EmojiService.stepTone()
+                }
             }
-        }
 
-        // The skin tone every emoji that takes one is shown and copied in.
-        // Its mark is the tone itself, on a raised hand; a click steps it.
-        Text {
-            visible: root.mode.id === "emoji"
-            text: EmojiService.toneMarks[EmojiService.tone]
-            font.family: Theme.fontFamily
-            font.pixelSize: 18
+            Rectangle {
+                visible: LauncherService.query !== ""
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                radius: Theme.radiusPill
+                color: clearQueryMouse.containsMouse ? Theme.hoverWash : "transparent"
 
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -6
-                cursorShape: Qt.PointingHandCursor
-                onClicked: EmojiService.stepTone()
+                LucideIcon {
+                    anchors.centerIn: parent
+                    name: "x"
+                    size: 14
+                    color: Theme.textSecondary
+                }
+
+                MouseArea {
+                    id: clearQueryMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        LauncherService.query = ""
+                        searchField.forceActiveFocus()
+                    }
+                }
             }
         }
     }
@@ -414,14 +460,13 @@ ColumnLayout {
                 required property var modelData
                 required property int index
 
-                // Pointer and keyboard share one selection, so Enter always runs
-                // what is lit.
                 readonly property bool selected: ListView.view.currentIndex === row.index
 
                 width: ListView.view.width
-                height: LauncherService.rowHeight
+                height: Theme.listRowHeight
                 radius: Theme.radiusSmall
-                color: row.selected ? Theme.selectionFill : "transparent"
+                color: row.selected ? Theme.accent
+                    : (rowMouse.containsMouse ? Theme.hoverWash : "transparent")
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -431,26 +476,17 @@ ColumnLayout {
                     anchors.rightMargin: 12
                     spacing: 12
 
-                    // Applications get their themed icon; other kinds get a glyph
-                    // in a tinted disc.
                     Item {
                         id: badge
 
-                        // Named rather than reached through `parent`, which inside
-                        // this binding is the row.
                         readonly property bool isApp: row.modelData.kind === "app"
                         readonly property string iconSource: badge.isApp && row.modelData.icon
                             ? Theme.appIcon(row.modelData.icon) : ""
-
-                        // Copied images show a thumbnail: two screenshots often
-                        // share a name and a size.
                         readonly property string picture: row.modelData.picture ?? ""
-
-                        // An emoji is its own mark, drawn in colour.
                         readonly property string glyph: row.modelData.glyph ?? ""
 
-                        Layout.preferredWidth: 26
-                        Layout.preferredHeight: 26
+                        Layout.preferredWidth: Theme.avatarListSize
+                        Layout.preferredHeight: Theme.avatarListSize
                         Layout.alignment: Qt.AlignVCenter
 
                         Image {
@@ -458,18 +494,16 @@ ColumnLayout {
                             anchors.fill: parent
                             source: badge.iconSource
                             visible: badge.iconSource !== "" && status === Image.Ready
-                            sourceSize.width: 52
-                            sourceSize.height: 52
+                            sourceSize.width: 60
+                            sourceSize.height: 60
                             asynchronous: true
                         }
 
-                        // ClippingRectangle rather than `clip`, which is
-                        // rectangular and would square off the corners.
                         ClippingRectangle {
                             anchors.fill: parent
                             visible: badge.picture !== "" && thumbnail.status === Image.Ready
                             radius: width * Theme.pictureCorner
-                            color: Theme.surfaceHoverIn(QsWindow.window)
+                            color: Theme.surfaceNested
 
                             Image {
                                 id: thumbnail
@@ -478,8 +512,8 @@ ColumnLayout {
                                 source: badge.picture
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
-                                sourceSize.width: 52
-                                sourceSize.height: 52
+                                sourceSize.width: 60
+                                sourceSize.height: 60
                             }
                         }
 
@@ -494,15 +528,16 @@ ColumnLayout {
                         Rectangle {
                             anchors.fill: parent
                             visible: !appIcon.visible && badge.picture === "" && badge.glyph === ""
-                            radius: width / 2
-                            color: Theme.surfaceHoverIn(QsWindow.window)
+                            radius: Theme.radiusPill
+                            color: row.selected ? Qt.alpha(Theme.accentText, 0.14)
+                                : Theme.avatarColor(row.modelData.name ?? row.modelData.kind)
 
                             Text {
                                 anchors.centerIn: parent
                                 text: badge.isApp ? "󰀻" : row.modelData.icon
                                 font.family: Theme.fontMono
                                 font.pixelSize: 14
-                                color: root.kindColour(row.modelData.kind)
+                                color: row.selected ? Theme.accentText : Theme.textPrimary
                             }
                         }
                     }
@@ -519,9 +554,9 @@ ColumnLayout {
                             font.family: row.modelData.kind === "calculation"
                                 ? Theme.fontMono : Theme.fontFamily
                             font.pixelSize: Theme.fontSizeRegular
-                            font.weight: row.modelData.kind === "calculation"
+                            font.weight: row.selected || row.modelData.kind === "calculation"
                                 ? Font.DemiBold : Font.Normal
-                            color: Theme.text
+                            color: row.selected ? Theme.accentText : Theme.textPrimary
                         }
 
                         Text {
@@ -532,11 +567,10 @@ ColumnLayout {
                             elide: Text.ElideRight
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabel
-                            color: Theme.text
+                            color: row.selected ? Qt.alpha(Theme.accentText, 0.78) : Theme.textSecondary
                         }
                     }
 
-                    // Pin and remove actions on clipboard rows.
                     Row {
                         Layout.alignment: Qt.AlignVCenter
                         visible: row.modelData.kind === "clip"
@@ -547,7 +581,8 @@ ColumnLayout {
                             text: "󰐃"
                             font.family: Theme.fontMono
                             font.pixelSize: 13
-                            color: row.modelData.pinned ? Theme.accent : (pinMouse.containsMouse ? Theme.text : Theme.barMuted)
+                            color: row.selected ? Theme.accentText
+                                : (row.modelData.pinned ? Theme.accent : Theme.barMuted)
 
                             MouseArea {
                                 id: pinMouse
@@ -564,7 +599,7 @@ ColumnLayout {
                             text: "󰅖"
                             font.family: Theme.fontMono
                             font.pixelSize: 13
-                            color: forgetMouse.containsMouse ? Theme.red : Theme.barMuted
+                            color: forgetMouse.containsMouse ? Theme.red : Theme.accentText
 
                             MouseArea {
                                 id: forgetMouse
@@ -577,8 +612,6 @@ ColumnLayout {
                         }
                     }
 
-                    // Marks apps kept on the dock, which is why they rank near the
-                    // top of an empty query.
                     Text {
                         Layout.alignment: Qt.AlignVCenter
                         visible: row.modelData.kind === "app"
@@ -586,21 +619,17 @@ ColumnLayout {
                         text: "󱂩"
                         font.family: Theme.fontMono
                         font.pixelSize: 12
-                        color: Theme.barMuted
+                        color: row.selected ? Theme.accentText : Theme.textDim
                     }
 
-                    // A mode row shows its sigil as a keycap, so it also teaches
-                    // the shortcut. The box gives every character the same size
-                    // and centre; bare, `'` is a thin stroke at the top of its
-                    // line.
                     Rectangle {
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: 22
-                        Layout.preferredHeight: 20
+                        Layout.preferredWidth: 24
+                        Layout.preferredHeight: 22
                         visible: (row.modelData.sigil ?? "") !== ""
-                        radius: Theme.radiusSmall - 2
-                        color: Theme.island
-                        border.color: Theme.borderIn(QsWindow.window)
+                        radius: Theme.radiusPill
+                        color: row.selected ? Qt.alpha(Theme.accentText, 0.14) : Theme.surfaceNested
+                        border.color: row.selected ? Qt.alpha(Theme.accentText, 0.25) : Theme.borderSubtle
                         border.width: 1
 
                         Text {
@@ -609,7 +638,7 @@ ColumnLayout {
                             font.family: Theme.fontMono
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: Font.DemiBold
-                            color: Theme.accent
+                            color: row.selected ? Theme.accentText : Theme.accent
                         }
                     }
                 }
@@ -619,8 +648,6 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    // On movement, not hover: a row appearing under a resting
-                    // pointer would otherwise steal the selection on open.
                     onPositionChanged: row.ListView.view.currentIndex = row.index
                     onClicked: mouse => root.confirm(row.modelData, mouse.modifiers)
                 }

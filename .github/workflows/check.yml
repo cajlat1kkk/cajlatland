@@ -31,14 +31,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install Lua and zsh
-        run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh
+      - name: Install Lua, zsh and Hunspell dictionaries
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh hunspell-ru hunspell-en-us hunspell-fr hunspell-de-de hunspell-es
 
       - name: Verify Python, Lua, zsh, bash, JSON, TOML, XML and unit tests
         run: ./setup check
 
       - name: Verify Cajlatland Switcher engine tests
         run: cargo test --locked --manifest-path home/.local/share/cajlatland-switcher/Cargo.toml
+
+      - name: Verify Cajlatland Core engine tests
+        run: cargo test --locked --manifest-path home/.local/share/cajlatland-core/Cargo.toml
 
       - name: Resolve release version
         if: inputs.release

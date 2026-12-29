@@ -12,7 +12,7 @@ SettingBlock {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: 10
 
         Repeater {
             model: [
@@ -27,7 +27,7 @@ SettingBlock {
                 readonly property string style: modelData.key
                 readonly property bool solid: style === "classic"
                 caption: (selected ? "✓  " : "") + modelData.name
-                stageHeight: Math.max(90, Math.min(148, width * 0.62))
+                stageHeight: Math.max(92, Math.min(148, width * 0.62))
                 selected: root.layers.every(key => (SettingsService[key] || SettingsService.surfaceStyle) === style)
                 onPicked: {
                     for (const key of root.layers)
@@ -36,16 +36,15 @@ SettingBlock {
 
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 5
+                    anchors.margins: 6
                     radius: Theme.radiusSmall
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.accent }
-                        GradientStop { position: 1; color: Theme.windowBg }
+                        GradientStop { position: 0; color: Theme.bgElevated }
+                        GradientStop { position: 1; color: Theme.bgDeep }
                     }
                     Image {
                         anchors.fill: parent
                         source: root.visible && root.wallpaper ? DesktopService.urlOf(root.wallpaper) : ""
-                        // Downsample the poster for a soft backdrop on software renderers too.
                         smooth: true
                         asynchronous: true
                         sourceSize.width: root.files && !tile.solid ? (tile.style === "liquid" ? 28 : 48) : 512
@@ -61,10 +60,11 @@ SettingBlock {
                         y: -4
                         radius: 7
                         color: Theme.groundOf(tile.style)
+                        border.color: Theme.rimOf(tile.style)
                         Text {
                             anchors.centerIn: parent
                             text: "10:28"
-                            color: "white"
+                            color: Theme.text
                             font.pixelSize: 9
                             font.family: Theme.fontFamily
                         }
@@ -78,12 +78,9 @@ SettingBlock {
                         width: parent.width * (root.files ? 0.82 : 0.68)
                         height: root.files ? parent.height * 0.74 : 26
                         radius: Math.min(Theme.desktopRadius / 2, height / 2)
-                        readonly property bool light: ThemeService.activeId === "catppuccin_latte"
-                        readonly property color fileColor: tile.solid ? (light ? "#eff1f5" : "#000000")
-                            : tile.style === "glass" ? (light ? "#e6e9ef" : "#202732")
-                            : (light ? "#f2f4f8" : "#0f1217")
-                        color: !root.files ? Theme.groundOf(tile.style) : Qt.alpha(fileColor,
-                            tile.solid ? 1 : SettingsService.fileManagerOpacity / 100)
+                        color: !root.files ? Theme.groundOf(tile.style)
+                            : Qt.alpha(tile.solid ? Theme.bgDeep : Theme.surfaceCard,
+                                tile.solid ? 1 : SettingsService.fileManagerOpacity / 100)
                         border.color: Theme.rimOf(tile.style)
                         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -92,8 +89,7 @@ SettingBlock {
                             width: parent.width * 0.30
                             height: parent.height
                             radius: parent.radius
-                            color: panel.light ? (tile.solid ? "#b8dce0e8" : "#7ad7dce6")
-                                : (tile.solid ? "#8c262a30" : "#520a0d12")
+                            color: Qt.alpha(Theme.sidebarBg, tile.solid ? 0.92 : 0.68)
                         }
                         Column {
                             visible: root.files
@@ -107,7 +103,7 @@ SettingBlock {
                                     width: panel.width * 0.18
                                     height: 3
                                     radius: 1.5
-                                    color: index === 1 ? Theme.accent : (panel.light ? "#80000000" : "#80ffffff")
+                                    color: index === 1 ? Theme.accent : Qt.alpha(Theme.textPrimary, 0.36)
                                 }
                             }
                         }

@@ -21,7 +21,8 @@ QtObject {
 
     readonly property string script: Quickshell.shellPath("scripts/theme_manager.py")
 
-    property string activeId: "adaptive"
+    property string activeId: "graphite_studio"
+    property string previewId: ""
     property var dynamicColors: null
 
     // The adaptive entry has no static colours: they come from the wallpaper.
@@ -34,7 +35,7 @@ QtObject {
     })
 
     // Built from Palettes so a palette is described exactly once.
-    readonly property var availableThemes: [root.adaptiveTheme].concat(Palettes.list)
+    readonly property var availableThemes: Palettes.list.concat([root.adaptiveTheme])
 
     // The wallpaper colours once extracted, the current theme until then.
     readonly property var adaptiveSwatches: root.dynamicColors
@@ -276,27 +277,44 @@ QtObject {
     }
 
     function colorsFor(id: string, wallpaper: var): var {
-        if (id === "adaptive")
-            return wallpaper
-        const base = Palettes.byId(id)?.colors
-        if (!base || !wallpaper?.accent)
-            return base ?? null
-        // Preserve the chosen surfaces and semantic colours. Selections follow
-        // the wallpaper in the shell and in every enabled application target.
-        return Object.assign({}, base, {
-            accent: wallpaper.accent,
-            accentHover: wallpaper.accentHover,
-            accentText: wallpaper.accentText
-        })
+        if (id === "adaptive") {
+            if (!wallpaper)
+                return Palettes.byId("graphite_studio")?.colors ?? null
+            return Object.assign({}, Palettes.byId("graphite_studio").colors, {
+                accent: wallpaper.accent,
+                accentHover: wallpaper.accentHover,
+                accentText: wallpaper.accentText
+            })
+        }
+        return Palettes.byId(id)?.colors ?? Palettes.byId("graphite_studio")?.colors ?? null
     }
 
     function applyCurrent(): void {
-        const colors = root.currentColors()
+        const effectiveId = root.previewId !== "" ? root.previewId : root.activeId
+        const colors = root.colorsFor(effectiveId, root.dynamicColors)
         if (!colors)
             return
-        const name = root.activeId === "adaptive" ? root.adaptiveTheme.name : Palettes.byId(root.activeId).name
+        const name = effectiveId === "adaptive"
+            ? root.adaptiveTheme.name
+            : (Palettes.byId(effectiveId)?.name ?? "Graphite Studio")
+        Theme.activeId = effectiveId
         Theme.apply(colors, name)
-        root.pushTerminal(colors)
+        if (root.previewId === "")
+            root.pushTerminal(colors)
+    }
+
+    function previewPalette(themeId: string): void {
+        if (themeId !== "adaptive" && !Palettes.byId(themeId))
+            return
+        root.previewId = themeId
+        root.applyCurrent()
+    }
+
+    function clearPreview(): void {
+        if (root.previewId === "")
+            return
+        root.previewId = ""
+        root.applyCurrent()
     }
 
     // A program switched back on in Settings is painted at once rather than
@@ -323,6 +341,15 @@ QtObject {
     }
 
     function reloadAdaptiveColors(): void {
+        if (CoreService.ready && WallpaperService.currentWallpaper !== "") {
+            CoreService.request({ cmd: "extract_palette", path: WallpaperService.currentWallpaper }, resp => {
+                if (resp.palette) {
+                    root.dynamicColors = resp.palette
+                    root.applyCurrent()
+                }
+            })
+            return
+        }
         if (root.extractProcess.running)
             root.extractAgain = true
         else
@@ -334,9 +361,10 @@ QtObject {
             console.warn("Unknown palette:", themeId)
             return
         }
+        root.previewId = ""
         root.activeId = themeId
         Theme.activeId = themeId
-        if (root.dynamicColors)
+        if (themeId !== "adaptive" || root.dynamicColors)
             root.applyCurrent()
         else if (!root.extractProcess.running)
             root.reloadAdaptiveColors()

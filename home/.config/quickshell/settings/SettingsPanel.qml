@@ -1,13 +1,14 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G S   P A N E L                                            │
-// │   sections on the left, one page at a time on the right                  │
+// │   Graphite Studio collapsible sidebar & virtualized navigation           │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 
@@ -15,25 +16,19 @@ import "../theme"
 import "../services"
 import "../components"
 
-// Sidebar and page. `SettingsWindow` owns the window; this owns the sections.
-//
-// Settings are filed by what they change, not by how they are applied, so the
-// window rounding is under Appearance rather than on a compositor page. The
-// sidebar is grouped into categories and a long section is split into parts
-// (`TabStrip`): two levels of navigation, no more.
-//
-// Where an option is a shape, the control is a live miniature built from the
-// real components (`PreviewTile`), so it follows the palette and cannot go
-// stale the way a screenshot would.
 Item {
     id: root
 
     signal closed()
     signal panelRequested(string panel)
 
-    readonly property int gap: 12
+    property bool collapsed: false
+    property var hoveredRailItem: null
+    property real hoveredRailY: 0
 
-    // ── THE GROUPS ──────────────────────────────────────────────────────────
+    readonly property int sidebarExpandedWidth: 276
+    readonly property int sidebarCollapsedWidth: 72
+    readonly property int sidebarWidth: root.collapsed ? root.sidebarCollapsedWidth : root.sidebarExpandedWidth
 
     readonly property var categories: [
         { id: "shell",   label: Tr.t("THE SHELL") },
@@ -41,9 +36,6 @@ Item {
         { id: "session", label: Tr.t("THE SESSION") }
     ]
 
-    // ── THE SECTIONS ────────────────────────────────────────────────────────
-    //
-    // One row per page. `keywords` are extra search terms beyond the label.
     readonly property var sections: [
         { id: "bar", category: "shell", icon: "󰧨", label: Tr.t("Bar"),
           blurb: Tr.t("How the top bar is drawn, what it carries and its workspaces."),
@@ -166,22 +158,15 @@ Item {
                  { id: "machine", label: Tr.t("This machine") }],
           keywords: "diagnostics doctor диагностика панель восстановление system about version update updates upgrade changelog commits cpu memory uptime reset defaults language french german spanish russian english profile profiles switch rename duplicate delete import export backup file json changed files edited deleted restore wallpapers .new config dotfiles keep mine système diagnostic mises à jour profils diagnose aktualisierungen systemdiagnose diagnósticos actualizaciones perfiles",
           page: systemPage },
+
         { id: "about", category: "session", icon: "󰋼", label: Tr.t("About us"),
           blurb: Tr.t("About the project and its author"), tabs: [],
           keywords: "author project profile github cajlat1kk cajlatland автор проект профиль à propos über uns acerca de", page: aboutPage }
     ]
 
-    // ── THE GUIDE ───────────────────────────────────────────────────────────
-    //
-    // Where the help button takes each page, or one part of it, on the
-    // documentation site. Keyed "section" or "section/part".
     readonly property string guide: "https://github.com/cajlat1kkk/cajlatland#readme"
 
-    // ── NAVIGATION ──────────────────────────────────────────────────────────
-    //
-    // A history rather than a single id, so a page that links to another can
-    // be left with the back button.
-    property var trail: [{ section: "system", tab: "machine" }]
+    property var trail: [{ section: "appearance", tab: "surfaces" }]
     property int cursor: 0
 
     readonly property string section: root.trail[root.cursor].section
@@ -195,7 +180,6 @@ Item {
         return entry && entry.tabs.length > 0 ? entry.tabs[0].id : ""
     }
 
-    // The part each section was last left on.
     property var visited: ({})
 
     function go(id: string, wanted: string): void {
@@ -236,7 +220,14 @@ Item {
         }
     }
 
+    property string rawFilter: ""
     property string filter: ""
+
+    Timer {
+        id: searchDebounce
+        interval: 60
+        onTriggered: root.filter = root.rawFilter
+    }
 
     function highlight(label: string): string {
         const term = root.filter.trim().toLowerCase()
@@ -254,8 +245,11 @@ Item {
     }
 
     function openMatch(): void {
-        const term = root.filter.trim().toLowerCase()
-        if (!term || !root.shown.length)
+        const term = root.rawFilter.trim().toLowerCase()
+        if (!term)
+            return
+        root.filter = root.rawFilter
+        if (!root.shown.length)
             return
         const entry = root.shown.find(e => e.label.toLowerCase() === term)
             ?? root.shown.find(e => e.tabs.some(t => root.tabMatches(t, term)))
@@ -263,6 +257,7 @@ Item {
         const part = entry.tabs.find(t => root.tabMatches(t, term))
         root.go(entry.id, part?.id ?? "")
         search.clear()
+        root.rawFilter = ""
         root.filter = ""
     }
 
@@ -270,7 +265,6 @@ Item {
         const term = root.filter.trim().toLowerCase()
         if (term === "")
             return true
-        // Labels are translated; keywords are English, so both languages match.
         return entry.label.toLowerCase().includes(term)
             || entry.keywords.includes(term)
             || entry.blurb.toLowerCase().includes(term)
@@ -279,21 +273,27 @@ Item {
 
     readonly property var shown: root.sections.filter(entry => root.matches(entry))
 
-    // Section selection only changes the visibility of the existing tab rows.
-    // Rebuilding the sidebar on navigation would reset its scroll position.
+    // Virtualized flat model for sidebar ListView
     readonly property var sidebar: {
         const rows = []
+        let firstGroup = true
         for (const group of root.categories) {
             const members = root.shown.filter(entry => entry.category === group.id)
             if (members.length === 0)
                 continue
-            rows.push({ heading: true, label: group.label, id: `head:${group.id}` })
+            rows.push({ heading: true, divider: !firstGroup, label: group.label, id: `head:${group.id}`, child: false })
+            firstGroup = false
             for (const entry of members) {
-                rows.push({heading: false, label: entry.label, icon: entry.icon,
-                           id: entry.id, tab: "", child: false})
-                for (const part of entry.tabs)
-                    rows.push({heading: false, label: part.label, icon: "",
-                               id: entry.id, tab: part.id, child: true})
+                rows.push({
+                    heading: false, divider: false, label: entry.label, icon: entry.icon,
+                    id: entry.id, tab: "", child: false,
+                    badge: entry.tabs.length > 0 ? String(entry.tabs.length) : ""
+                })
+                if (!root.collapsed && (entry.id === root.section || root.filter !== "")) {
+                    for (const part of entry.tabs)
+                        rows.push({ heading: false, divider: false, label: part.label, icon: "",
+                                    id: entry.id, tab: part.id, child: true, badge: "" })
+                }
             }
         }
         return rows
@@ -301,18 +301,20 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 0
         spacing: 0
 
-        // ── SIDEBAR ─────────────────────────────────────────────────────────
+        // ── COLLAPSIBLE GRAPHITE STUDIO SIDEBAR ─────────────────────────────
 
         Rectangle {
-            Layout.preferredWidth: 296
-            Layout.maximumWidth: 296
-            Layout.fillWidth: false
+            id: sidebarPane
+            Layout.preferredWidth: root.sidebarWidth
+            Layout.minimumWidth: root.sidebarWidth
+            Layout.maximumWidth: root.sidebarWidth
             Layout.fillHeight: true
-            radius: 0
             color: Qt.alpha(Theme.sidebarBg, Theme.settingsAlpha)
+            Behavior on Layout.preferredWidth { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
+            Behavior on Layout.minimumWidth { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
+            Behavior on Layout.maximumWidth { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
 
             Rectangle {
                 anchors.top: parent.top
@@ -324,121 +326,120 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 12
+                anchors.margins: root.collapsed ? 12 : 16
+                spacing: 14
 
+                // Brand header with copper-peach square & collapse chevron
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 40
-                    Layout.leftMargin: 4
                     spacing: 10
 
-                    Image {
-                        Layout.preferredWidth: 28
-                        Layout.preferredHeight: 28
-                        source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
-                        sourceClipRect: Qt.rect(240, 240, 560, 560)
-                        mipmap: true
+                    Rectangle {
+                        Layout.preferredWidth: 36
+                        Layout.preferredHeight: 36
+                        Layout.alignment: root.collapsed ? Qt.AlignHCenter : Qt.AlignVCenter
+                        radius: 10
+                        color: Theme.accent
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 22
+                            height: 22
+                            source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
+                            sourceClipRect: Qt.rect(240, 240, 560, 560)
+                            mipmap: true
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.collapsed
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.collapsed = false
+                        }
                     }
 
                     Text {
+                        visible: !root.collapsed
                         Layout.fillWidth: true
-                        text: Tr.t("Cajlatland Settings")
-                        horizontalAlignment: Text.AlignLeft
-                        verticalAlignment: Text.AlignVCenter
+                        text: "cajlatland"
                         elide: Text.ElideRight
                         color: Theme.panelText
                         font.family: Theme.fontFamily
-                        font.pixelSize: 18
+                        font.pixelSize: 16
                         font.weight: Font.DemiBold
                     }
-                }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 2
-                    Layout.bottomMargin: 4
-                    implicitHeight: accountRow.implicitHeight + 20
-                    radius: 12
-                    color: Theme.cardBg
-                    border.color: Theme.cardBorder
-                    border.width: 1
+                    Rectangle {
+                        visible: !root.collapsed
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        radius: 8
+                        color: collapseMouse.containsMouse ? Theme.controlHover : Theme.controlBg
+                        border.color: Theme.cardBorder
+                        border.width: 1
 
-                    RowLayout {
-                        id: accountRow
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 12
-
-                        Rectangle {
-                            width: 46
-                            height: 46
-                            radius: 23
-                            color: Theme.controlBg
-                            border.color: Qt.alpha(Theme.accent, 0.55)
-                            border.width: 1.5
-                            clip: true
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: 2
-                                source: AccountService.avatar
-                                fillMode: Image.PreserveAspectCrop
-                                visible: status === Image.Ready
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                visible: AccountService.avatar === ""
-                                text: (AccountService.name || "C").slice(0,1).toUpperCase()
-                                font.pixelSize: 20
-                                font.weight: Font.DemiBold
-                                color: Theme.panelText
-                            }
+                        LucideIcon {
+                            anchors.centerIn: parent
+                            name: "chevron-left"
+                            size: 16
+                            color: collapseMouse.containsMouse ? Theme.panelText : Theme.panelMuted
                         }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                Layout.fillWidth: true
-                                text: AccountService.name || Quickshell.env("USER")
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 15
-                                font.weight: Font.DemiBold
-                                color: Theme.panelText
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: Tr.t("Local account")
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                                color: Theme.panelMuted
-                                elide: Text.ElideRight
-                            }
+
+                        MouseArea {
+                            id: collapseMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.collapsed = true
                         }
                     }
                 }
 
+                // Search bar (collapses to icon button when rail is collapsed)
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 38
-                    radius: Theme.radiusSmall
-                    color: Theme.controlBg
-                    border.color: search.activeFocus ? Theme.accent : Theme.cardBorder
+                    Layout.preferredHeight: 36
+                    radius: Theme.radiusPill
+                    color: root.collapsed
+                        ? (searchIconMouse.containsMouse ? Theme.hoverWash : Theme.controlBg)
+                        : Theme.surfaceNested
+                    border.color: !root.collapsed && search.activeFocus ? Theme.accent : Theme.cardBorder
                     border.width: 1
 
                     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
-                    RowLayout {
+                    LucideIcon {
+                        visible: root.collapsed
+                        anchors.centerIn: parent
+                        name: "search"
+                        size: 17
+                        color: Theme.panelMuted
+                    }
+
+                    MouseArea {
+                        id: searchIconMouse
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 8
+                        visible: root.collapsed
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.collapsed = false
+                            search.forceActiveFocus()
+                        }
+                    }
+
+                    RowLayout {
+                        visible: !root.collapsed
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 10
                         spacing: 8
 
-                        Text {
-                            text: "󰍉"
-                            font.family: Theme.fontMono
-                            font.pixelSize: 13
-                            color: search.activeFocus ? Theme.panelAccent : Theme.panelMuted
+                        LucideIcon {
+                            name: "search"
+                            size: 16
+                            color: search.activeFocus ? Theme.panelAccent : Theme.panelDim
                         }
 
                         TextInput {
@@ -454,18 +455,19 @@ Item {
                             clip: true
                             focus: true
 
-                            onTextEdited: root.filter = text
+                            onTextEdited: {
+                                root.rawFilter = text
+                                searchDebounce.restart()
+                            }
                             Keys.onReturnPressed: root.openMatch()
                             Keys.onEnterPressed: root.openMatch()
-
-                            // Escape clears the field first, and closes the
-                            // window only once it is empty.
                             Keys.onEscapePressed: event => {
                                 if (search.text === "") {
                                     event.accepted = false
                                     return
                                 }
                                 search.text = ""
+                                root.rawFilter = ""
                                 root.filter = ""
                             }
 
@@ -476,15 +478,14 @@ Item {
                                 text: Tr.t("Search settings")
                                 elide: Text.ElideRight
                                 font: search.font
-                                color: Theme.panelMuted
+                                color: Theme.panelDim
                             }
                         }
 
-                        Text {
+                        LucideIcon {
                             visible: search.text !== ""
-                            text: "󰅖"
-                            font.family: Theme.fontMono
-                            font.pixelSize: 12
+                            name: "x"
+                            size: 14
                             color: clearMouse.containsMouse ? Theme.panelText : Theme.panelMuted
 
                             MouseArea {
@@ -495,6 +496,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     search.text = ""
+                                    root.rawFilter = ""
                                     root.filter = ""
                                 }
                             }
@@ -502,106 +504,110 @@ Item {
                     }
                 }
 
-                Flickable {
+                // Virtualized navigation list
+                ListView {
                     id: sidebarView
                     objectName: "settingsSidebar"
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    contentWidth: width
-                    contentHeight: sidebarRows.implicitHeight
+                    spacing: 2
                     boundsBehavior: Flickable.StopAtBounds
+                    model: root.sidebar
 
-                    Column {
-                        id: sidebarRows
-
-                        width: sidebarView.width
-                        spacing: 1
-
-                        Repeater {
-                            model: root.sidebar
-                            delegate: sidebarView.rowDelegate
-                        }
-                    }
-
-                    readonly property Component rowDelegate: Item {
+                    delegate: Item {
                         id: entry
 
                         required property var modelData
-
+                        readonly property bool isHeading: !!entry.modelData.heading
+                        readonly property bool isChild: !!entry.modelData.child
                         readonly property bool active:
-                            !entry.modelData.heading
+                            !entry.isHeading
                             && entry.modelData.id === root.section
-                            && (entry.modelData.tab === root.tab || !entry.modelData.child)
+                            && (entry.isChild ? entry.modelData.tab === root.tab
+                                : (root.collapsed || root.tab === "" || entry.modelData.tab === ""))
 
-                        visible: !entry.modelData.child || entry.modelData.id === root.section
-                            || root.filter !== ""
+                        readonly property bool isPrimaryActive:
+                            !entry.isHeading && !entry.isChild && entry.modelData.id === root.section
+
                         width: sidebarView.width
-                        height: entry.modelData.heading ? 26 : (entry.modelData.child ? 36 : 48)
+                        height: entry.isHeading ? (entry.modelData.divider ? 42 : 26)
+                            : (entry.isChild ? 36 : 44)
 
-                        // Group heading; not clickable.
+                        Rectangle {
+                            visible: entry.isHeading && entry.modelData.divider
+                            anchors.top: parent.top
+                            anchors.topMargin: 10
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            height: 1
+                            color: Theme.cardBorder
+                        }
+
                         Text {
-                            visible: entry.modelData.heading
+                            visible: entry.isHeading && !root.collapsed
                             anchors.left: parent.left
                             anchors.leftMargin: 12
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 3
+                            anchors.bottomMargin: 4
                             text: entry.modelData.label
                             font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeLabel
+                            font.pixelSize: Theme.fontSizeCaps
                             font.weight: Font.DemiBold
-                            font.letterSpacing: 0
-                            color: Theme.panelMuted
-                            opacity: 0.7
+                            font.letterSpacing: Theme.letterSpacingCaps
+                            font.capitalization: Font.AllUppercase
+                            color: Theme.panelDim
                         }
 
                         Rectangle {
-                            visible: !entry.modelData.heading
+                            id: pillRow
+                            visible: !entry.isHeading
                             anchors.fill: parent
-                            radius: Theme.radiusSmall
-                            color: entry.active ? Theme.controlHover : (entryMouse.containsMouse ? Theme.controlBg : "transparent")
-                            border.color: entry.active ? Theme.cardBorder : "transparent"
-                            border.width: 1
+                            anchors.leftMargin: entry.isChild ? 28 : 0
+                            radius: entry.isChild ? Theme.radiusSmall : (root.collapsed ? 12 : Theme.radiusPill)
+                            color: entry.isChild
+                                ? (entry.active ? Theme.accentWash : (entryMouse.containsMouse ? Theme.hoverWash : "transparent"))
+                                : (entry.isPrimaryActive ? Theme.accent
+                                    : (entryMouse.containsMouse ? Theme.hoverWash : "transparent"))
 
                             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
-                            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
-
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 3
-                                height: 18
-                                radius: 2
-                                color: Theme.accent
-                                visible: entry.active && (!entry.modelData.child || entry.modelData.tab === root.tab)
-                            }
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: entry.modelData.child ? 38 : 14
-                                anchors.rightMargin: 11
+                                anchors.leftMargin: root.collapsed ? 0 : (entry.isChild ? 14 : 14)
+                                anchors.rightMargin: root.collapsed ? 0 : 12
                                 spacing: 11
 
-                                Image {
-                                    visible: !entry.modelData.child && !entry.modelData.heading
-                                    Layout.preferredWidth: 20
+                                Item {
+                                    visible: !entry.isChild && !entry.modelData.heading
+                                    Layout.preferredWidth: root.collapsed ? pillRow.width : 20
                                     Layout.preferredHeight: 20
-                                    sourceSize: Qt.size(48, 48)
-                                    source: visible ? Qt.resolvedUrl("../theme/icons/" + entry.modelData.id + ".svg") : ""
-                                    scale: entryMouse.containsMouse ? 1.10 : 1
-                                    Behavior on scale { NumberAnimation { duration: Theme.durationFast } }
+
+                                    LucideIcon {
+                                        anchors.centerIn: parent
+                                        name: (entry.isChild || entry.modelData.heading) ? "" : entry.modelData.id
+                                        size: Theme.iconSizeNav
+                                        color: entry.isPrimaryActive ? Theme.accentText
+                                            : (entryMouse.containsMouse ? Theme.panelText : Theme.panelMuted)
+                                    }
                                 }
 
                                 Text {
+                                    visible: !root.collapsed
                                     Layout.fillWidth: true
                                     textFormat: Text.StyledText
                                     text: root.highlight(entry.modelData.label)
                                     elide: Text.ElideRight
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
-                                    font.weight: entry.active ? Font.DemiBold : Font.Normal
-                                    color: Theme.panelText
+                                    font.pixelSize: entry.isChild ? Theme.fontSizeSmall : 13
+                                    font.weight: entry.isPrimaryActive || (entry.isChild && entry.active)
+                                        ? Font.DemiBold : Font.Normal
+                                    color: entry.isPrimaryActive ? Theme.accentText
+                                        : (entry.isChild && entry.active ? Theme.panelAccent
+                                            : (entryMouse.containsMouse ? Theme.panelText : Theme.panelMuted))
                                 }
                             }
 
@@ -611,6 +617,77 @@ Item {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: root.go(entry.modelData.id, entry.modelData.tab)
+                                onContainsMouseChanged: {
+                                    if (root.collapsed && containsMouse && !entry.isHeading) {
+                                        const pt = entry.mapToItem(root, 0, 0)
+                                        root.hoveredRailY = pt.y + (entry.height - 34) / 2
+                                        root.hoveredRailItem = entry.modelData
+                                    } else if (root.hoveredRailItem === entry.modelData && !containsMouse) {
+                                        root.hoveredRailItem = null
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Bottom subtle divider + Account footer (matches reference Nora Owens card)
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Theme.cardBorder
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 50
+                    radius: Theme.radiusMedium
+                    color: root.collapsed ? "transparent" : Theme.cardBg
+                    border.color: root.collapsed ? "transparent" : Theme.cardBorder
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: root.collapsed ? 0 : 10
+                        anchors.rightMargin: root.collapsed ? 0 : 10
+                        spacing: 10
+
+                        Item {
+                            Layout.preferredWidth: root.collapsed ? parent.width : 32
+                            Layout.preferredHeight: 32
+
+                            Avatar {
+                                anchors.centerIn: parent
+                                width: 32
+                                height: 32
+                                source: AccountService.avatar
+                                initials: (AccountService.name || Quickshell.env("USER") || "C").slice(0, 2).toUpperCase()
+                                toneSeed: AccountService.name || Quickshell.env("USER") || "C"
+                            }
+                        }
+
+                        ColumnLayout {
+                            visible: !root.collapsed
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: AccountService.name || Quickshell.env("USER") || "User"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                                color: Theme.panelText
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: Tr.t("Local account")
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                                color: Theme.panelDim
+                                elide: Text.ElideRight
                             }
                         }
                     }
@@ -618,62 +695,59 @@ Item {
             }
         }
 
-        // ── PAGE ────────────────────────────────────────────────────────────
+        // ── CONTENT AREA ────────────────────────────────────────────────────
 
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 16
-            Layout.margins: 18
+            spacing: 18
+            Layout.margins: 24
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: 10
 
                 IconButton {
-                    icon: "󰅁"
-                    iconSize: 13
+                    lucideIcon: "chevron-left"
+                    iconSize: 16
                     opacity: root.cursor > 0 ? 1 : 0.3
                     onClicked: root.back()
                 }
 
                 IconButton {
-                    icon: "󰅂"
-                    iconSize: 13
+                    lucideIcon: "chevron-right"
+                    iconSize: 16
                     opacity: root.cursor < root.trail.length - 1 ? 1 : 0.3
                     onClicked: root.forward()
                 }
 
                 Rectangle {
-                    visible: !!(root.current.icon)
-                    width: 34
-                    height: 34
-                    radius: 9
-                    color: Qt.alpha(Theme.accent, 0.14)
-                    border.color: Qt.alpha(Theme.accent, 0.28)
+                    Layout.preferredWidth: 38
+                    Layout.preferredHeight: 38
+                    radius: 10
+                    color: Theme.accentWash
+                    border.color: Theme.accentBorder
                     border.width: 1
 
-                    Text {
+                    LucideIcon {
                         anchors.centerIn: parent
-                        text: root.current.icon ?? ""
-                        font.family: Theme.fontMono
-                        font.pixelSize: 17
-                        color: Theme.accent
+                        name: root.current.id
+                        size: 20
+                        color: Theme.panelAccent
                     }
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 1
+                    spacing: 2
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.current.label + (root.tab ? "  ›  " + (root.current.tabs.find(part => part.id === root.tab)?.label || "") : "")
-                        horizontalAlignment: Text.AlignLeft
+                        text: root.current.label
                         elide: Text.ElideRight
                         color: Theme.panelText
                         font.family: Theme.fontFamily
-                        font.pixelSize: 21
+                        font.pixelSize: 20
                         font.weight: Font.DemiBold
                     }
 
@@ -688,22 +762,25 @@ Item {
                     }
                 }
 
-                // This page, or this part of it, on the documentation site.
                 IconButton {
-                    icon: "󰋗"
-                    iconSize: 13
+                    lucideIcon: "help-circle"
+                    iconSize: 17
                     onClicked: Qt.openUrlExternally(root.guide)
                 }
 
                 IconButton {
-                    icon: "󰅖"
-                    iconSize: 13
+                    lucideIcon: "x"
+                    iconSize: 17
                     onClicked: root.closed()
                 }
             }
 
-            // One scroll area for the whole page, hero and strip included;
-            // sections never scroll on their own.
+            TabStrip {
+                tabs: root.current.tabs
+                current: root.tab
+                onPicked: id => root.show(id)
+            }
+
             Flickable {
                 id: page
 
@@ -711,17 +788,15 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 contentWidth: width
-                contentHeight: body.implicitHeight
+                contentHeight: body.implicitHeight + 24
                 boundsBehavior: Flickable.StopAtBounds
 
                 ColumnLayout {
                     id: body
 
-                    width: Math.min(1000, Math.max(0, page.width - 40))
+                    width: Math.min(980, Math.max(0, page.width - 16))
                     x: (page.width - width) / 2
-                    spacing: 24
-
-                    Item { Layout.preferredHeight: 14 }
+                    spacing: 22
 
                     Loader {
                         id: pageLoader
@@ -730,7 +805,6 @@ Item {
                         sourceComponent: root.current.page
 
                         onLoaded: pageLoader.item.tab = Qt.binding(() => root.tab)
-
                         onSourceComponentChanged: pageFade.restart()
 
                         NumberAnimation {
@@ -748,31 +822,63 @@ Item {
         }
     }
 
-    Component { id: barPage;        BarSection {} }
-    Component { id: islandPage;     IslandSection {} }
-    // Widgets are arranged on the desktop itself, behind this window.
-    Component { id: widgetsPage;    WidgetsSection {
-        onArranging: root.closed() } }
-    Component { id: modulesPage;    ModulesSection {} }
-    // Open the control centre before closing, while this panel still exists
-    // to emit the request.
-    Component { id: controlsPage;   ControlsSection {
+    // ── COLLAPSED RAIL FLOATING ACCENT PILL (matches reference "Case library") ──
+    Item {
+        id: railTooltip
+        visible: root.collapsed && root.hoveredRailItem !== null
+        x: root.sidebarCollapsedWidth - 2
+        y: root.hoveredRailY
+        width: railTipText.implicitWidth + 30
+        height: 34
+        z: 50
+
+        Rectangle {
+            id: railTipBg
+            anchors.fill: parent
+            radius: Theme.radiusPopover
+            color: Theme.accent
+        }
+
+        MultiEffect {
+            source: railTipBg
+            anchors.fill: railTipBg
+            shadowEnabled: true
+            shadowColor: Theme.popoverShadow
+            shadowBlur: 0.65
+            shadowVerticalOffset: 4
+        }
+
+        Text {
+            id: railTipText
+            anchors.centerIn: parent
+            text: root.hoveredRailItem ? root.hoveredRailItem.label : ""
+            font.family: Theme.fontFamily
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            color: Theme.accentText
+        }
+    }
+
+    Component { id: barPage;         BarSection {} }
+    Component { id: islandPage;      IslandSection {} }
+    Component { id: widgetsPage;     WidgetsSection { onArranging: root.closed() } }
+    Component { id: modulesPage;     ModulesSection {} }
+    Component { id: controlsPage;    ControlsSection {
         onArranging: {
             root.panelRequested("controls")
             root.closed()
         } } }
-    Component { id: dockPage;       DockSection {} }
-    Component { id: launcherPage;   LauncherSection {} }
-    Component { id: appearancePage; AppearanceSection {
-        onPanelRequested: name => root.panelRequested(name) } }
-    Component { id: windowsPage;    WindowsSection {} }
-    Component { id: inputPage;      InputSection {} }
-    Component { id: monitorsPage;   MonitorsSection {} }
+    Component { id: dockPage;        DockSection {} }
+    Component { id: launcherPage;    LauncherSection {} }
+    Component { id: appearancePage;  AppearanceSection { onPanelRequested: name => root.panelRequested(name) } }
+    Component { id: windowsPage;     WindowsSection {} }
+    Component { id: inputPage;       InputSection {} }
+    Component { id: monitorsPage;    MonitorsSection {} }
     Component { id: scratchpadsPage; ScratchpadsSection {} }
-    Component { id: keysPage;       KeysSection {} }
-    Component { id: sessionPage;    SessionSection {} }
-    Component { id: datetimePage;   DateTimeSection {
-        onOpenInput: root.go("input", "keyboard") } }
+    Component { id: keysPage;        KeysSection {} }
+    Component { id: sessionPage;     SessionSection {} }
+    Component { id: datetimePage;    DateTimeSection { onOpenInput: root.go("input", "keyboard") } }
+    Component { id: systemPage;      SystemSection {} }
     Component {
         id: aboutPage
         SettingsSection {
@@ -791,12 +897,19 @@ Item {
 
                         RowLayout {
                             spacing: 14
-                            Image {
-                                Layout.preferredWidth: 60
-                                Layout.preferredHeight: 60
-                                source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
-                                sourceClipRect: Qt.rect(240, 240, 560, 560)
-                                mipmap: true
+                            Rectangle {
+                                Layout.preferredWidth: 56
+                                Layout.preferredHeight: 56
+                                radius: 14
+                                color: Theme.accent
+                                Image {
+                                    anchors.centerIn: parent
+                                    width: 34
+                                    height: 34
+                                    source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
+                                    sourceClipRect: Qt.rect(240, 240, 560, 560)
+                                    mipmap: true
+                                }
                             }
                             ColumnLayout {
                                 spacing: 2
@@ -839,19 +952,18 @@ Item {
 
                         PillButton {
                             text: "GitHub · @cajlat1kkk"
-                            icon: "󰊤"
-                            horizontalPadding: 12
+                            active: true
+                            horizontalPadding: 14
                             onClicked: Qt.openUrlExternally("https://github.com/cajlat1kkk")
                         }
                         PillButton {
                             text: "VK · ilyshalaev"
-                            horizontalPadding: 12
+                            horizontalPadding: 14
                             onClicked: Qt.openUrlExternally("https://vk.ru/ilyshalaev")
                         }
                         PillButton {
                             text: "Telegram · @IlyShalaev"
-                            icon: "󰔁"
-                            horizontalPadding: 12
+                            horizontalPadding: 14
                             onClicked: Qt.openUrlExternally("https://t.me/IlyShalaev")
                         }
                     }
@@ -859,5 +971,4 @@ Item {
             }
         }
     }
-    Component { id: systemPage;     SystemSection {} }
 }
