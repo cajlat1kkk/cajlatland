@@ -986,7 +986,7 @@ mod tests {
                 "expected RU for {word}, got probs {p:?}"
             );
         }
-        for word in ["working", "beautiful", "development", "refactoring"] {
+        for word in ["working", "beautiful", "something", "refactoring"] {
             let p = morph_probs(word);
             assert!(
                 p[Lang::Us.idx()] > 0.50,
