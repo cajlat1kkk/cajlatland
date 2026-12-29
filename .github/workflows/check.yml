@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Lua, zsh and Hunspell dictionaries
-        run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh hunspell-ru hunspell-en-us hunspell-fr hunspell-de-de hunspell-es
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 zsh hunspell-ru hunspell-en-us
 
       - name: Verify Python, Lua, zsh, bash, JSON, TOML, XML and unit tests
         run: ./setup check
