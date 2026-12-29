@@ -437,9 +437,12 @@ impl Engine {
         if lower.contains('-') && !lower.starts_with('-') && !lower.ends_with('-') {
             let mut parts = 0usize;
             for part in lower.split('-') {
-                if part.is_empty()
-                    || !(self.is_core_word(part, lang) || lexicon::contains(lang, part))
-                {
+                let ok = if part.chars().count() <= 2 {
+                    self.is_core_word(part, lang)
+                } else {
+                    self.is_core_word(part, lang) || lexicon::contains(lang, part)
+                };
+                if part.is_empty() || !ok {
                     return false;
                 }
                 parts += 1;

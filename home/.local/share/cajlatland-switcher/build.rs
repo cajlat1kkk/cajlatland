@@ -13,7 +13,7 @@ mod neural_feat {
 const BLOCK_SIZE: usize = 16;
 // Archaic / abbreviation Hunspell entries that collide with top-50 everyday words
 // in the opposite keyboard layout ("еру" <- "the", "ult" <- "где", "dbl" <- "вид").
-const NOISE_WORDS: &[&[u8]] = &["еру".as_bytes(), b"ult", b"dbl"];
+const NOISE_WORDS: &[&[u8]] = &["еру".as_bytes(), b"ult", b"dbl", b"bp", b"pf"];
 const RU_V: usize = 34; // 0 = boundary, 1..=32 = а..я, 33 = ё
 const EN_V: usize = 27; // 0 = boundary, 1..=26 = a..z
 const FR_V: usize = 42; // 0 = boundary, 1..=26 = a..z, 27..=41 = àâæçéèêëîïôœùûü
