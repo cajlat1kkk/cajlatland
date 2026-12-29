@@ -16,9 +16,13 @@ static char *config_path(const char *file) {
 char *pause_path(void) {
     return g_build_filename(g_get_user_runtime_dir(), "cajlatland-switcher.paused", NULL);
 }
+static gboolean option_default(GKeyFile *key, const char *name, gboolean fallback) {
+    return g_key_file_has_key(key, "Switcher", name, NULL)
+               ? g_key_file_get_boolean(key, "Switcher", name, NULL)
+               : fallback;
+}
 static gboolean option(GKeyFile *key, const char *name) {
-    return !g_key_file_has_key(key, "Switcher", name, NULL) ||
-           g_key_file_get_boolean(key, "Switcher", name, NULL);
+    return option_default(key, name, TRUE);
 }
 static const char *normalize_layout_code(const char *raw, const char *fallback) {
     if (!raw || !*raw)
@@ -67,11 +71,27 @@ Settings settings(void) {
             cs_set_pair(def.primary, def.secondary);
             return def;
         }
-        cached = (Settings){option(key, "enabled"),     option(key, "layout"),
-                            option(key, "typos"),       option(key, "single"),
-                            option(key, "double"),      option(key, "chord"),
-                            option(key, "ai"),          option(key, "ai_learning"),
-                            "",                         ""};
+        g_autofree char *raw_eng = g_key_file_get_string(key, "Switcher", "engine", NULL);
+        gboolean lm_mode = TRUE;
+        if (raw_eng && *raw_eng) {
+            g_autofree char *eng = g_strstrip(g_ascii_strdown(raw_eng, -1));
+            lm_mode = !strcmp(eng, "lm") || !strcmp(eng, "context") || !strcmp(eng, "context-lm");
+        }
+        cached = (Settings){option(key, "enabled"),
+                            option(key, "layout"),
+                            option(key, "typos"),
+                            option(key, "single"),
+                            option(key, "double"),
+                            option(key, "chord"),
+                            option(key, "ai"),
+                            option(key, "ai_learning"),
+                            lm_mode,
+                            option_default(key, "mixed_caps", TRUE),
+                            option_default(key, "spacing", TRUE),
+                            option_default(key, "grammar", TRUE),
+                            option_default(key, "commas", TRUE),
+                            "",
+                            ""};
         g_autofree char *raw_p = g_key_file_get_string(key, "Switcher", "primary", NULL);
         if (!raw_p)
             raw_p = g_key_file_get_string(key, "Switcher", "latin", NULL);
@@ -641,7 +661,10 @@ gboolean corrected_phrase_ai(const char *phrase, Settings options, unsigned acti
         !replace_bytes)
         return FALSE;
     unsigned flags = (options.layout ? 1u : 0u) | (options.typos ? 2u : 0u) |
-                     (options.ai ? 4u : 0u) | (options.ai_learning ? 8u : 0u);
+                     (options.ai ? 4u : 0u) | (options.ai_learning ? 8u : 0u) |
+                     (options.lm_mode ? 16u : 0u) | (options.mixed_caps ? 32u : 0u) |
+                     (options.spacing ? 64u : 0u) | (options.grammar ? 128u : 0u) |
+                     (options.commas ? 256u : 0u);
     size_t rb = 0;
     unsigned k = 0;
     if (target_layout && target_cap > 0)

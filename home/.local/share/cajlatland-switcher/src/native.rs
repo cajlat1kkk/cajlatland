@@ -1,7 +1,8 @@
 // Fixed buffers belong to the caller. No allocator crosses the C ABI.
 use super::layout::{self, Lang};
 use super::neural;
-use super::{Engine, Options};
+use super::user_dict;
+use super::{Engine, EngineMode, Options};
 use std::ffi::{c_char, CStr};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -34,6 +35,7 @@ pub extern "C" fn cs_warmup() {
     let _ = catch_unwind(|| {
         LazyLock::force(&ENGINE);
         neural::warmup();
+        user_dict::warmup();
     });
 }
 
@@ -81,6 +83,7 @@ pub unsafe extern "C" fn cs_correct(
             typos: flags & 2 != 0,
             primary,
             secondary,
+            use_user_dict: true,
             ..ENGINE.options
         };
         let Some(result) = ENGINE.correct_word(word, opts) else {
@@ -124,6 +127,16 @@ pub unsafe extern "C" fn cs_correct_phrase_ai(
             typos: flags & 2 != 0,
             ai: flags & 4 != 0,
             use_online: flags & 8 != 0,
+            engine_mode: if flags & 16 != 0 {
+                EngineMode::Lm
+            } else {
+                EngineMode::Lite
+            },
+            mixed_caps: flags & 32 != 0,
+            spacing: flags & 64 != 0,
+            grammar: flags & 128 != 0,
+            commas: flags & 256 != 0,
+            use_user_dict: true,
             primary,
             secondary,
             ..ENGINE.options
@@ -170,7 +183,7 @@ pub unsafe extern "C" fn cs_correct_phrase_ex(
 ) -> bool {
     cs_correct_phrase_ai(
         phrase,
-        flags | 4,
+        flags | 4 | 32 | 64 | 128,
         active_slot,
         std::ptr::null(),
         replace_bytes,

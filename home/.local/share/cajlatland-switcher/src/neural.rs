@@ -20,8 +20,10 @@ const ADAPT_IN: usize = 10;
 const ADAPT_HIDDEN: usize = 16;
 const ONLINE_BUCKETS: usize = 4096;
 const APP_BUCKETS: usize = 256;
+const SLIP_BUCKETS: usize = 512;
+const PAIR_BUCKETS: usize = 2048;
 const ONLINE_MAGIC: [u8; 4] = *b"CSAI";
-const ONLINE_VERSION: u32 = 1;
+const ONLINE_VERSION: u32 = 2;
 
 #[inline]
 fn sigmoid(x: f32) -> f32 {
@@ -361,6 +363,8 @@ pub struct OnlineLearner {
     b2: f32,
     buckets: Vec<f32>,
     app_bias: Vec<f32>,
+    slip_counts: Vec<u16>,
+    pair_counts: Vec<u16>,
 }
 
 fn default_model_path() -> PathBuf {
@@ -415,7 +419,61 @@ impl OnlineLearner {
             b2: 0.0,
             buckets: vec![0.0; ONLINE_BUCKETS],
             app_bias: vec![0.0; APP_BUCKETS],
+            slip_counts: vec![0; SLIP_BUCKETS],
+            pair_counts: vec![0; PAIR_BUCKETS],
         }
+    }
+
+    fn slip_bucket(&self, kind: u8, want: char, got: char) -> usize {
+        let mut buf = [0u8; 9];
+        buf[0] = kind;
+        let w = (want as u32).to_le_bytes();
+        let g = (got as u32).to_le_bytes();
+        buf[1..5].copy_from_slice(&w);
+        buf[5..9].copy_from_slice(&g);
+        keyed_bucket(&self.salt, b"SLP", &buf, SLIP_BUCKETS - 1)
+    }
+
+    fn pair_bucket(&self, prev: &str, word: &str) -> usize {
+        let p = prev.to_lowercase();
+        let w = word.to_lowercase();
+        let mut payload = Vec::with_capacity(p.len() + 1 + w.len());
+        payload.extend_from_slice(p.as_bytes());
+        payload.push(0);
+        payload.extend_from_slice(w.as_bytes());
+        keyed_bucket(&self.salt, b"BGP", &payload, PAIR_BUCKETS - 1)
+    }
+
+    pub fn slip_discount(&mut self, kind: u8, want: char, got: char) -> f32 {
+        let _ = self.reload_if_changed();
+        if self.updates == 0 {
+            return 0.0;
+        }
+        let c = self.slip_counts[self.slip_bucket(kind, want, got)];
+        if c == 0 {
+            return 0.0;
+        }
+        ((1.0 + c as f32).ln() * 0.09).clamp(0.0, 0.24)
+    }
+
+    pub fn pair_bonus(&mut self, prev: &str, word: &str) -> f32 {
+        let _ = self.reload_if_changed();
+        if self.updates == 0 || prev.is_empty() || word.is_empty() {
+            return 0.0;
+        }
+        let c = self.pair_counts[self.pair_bucket(prev, word)];
+        if c == 0 {
+            return 0.0;
+        }
+        ((1.0 + c as f32).ln() * 0.45).clamp(0.0, 1.4)
+    }
+
+    pub fn observe_pair(&mut self, prev: &str, word: &str) {
+        if prev.is_empty() || word.is_empty() {
+            return;
+        }
+        let idx = self.pair_bucket(prev, word);
+        self.pair_counts[idx] = self.pair_counts[idx].saturating_add(1);
     }
 
     fn extract_salted_buckets(
@@ -632,6 +690,14 @@ impl OnlineLearner {
             self.app_bias[ab] = w.clamp(-0.9, 0.5);
         }
 
+        // Update personal key-slip matrix privately when a typo fix was accepted or applied.
+        if signal != 0 {
+            for (kind, want, got) in crate::keyboard_geo::extract_key_slips(ctx.repl, ctx.orig) {
+                let idx = self.slip_bucket(kind, want, got);
+                self.slip_counts[idx] = self.slip_counts[idx].saturating_add(1);
+            }
+        }
+
         self.updates += 1;
         match signal {
             0 => self.undone += 1,
@@ -686,6 +752,8 @@ impl OnlineLearner {
         self.b2 = 0.0;
         self.buckets.fill(0.0);
         self.app_bias.fill(0.0);
+        self.slip_counts.fill(0);
+        self.pair_counts.fill(0);
         self.last_mtime = None;
         if self.persist && self.path.exists() {
             fs::remove_file(&self.path)?;
@@ -710,7 +778,7 @@ impl OnlineLearner {
             return Ok(());
         }
         let bytes = fs::read(&self.path)?;
-        let expected = 4
+        let base_len = 4
             + 4
             + 32
             + 32
@@ -721,11 +789,16 @@ impl OnlineLearner {
                 + ONLINE_BUCKETS
                 + APP_BUCKETS)
                 * 4;
-        if bytes.len() != expected || bytes[0..4] != ONLINE_MAGIC {
+        let v2_len = base_len + (SLIP_BUCKETS + PAIR_BUCKETS) * 2;
+        if bytes.len() < base_len || bytes[0..4] != ONLINE_MAGIC {
             return Ok(());
         }
         let ver = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]);
-        if ver != ONLINE_VERSION {
+        if ver != 1 && ver != ONLINE_VERSION {
+            return Ok(());
+        }
+        if (ver == 1 && bytes.len() != base_len) || (ver == ONLINE_VERSION && bytes.len() != v2_len)
+        {
             return Ok(());
         }
         self.salt.copy_from_slice(&bytes[8..40]);
@@ -763,6 +836,19 @@ impl OnlineLearner {
         }
         for v in &mut self.app_bias {
             *v = read_f32_le(&bytes, &mut off);
+        }
+        if ver == ONLINE_VERSION {
+            for v in &mut self.slip_counts {
+                *v = u16::from_le_bytes([bytes[off], bytes[off + 1]]);
+                off += 2;
+            }
+            for v in &mut self.pair_counts {
+                *v = u16::from_le_bytes([bytes[off], bytes[off + 1]]);
+                off += 2;
+            }
+        } else {
+            self.slip_counts.fill(0);
+            self.pair_counts.fill(0);
         }
         self.last_mtime = mtime;
         Ok(())
@@ -806,6 +892,12 @@ impl OnlineLearner {
             for &v in &self.app_bias {
                 f.write_all(&v.to_le_bytes())?;
             }
+            for &v in &self.slip_counts {
+                f.write_all(&v.to_le_bytes())?;
+            }
+            for &v in &self.pair_counts {
+                f.write_all(&v.to_le_bytes())?;
+            }
             f.flush()?;
         }
         fs::rename(&tmp, &self.path)?;
@@ -844,6 +936,26 @@ pub fn online_reset() -> std::io::Result<()> {
         m.reset()?;
     }
     Ok(())
+}
+
+pub fn personal_slip_discount(kind: u8, want: char, got: char) -> f32 {
+    ONLINE
+        .lock()
+        .map(|mut m| m.slip_discount(kind, want, got))
+        .unwrap_or(0.0)
+}
+
+pub fn personal_pair_bonus(prev: &str, word: &str) -> f32 {
+    ONLINE
+        .lock()
+        .map(|mut m| m.pair_bonus(prev, word))
+        .unwrap_or(0.0)
+}
+
+pub fn observe_personal_pair(prev: &str, word: &str) {
+    if let Ok(mut m) = ONLINE.lock() {
+        m.observe_pair(prev, word);
+    }
 }
 
 #[cfg(test)]

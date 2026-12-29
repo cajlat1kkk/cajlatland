@@ -30,6 +30,7 @@ typedef struct {
 } Focus;
 typedef struct {
     gboolean enabled, layout, typos, single, twice, chord, ai, ai_learning;
+    gboolean lm_mode, mixed_caps, spacing, grammar, commas;
     char primary[8];
     char secondary[8];
 } Settings;

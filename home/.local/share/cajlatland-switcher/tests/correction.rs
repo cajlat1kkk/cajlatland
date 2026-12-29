@@ -1,4 +1,4 @@
-use cajlatland_switcher::{Engine, Lang, Options};
+use cajlatland_switcher::{Engine, EngineMode, Lang, Options};
 use std::ffi::{c_char, CStr, CString};
 
 extern "C" {
@@ -737,4 +737,166 @@ fn ai_morphology_endings_and_formulations() {
     ] {
         assert_eq!(e.correct(valid), valid, "AI false positive on {valid}");
     }
+}
+
+#[test]
+fn user_dictionary_overrides_and_keeps() {
+    let mut e = Engine::new(Options::default());
+    e.exclude("ghbdtn");
+    e.add_replacement("спс", "спасибо");
+    e.add_replacement("myalias", "привет");
+
+    assert_eq!(e.correct("ghbdtn"), "ghbdtn");
+    assert_eq!(e.correct("спс"), "спасибо");
+    assert_eq!(e.correct("Спс!"), "Спасибо!");
+    assert_eq!(e.correct("myalias"), "привет");
+}
+
+#[test]
+fn keyboard_geometry_phonetics_and_combined_layout_typo() {
+    let e = Engine::new(Options::default());
+    for (bad, good) in [
+        ("ghtdtn", "привет"),
+        ("ghbdn", "привет"),
+        ("рудщ", "hello"),
+        ("прмвте", "привет"),
+        ("програмирование", "программирование"),
+    ] {
+        assert_eq!(e.correct(bad), good, "geometry/typo failed for {bad}");
+    }
+}
+
+#[test]
+fn mixed_layout_and_caps_slips_without_breaking_brands() {
+    let e = Engine::new(Options::default());
+    for (bad, good) in [
+        ("поlтвердите", "подтвердите"),
+        ("Cовместимость", "Совместимость"),
+        ("приdtn", "привет"),
+        ("приvtn", "примет"),
+        ("ПРивет", "Привет"),
+        ("пРИВЕТ", "Привет"),
+    ] {
+        assert_eq!(e.correct(bad), good, "mixed/caps failed for {bad}");
+    }
+
+    // Ambiguous homoglyph/physical ("Pабота" -> Работа vs Забота) and brands must stay untouched.
+    for keep in ["Pабота", "iPhone", "iPad", "macOS", "СПб", "PCs"] {
+        assert_eq!(e.correct(keep), keep, "false positive on {keep}");
+    }
+
+    // Toggle off mixed_caps disables both mixed layout and caps fixes.
+    let no_mc = Engine::new(Options {
+        mixed_caps: false,
+        ..Options::default()
+    });
+    assert_eq!(no_mc.correct("поlтвердите"), "поlтвердите");
+    assert_eq!(no_mc.correct("ПРивет"), "ПРивет");
+}
+
+#[test]
+fn productive_stem_orthography_preserves_endings() {
+    let e = Engine::new(Options::default());
+    for (bad, good) in [
+        ("расказывал", "рассказывал"),
+        ("обьяснение", "объяснение"),
+        ("зделали", "сделали"),
+        ("бессоница", "бессонница"),
+        ("интиресный", "интересный"),
+        ("recieved", "received"),
+        ("goverment", "government"),
+        ("accomodation", "accommodation"),
+    ] {
+        assert_eq!(e.correct(bad), good, "stem fix failed for {bad}");
+    }
+}
+
+#[test]
+fn spacing_hyphens_duplicates_and_grammar() {
+    let e = Engine::new(Options::default());
+    for (bad, good) in [
+        ("пр ивет", "привет"),
+        ("какдела", "как дела"),
+        ("незнаю", "не знаю"),
+        ("он он", "он"),
+        ("кто то", "кто-то"),
+        ("что нибудь", "что-нибудь"),
+        ("всё таки", "всё-таки"),
+        ("хочем", "хотим"),
+        ("ложить", "класть"),
+        ("одеть куртку", "надеть куртку"),
+        ("не разу", "ни разу"),
+        ("иметь ввиду", "иметь в виду"),
+    ] {
+        assert_eq!(e.correct(bad), good, "phrase/grammar failed for {bad}");
+    }
+
+    // Disabling spacing or grammar respects the settings cleanly.
+    let no_sp = Engine::new(Options {
+        spacing: false,
+        grammar: false,
+        ..Options::default()
+    });
+    assert_eq!(no_sp.correct("кто то"), "кто то");
+    assert_eq!(no_sp.correct("он он"), "он он");
+    assert_eq!(no_sp.correct("одеть куртку"), "одеть куртку");
+    assert_eq!(no_sp.correct("хочем"), "хочем");
+}
+
+#[test]
+fn secrets_and_passwords_are_never_touched() {
+    let e = Engine::new(Options {
+        engine_mode: EngineMode::Lm,
+        commas: true,
+        ..Options::default()
+    });
+    for secret in [
+        "sk-ant-api03-abcdef1234",
+        "ghp_1234567890abcdef",
+        "Tr0ub4dor&3",
+        "4111111111111111",
+        "deadbeef99",
+        "Passw0rd1",
+        "getUserById",
+    ] {
+        assert_eq!(e.correct(secret), secret, "secret was modified: {secret}");
+    }
+}
+
+#[test]
+fn lite_vs_lm_engine_modes() {
+    let lite = Engine::new(Options {
+        engine_mode: EngineMode::Lite,
+        commas: true,
+        ..Options::default()
+    });
+    let lm = Engine::new(Options {
+        engine_mode: EngineMode::Lm,
+        commas: true,
+        ..Options::default()
+    });
+
+    // Context LM runs second-look retrospective fixes and optional high-precision commas.
+    assert_eq!(lm.correct("я е знаю"), "я не знаю");
+    assert_eq!(lm.correct("я пошел потому что"), "я пошел, потому что");
+    assert_eq!(lm.correct("Кстати я дома"), "Кстати, я дома");
+    assert_eq!(lm.correct("Привет Саша"), "Привет, Саша");
+
+    // Lite engine does NOT run second-look or insert commas.
+    assert_eq!(lite.correct("я е знаю"), "я е знаю");
+    assert_eq!(lite.correct("я пошел потому что"), "я пошел потому что");
+    assert_eq!(lite.correct("Кстати я дома"), "Кстати я дома");
+    assert_eq!(lite.correct("Привет Саша"), "Привет Саша");
+
+    // LM mode with commas=false still does second-look but skips commas.
+    let lm_no_commas = Engine::new(Options {
+        engine_mode: EngineMode::Lm,
+        commas: false,
+        ..Options::default()
+    });
+    assert_eq!(lm_no_commas.correct("я е знаю"), "я не знаю");
+    assert_eq!(
+        lm_no_commas.correct("я пошел потому что"),
+        "я пошел потому что"
+    );
 }

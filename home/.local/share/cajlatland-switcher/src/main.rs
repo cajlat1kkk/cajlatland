@@ -1,4 +1,4 @@
-use cajlatland_switcher::{neural, Engine, Lang, Options};
+use cajlatland_switcher::{neural, Engine, EngineMode, Lang, Options};
 use std::{
     env, fs,
     io::{self, Read, Write},
@@ -7,7 +7,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args().skip(1);
     match args.next().as_deref() {
         None | Some("--help") => {
-            println!("cajlatland-switcher correct [--primary us|ru|fr|de|es] [--secondary ru|us|fr|de|es] [--no-layout] [--no-typos] [--no-ai] [--threshold 0..1] [--min-length N] [--exclude-file PATH]\ncajlatland-switcher ai-stats | ai-reset | ai-inspect <word>\nUTF-8: stdin → stdout");
+            println!("cajlatland-switcher correct [--primary us|ru|fr|de|es] [--secondary ru|us|fr|de|es] [--engine lite|lm] [--commas] [--no-layout] [--no-typos] [--no-ai] [--no-mixed-caps] [--no-spacing] [--no-grammar] [--threshold 0..1] [--min-length N] [--exclude-file PATH]\ncajlatland-switcher ai-stats | ai-reset | ai-inspect <word> | ai-teach <0|1|2> <orig> <repl> [primary] [secondary]\nUTF-8: stdin → stdout");
             return Ok(());
         }
         Some("--version") => {
@@ -49,10 +49,49 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             );
             return Ok(());
         }
+        Some("ai-teach") => {
+            let sig: u8 = args.next().ok_or("missing signal")?.parse()?;
+            let orig = args.next().ok_or("missing orig word")?;
+            let repl = args.next().ok_or("missing repl word")?;
+            let primary = args
+                .next()
+                .and_then(|s| Lang::parse(&s))
+                .unwrap_or(Lang::Us);
+            let secondary = args
+                .next()
+                .and_then(|s| Lang::parse(&s))
+                .unwrap_or(Lang::Ru);
+            let p_orig = neural::morph_probs(&orig);
+            let p_repl = neural::morph_probs(&repl);
+            let feats = neural::DecisionFeatures {
+                p_tgt_morph: p_repl[secondary.idx()].max(p_repl[primary.idx()]),
+                p_src_morph: p_orig[primary.idx()].max(p_orig[secondary.idx()]),
+                p_gib_src: p_orig[5],
+                p_gib_tgt: p_repl[5],
+                ngram_margin: 0.4,
+                has_punct_letter: false,
+                in_lexicon: false,
+                is_typo: sig != 0 && orig != repl,
+                len_norm: (repl.chars().count().min(16) as f32) / 16.0,
+            };
+            let ctx = neural::FeedbackCtx {
+                orig: &orig,
+                repl: &repl,
+                primary,
+                secondary,
+                app_class: "",
+            };
+            neural::online_learn(sig, ctx, feats);
+            println!("ok");
+            return Ok(());
+        }
         Some("correct") => (),
         _ => return Err("unknown command; see --help".into()),
     }
-    let mut options = Options::default();
+    let mut options = Options {
+        use_user_dict: true,
+        ..Options::default()
+    };
     let mut file = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -67,6 +106,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "--no-layout" => options.layout = false,
             "--no-typos" => options.typos = false,
             "--no-ai" => options.ai = false,
+            "--engine" => {
+                let mode = args.next().ok_or("missing engine mode")?;
+                options.engine_mode =
+                    EngineMode::parse(&mode).ok_or("unknown engine mode (use lite or lm)")?;
+            }
+            "--commas" => options.commas = true,
+            "--no-mixed-caps" => options.mixed_caps = false,
+            "--no-spacing" => options.spacing = false,
+            "--no-grammar" => options.grammar = false,
             "--threshold" => {
                 options.threshold = args.next().ok_or("missing threshold")?.parse()?;
                 if !(0.0..=1.0).contains(&options.threshold) {
