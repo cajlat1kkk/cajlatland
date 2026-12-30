@@ -303,6 +303,7 @@ SettingsSection {
 
     // Not locked while the dock is off: the launcher uses this list too.
     SettingGroup {
+        joined: true
         title: Tr.t("Kept on it")
         note: Tr.t("These stay whether they are running or not, and they lead the launcher's list too.")
         hint: Tr.t("Their order is set by dragging them on the dock, and right-clicking a dock icon also keeps or removes it. The launcher puts them first, so the list stays editable with the dock off.")

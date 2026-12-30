@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   T A B   S T R I P                                                      │
-// │   Graphite Studio pill tabs within a page                                │
+// │   Windows 11 Fluent pivot tabs with bottom accent indicator              │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -22,13 +22,12 @@ Item {
     signal picked(string id)
 
     Layout.fillWidth: true
-    implicitHeight: root.tabs.length > 1 ? 34 : 0
+    implicitHeight: root.tabs.length > 1 ? flow.implicitHeight : 0
     visible: root.tabs.length > 1
 
-    Row {
-        anchors.left: parent.left
-        anchors.leftMargin: 2
-        anchors.verticalCenter: parent.verticalCenter
+    Flow {
+        id: flow
+        width: parent.width
         spacing: 6
 
         Repeater {
@@ -40,13 +39,13 @@ Item {
                 required property var modelData
                 readonly property bool active: pill.modelData.id === root.current
 
-                width: caption.implicitWidth + 26
-                height: 30
-                radius: Theme.radiusPill
+                width: caption.implicitWidth + 28
+                height: 34
+                radius: 6
                 color: pill.active
-                    ? (pillMouse.containsMouse ? Theme.accentHover : Theme.accent)
-                    : (pillMouse.containsMouse ? Theme.hoverWash : Theme.surfaceIn(QsWindow.window))
-                border.color: pill.active ? Theme.accent : Theme.borderIn(QsWindow.window)
+                    ? Theme.controlBg
+                    : (pillMouse.containsMouse ? Theme.hoverWash : "transparent")
+                border.color: pill.active ? Theme.cardBorder : "transparent"
                 border.width: 1
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -56,13 +55,25 @@ Item {
                     id: caption
 
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: pill.active ? -1 : 0
                     text: pill.modelData.label
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: pill.active ? Font.DemiBold : Font.Medium
-                    color: pill.active ? Theme.accentText : Theme.mutedIn(QsWindow.window)
+                    color: pill.active ? Theme.inkIn(QsWindow.window) : Theme.mutedIn(QsWindow.window)
 
                     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                }
+
+                Rectangle {
+                    visible: pill.active
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
+                    width: 18
+                    height: 3
+                    radius: 2
+                    color: Theme.accent
                 }
 
                 MouseArea {

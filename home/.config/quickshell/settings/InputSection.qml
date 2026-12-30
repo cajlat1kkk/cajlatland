@@ -52,6 +52,7 @@ SettingsSection {
         spacing: 24
 
         SettingGroup {
+            joined: true
             title: Tr.t("Layouts")
             note: Tr.t("Loaded in this order; the first is active at login.")
 

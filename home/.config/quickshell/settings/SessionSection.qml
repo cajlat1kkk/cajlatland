@@ -99,6 +99,7 @@ SettingsSection {
         }
 
         SettingGroup {
+            joined: true
             title: Tr.t("You")
             note: Tr.t("Your account's name and picture, on the lock and login screens.")
             hint: Tr.t("The name is your account's full name, and the picture is kept where the login screen reads it too, made square. Click the picture or drop an image on the card to change it.")

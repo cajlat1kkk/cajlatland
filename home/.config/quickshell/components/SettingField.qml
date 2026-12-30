@@ -24,8 +24,27 @@ Item {
 
     signal edited(string value)
 
+    readonly property bool standaloneCard: parent !== null && parent.joinedCard === false
+
     Layout.fillWidth: true
-    implicitHeight: Math.max(Theme.listRowHeight + 10, body.implicitHeight + 20)
+    implicitHeight: Math.max(root.standaloneCard ? 60 : Theme.listRowHeight + 10, body.implicitHeight + 20)
+
+    HoverHandler { id: rowHover }
+
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        visible: root.standaloneCard
+        radius: 8
+        color: rowHover.hovered
+            ? Qt.tint(Theme.cardBg, Qt.rgba(1, 1, 1, Theme.lightPanels ? 0 : 0.025))
+            : Theme.cardBg
+        border.color: rowHover.hovered ? Theme.borderStrong : Theme.cardBorder
+        border.width: 1
+
+        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
+    }
 
     SettingDivider {}
 
@@ -33,8 +52,8 @@ Item {
         id: body
 
         anchors.fill: parent
-        anchors.leftMargin: 20
-        anchors.rightMargin: 20
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
         spacing: 16
 
         SettingLabel {

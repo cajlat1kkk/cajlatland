@@ -96,6 +96,21 @@ SettingsSection {
                 }
             }
 
+            SettingRow {
+                label: Tr.t("Focus mode")
+                reading: Tr.t("Hide widgets and the dock. Silence non-critical notifications.")
+                ToggleSwitch {
+                    checked: SettingsService.focusMode
+                    onToggled: value => SettingsService.set("focusMode", value)
+                }
+            }
+        }
+
+        SettingGroup {
+            title: Tr.t("Fine-tuning & surfaces")
+            collapsible: true
+            expanded: true
+
             SettingSlider {
                 label: Tr.t("Corner radius")
                 from: 6
@@ -148,14 +163,6 @@ SettingsSection {
                 to: 100
                 unit: "%"
                 onMoved: value => SettingsService.set("settingsOpacity", Math.round(value))
-            }
-            SettingRow {
-                label: Tr.t("Focus mode")
-                reading: Tr.t("Hide widgets and the dock. Silence non-critical notifications.")
-                ToggleSwitch {
-                    checked: SettingsService.focusMode
-                    onToggled: value => SettingsService.set("focusMode", value)
-                }
             }
         }
     }

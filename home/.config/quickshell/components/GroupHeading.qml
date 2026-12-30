@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   G R O U P   H E A D I N G                                              │
-// │   Graphite Studio 11px uppercase section label (0.08em tracking)         │
+// │   Windows 11 Fluent section title on Graphite Studio tokens              │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -19,6 +19,10 @@ ColumnLayout {
     property string title: ""
     property string note: ""
     property string hint: ""
+    property bool collapsible: false
+    property bool expanded: true
+
+    signal toggled()
 
     property bool opened: false
 
@@ -26,48 +30,70 @@ ColumnLayout {
         [root.note, root.hint].filter(text => text !== "").join(" ")
 
     Layout.fillWidth: true
-    spacing: 5
+    Layout.topMargin: 4
+    spacing: 4
 
-    RowLayout {
+    Item {
         Layout.fillWidth: true
-        Layout.leftMargin: 4
-        spacing: 7
+        implicitHeight: Math.max(26, headerRow.implicitHeight)
 
-        Text {
-            text: root.title
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeCaps
-            font.weight: Font.DemiBold
-            font.letterSpacing: Theme.letterSpacingCaps
-            font.capitalization: Font.AllUppercase
-            color: Theme.dimIn(QsWindow.window)
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.collapsible
+            cursorShape: root.collapsible ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: root.toggled()
         }
 
-        LucideIcon {
-            visible: root.told !== ""
-            name: "about"
-            size: 13
-            color: root.opened ? Theme.accent : Theme.dimIn(QsWindow.window)
-            opacity: root.opened || hintMouse.containsMouse ? 1 : 0.7
+        RowLayout {
+            id: headerRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 2
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
 
-            Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+            Text {
+                text: root.title
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Font.DemiBold
+                color: Theme.inkIn(QsWindow.window)
+            }
 
-            MouseArea {
-                id: hintMouse
-                anchors.fill: parent
-                anchors.margins: -5
-                hoverEnabled: true
-                cursorShape: Qt.WhatsThisCursor
-                onClicked: root.opened = !root.opened
+            LucideIcon {
+                visible: root.told !== ""
+                name: "about"
+                size: 14
+                color: root.opened ? Theme.accent : Theme.dimIn(QsWindow.window)
+                opacity: root.opened || hintMouse.containsMouse ? 1 : 0.72
+
+                Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+
+                MouseArea {
+                    id: hintMouse
+                    anchors.fill: parent
+                    anchors.margins: -5
+                    hoverEnabled: true
+                    cursorShape: Qt.WhatsThisCursor
+                    onClicked: root.opened = !root.opened
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            LucideIcon {
+                visible: root.collapsible
+                name: root.expanded ? "chevron-down" : "chevron-right"
+                size: 16
+                color: Theme.mutedIn(QsWindow.window)
             }
         }
-
-        Item { Layout.fillWidth: true }
     }
 
     Text {
         Layout.fillWidth: true
-        Layout.leftMargin: 4
+        Layout.leftMargin: 2
         Layout.rightMargin: 20
         Layout.bottomMargin: 2
         visible: root.note !== "" || (root.opened && root.hint !== "")

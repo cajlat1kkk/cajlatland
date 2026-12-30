@@ -22,8 +22,20 @@ Item {
 
     default property alias content: body.data
 
+    readonly property bool standaloneCard: parent !== null && parent.joinedCard === false
+
     Layout.fillWidth: true
     implicitHeight: body.implicitHeight + 2 * root.padding
+
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        visible: root.standaloneCard
+        radius: 8
+        color: Theme.cardBg
+        border.color: Theme.cardBorder
+        border.width: 1
+    }
 
     SettingDivider {}
 

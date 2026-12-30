@@ -29,20 +29,32 @@ Item {
 
     default property alias tiles: flow.data
 
+    readonly property bool standaloneCard: parent !== null && parent.joinedCard === false
+
     Layout.fillWidth: true
-    implicitHeight: body.implicitHeight + 28
+    implicitHeight: body.implicitHeight + 32
     opacity: root.locked ? 0.55 : 1
 
     Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        visible: root.standaloneCard
+        radius: 8
+        color: Theme.cardBg
+        border.color: Theme.cardBorder
+        border.width: 1
+    }
 
     SettingDivider {}
 
     ColumnLayout {
         id: body
 
-        x: 20
+        x: 18
         y: 16
-        width: root.width - 40
+        width: root.width - 36
         spacing: 0
 
         SettingLabel {
