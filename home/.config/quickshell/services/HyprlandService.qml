@@ -354,7 +354,7 @@ QtObject {
             onStreamFinished: {
                 const list = root.parseJson(text)
                 if (Array.isArray(list)) {
-                    root.binds = list
+                    root.binds = list.filter(entry => entry.description !== "__layout_alias__")
                     root.bindStatus = "ready"
                 } else {
                     root.bindStatus = "error"

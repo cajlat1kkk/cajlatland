@@ -51,6 +51,55 @@ for _, combination in pairs(keys) do
     end
 end
 
+-- Shadow Cyrillic keysyms so Latin letter binds keep working when a
+-- non-Latin layout (such as ru,us) sits at XKB layout index 0.
+local LATIN_TO_CYRILLIC = {
+    Q = "Cyrillic_shorti", W = "Cyrillic_tse",    E = "Cyrillic_u",        R = "Cyrillic_ka",
+    T = "Cyrillic_ie",     Y = "Cyrillic_en",     U = "Cyrillic_ghe",      I = "Cyrillic_sha",
+    O = "Cyrillic_shcha",  P = "Cyrillic_ze",     A = "Cyrillic_ef",       S = "Cyrillic_yeru",
+    D = "Cyrillic_ve",     F = "Cyrillic_a",      G = "Cyrillic_pe",       H = "Cyrillic_er",
+    J = "Cyrillic_o",      K = "Cyrillic_el",     L = "Cyrillic_de",       Z = "Cyrillic_ya",
+    X = "Cyrillic_che",    C = "Cyrillic_es",     V = "Cyrillic_em",       B = "Cyrillic_i",
+    N = "Cyrillic_te",     M = "Cyrillic_softsign",
+    COMMA = "Cyrillic_be", PERIOD = "Cyrillic_yu",
+}
+
+local function cyrillic_combination(combination)
+    local prefix, key = combination:match("^(.-%+)[%s]*([^+%s]+)[%s]*$")
+    if not key then
+        prefix, key = "", combination:match("^([%S]+)$")
+    end
+    if not key then
+        return nil
+    end
+    local mapped = LATIN_TO_CYRILLIC[key:upper()]
+    if not mapped then
+        return nil
+    end
+    return prefix == "" and mapped or (prefix .. " " .. mapped)
+end
+
+local function bind_with_alias(combination, action, options)
+    hl.bind(combination, action, options)
+    local alias = cyrillic_combination(combination)
+    if alias then
+        local shadow = {}
+        for k, v in pairs(options or {}) do
+            shadow[k] = v
+        end
+        shadow.description = "__layout_alias__"
+        hl.bind(alias, action, shadow)
+    end
+end
+
+local function unbind_with_alias(combination)
+    hl.unbind(combination)
+    local alias = cyrillic_combination(combination)
+    if alias then
+        hl.unbind(alias)
+    end
+end
+
 -- `hl.bind`, on the profile's combination for this description. A bind the
 -- profile does not name keeps its fallback only while no named bind holds it.
 local function bind(combination, action, options)
@@ -62,7 +111,7 @@ local function bind(combination, action, options)
         end
     end
     if chosen ~= "" then
-        hl.bind(chosen, action, options)
+        bind_with_alias(chosen, action, options)
     end
 end
 
@@ -170,7 +219,32 @@ local function flip_split()
     end
 end
 
-bind(mainMod .. " + Q",           hl.dsp.window.close(), { description = "Windows · Close the focused window" })
+-- Close the active tab in Kitty (exiting the window if it was the last tab),
+-- or close the focused window directly for every other application.
+local function close_focused()
+    local window = hl.get_active_window()
+    if not window then
+        return
+    end
+    if window.class == "kitty" and type(window.pid) == "number" and window.pid > 0 then
+        local address = tostring(window.address or ""):gsub("[^%x]", "")
+        local fallback = address ~= ""
+            and string.format("hyprctl dispatch 'hl.dsp.window.close({ window = \"address:%s\" })'", address)
+            or "hyprctl dispatch 'hl.dsp.window.close()'"
+        local cmd = string.format(
+            'sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kitty.sock-%d"; '
+            .. 'if [ -S "$sock" ] && command -v kitten >/dev/null 2>&1 '
+            .. '&& kitten @ --to "unix:$sock" close-tab --match state:focused >/dev/null 2>&1; then '
+            .. 'exit 0; fi; %s >/dev/null 2>&1',
+            window.pid, fallback
+        )
+        hl.dispatch(hl.dsp.exec_cmd(cmd))
+        return
+    end
+    hl.dispatch(hl.dsp.window.close())
+end
+
+bind(mainMod .. " + Q",           close_focused,         { description = "Windows · Close the focused window" })
 bind(mainMod .. " + SHIFT + Q",   hl.dsp.window.kill(),  { description = "Windows · Kill the focused window" })
 bind(mainMod .. " + F",           hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Windows · Full screen" })
 bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),  { description = "Windows · Maximise, keeping the bar" })
@@ -540,9 +614,9 @@ do
         for line in file:lines() do
             local name, combination, label, command = line:match("^([^#\t][^\t]*)\t([^\t]*)\t([^\t]*)\t?(.*)$")
             if name and combination ~= "" then
-                hl.unbind(combination)
+                unbind_with_alias(combination)
                 local description = "Workspaces · Scratchpad " .. (label ~= "" and label or name)
-                hl.bind(combination, function() toggle_scratchpad(name, command) end,
+                bind_with_alias(combination, function() toggle_scratchpad(name, command) end,
                         { description = description })
                 app_commands[description] = command
             end
