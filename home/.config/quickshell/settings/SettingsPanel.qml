@@ -35,6 +35,19 @@ Item {
     Component.onCompleted: {
         VersionService.listFiles()
         SwitcherService.refresh()
+        LaptopPowerService.subscribe()
+    }
+    Component.onDestruction: LaptopPowerService.release()
+
+    // Ctrl+K / Ctrl+F focuses the global "Find a setting" box.
+    Shortcut {
+        sequences: ["Ctrl+K", "Ctrl+F"]
+        onActivated: {
+            if (root.collapsed)
+                root.collapsed = false
+            search.forceActiveFocus()
+            search.selectAll()
+        }
     }
 
     FileView {
@@ -178,7 +191,14 @@ Item {
 
         { id: "about", category: "session", icon: "󰋼", label: Tr.t("About us"),
           blurb: Tr.t("About the project and its author"), tabs: [],
-          keywords: "author project profile github cajlat1kk cajlatland автор проект профиль о системе à propos über uns acerca de", page: aboutPage }
+          keywords: "author project profile github cajlat1kk cajlatland автор проект профиль о системе à propos über uns acerca de", page: aboutPage },
+
+        { id: "power", category: "session", icon: "󰁹", label: Tr.t("Power & battery"),
+          blurb: Tr.t("Battery usage, power modes, 60 Hz saver, thermals and RAM optimization."),
+          tabs: [{ id: "power", label: Tr.t("Power & battery") },
+                 { id: "memory", label: Tr.t("Memory & performance") }],
+          keywords: "power battery energy eco saver 60hz refresh rate hz watts health charge limit thermal temperature ssd cpu gpu fan memory ram ozu cache trim low ram quiet night питание батарея энергия энергосбережение герцовка память озу кэш температура",
+          page: powerPage }
     ]
 
     // ── WINDOWS 11 TOP-LEVEL SIDEBAR CATEGORIES ─────────────────────────────
@@ -225,6 +245,12 @@ Item {
         switch (navId) {
         case "system_hub":
             return [
+                { icon: "power", title: Tr.t("Power & battery"),
+                  subtitle: Tr.t("Battery, power modes, 60 Hz saver and cooling telemetry."),
+                  section: "power", tab: "power" },
+                { icon: "zap", title: Tr.t("Memory & performance"),
+                  subtitle: Tr.t("Live RAM usage, low-RAM mode, sleeping services and cache trim."),
+                  section: "power", tab: "memory" },
                 { icon: "monitors", title: Tr.t("Displays"),
                   subtitle: Tr.t("Screen layout, modes and the laptop lid."),
                   section: "monitors", tab: "arrangement" },
@@ -401,18 +427,18 @@ Item {
     }
 
     readonly property var recommendedCards: [
+        { icon: "power", title: Tr.t("Power & battery"),
+          subtitle: LaptopPowerService.thermalSummary,
+          section: "power", tab: "power" },
+        { icon: "zap", title: Tr.t("Memory & performance"),
+          subtitle: Tr.t("Low-RAM mode, sleeping services and cache trim"),
+          section: "power", tab: "memory" },
         { icon: "appearance", title: Tr.t("Wallpaper"),
           subtitle: Tr.t("Choose background and transitions"),
           section: "appearance", tab: "wallpaper" },
-        { icon: "bar", title: Tr.t("Bar"),
-          subtitle: Tr.t("Bar style, modules and workspaces"),
-          section: "bar", tab: "style" },
         { icon: "monitors", title: Tr.t("Displays"),
           subtitle: Tr.t("Arrangement, refresh rate and scale"),
           section: "monitors", tab: "arrangement" },
-        { icon: "keys", title: Tr.t("Keys"),
-          subtitle: Tr.t("View and edit keyboard shortcuts"),
-          section: "keys", tab: "all" },
         { icon: "languages", title: "Cajlatland Switcher",
           subtitle: `${SwitcherService.statusLabel} · ${SwitcherService.pairLabel}`,
           section: "", tab: "", action: "switcher",
@@ -459,6 +485,7 @@ Item {
         switch (id) {
         case "monitors":
         case "about":
+        case "power":
             return "system_hub"
         case "island":
             return wantedTab === "notifications" ? "system_hub" : "shell_hub"
@@ -625,11 +652,101 @@ Item {
         keywords: "cajlatland switcher layout keyboard grammar commas ai dictionary exclusions переключатель раскладка словарь грамматика запятые"
     })
 
+    function inlineControlFor(key: string): Component {
+        switch (key) {
+        case "focus": return qcFocus
+        case "dnd": return qcDnd
+        case "nightlight": return qcNightLight
+        case "quietnight": return qcQuietNight
+        case "lowram": return qcLowRam
+        case "hz60": return qcHz60
+        case "autohz": return qcAutoHz
+        case "gamemode": return qcGameMode
+        case "groupnotif": return qcGroupNotif
+        case "dock": return qcDock
+        case "density": return qcDensity
+        case "palette": return qcPalette
+        default: return null
+        }
+    }
+
+    readonly property var quickSearchControls: [
+        { key: "focus", icon: "shield", title: Tr.t("Focus mode"),
+          subtitle: Tr.t("Hide widgets and the dock. Silence non-critical notifications."),
+          breadcrumb: Tr.t("Quick controls"), section: "appearance", tab: "surfaces",
+          keywords: "focus mode concentration do not disturb dnd фокус концентрация" },
+        { key: "dnd", icon: "island", title: Tr.t("Do Not Disturb"),
+          subtitle: Tr.t("Silence notification banners"),
+          breadcrumb: Tr.t("Notifications"), section: "island", tab: "notifications",
+          keywords: "do not disturb dnd silence notifications не беспокоить уведомления" },
+        { key: "nightlight", icon: "zap", title: Tr.t("Night light"),
+          subtitle: Tr.t("Warm screen temperature for evening use"),
+          breadcrumb: Tr.t("Displays"), section: "monitors", tab: "screen",
+          keywords: "night light warm sunset blue light ночной свет" },
+        { key: "quietnight", icon: "zap", title: Tr.t("Quiet night"),
+          subtitle: Tr.t("Night light, Do Not Disturb and power saver in one click"),
+          breadcrumb: Tr.t("Power & battery"), section: "power", tab: "power",
+          keywords: "quiet night eco sleep dnd ночной тихий режим" },
+        { key: "lowram", icon: "power", title: Tr.t("Low-RAM mode"),
+          subtitle: Tr.t("Slower sensor polling, no empty desktop surfaces, single-screen dock"),
+          breadcrumb: Tr.t("Memory & performance"), section: "power", tab: "memory",
+          keywords: "low ram memory ozu optimize экономия памяти озу" },
+        { key: "hz60", icon: "power", title: Tr.t("60 Hz saver"),
+          subtitle: Tr.t("Current display refresh rate: %1").arg(PowerSaverService.currentHzLabel),
+          breadcrumb: Tr.t("Power & battery"), section: "power", tab: "power",
+          keywords: "60 hz refresh rate battery saver герцовка батарея" },
+        { key: "autohz", icon: "monitors", title: Tr.t("Lower refresh rate on battery"),
+          subtitle: Tr.t("Automatically switch %1 down to 60 Hz when unplugged").arg(PowerSaverService.nativeHzLabel),
+          breadcrumb: Tr.t("Power & battery"), section: "power", tab: "power",
+          keywords: "auto 60hz battery refresh rate герцовка авто батарея" },
+        { key: "gamemode", icon: "zap", title: Tr.t("Game mode"),
+          subtitle: Tr.t("Disable blur, shadows and animations for maximum performance"),
+          breadcrumb: Tr.t("Memory & performance"), section: "appearance", tab: "motion",
+          keywords: "game mode performance fps игровой режим производительность" },
+        { key: "groupnotif", icon: "island", title: Tr.t("Group notifications by application"),
+          subtitle: Tr.t("Collapse repeated alerts from the same app"),
+          breadcrumb: Tr.t("Notifications"), section: "island", tab: "notifications",
+          keywords: "group notifications apps history группировка уведомления" },
+        { key: "dock", icon: "dock", title: Tr.t("Dock"),
+          subtitle: Tr.t("Show or hide the application dock"),
+          breadcrumb: Tr.t("Bar, Island & Dock"), section: "dock", tab: "",
+          keywords: "dock taskbar apps док панель задач" },
+        { key: "density", icon: "sliders", title: Tr.t("Interface density"),
+          subtitle: Tr.t("Spacing and control height"),
+          breadcrumb: Tr.t("Personalization"), section: "appearance", tab: "type",
+          keywords: "density compact comfortable spacing плотность" },
+        { key: "palette", icon: "appearance", title: Tr.t("Settings palette"),
+          subtitle: Tr.t("Adaptive, Graphite, Light or OLED"),
+          breadcrumb: Tr.t("Personalization"), section: "appearance", tab: "surfaces",
+          keywords: "palette finish graphite oled light theme палитра тема графит" }
+    ]
+
     readonly property var searchResults: {
         const term = root.filter.trim().toLowerCase()
         if (term === "")
             return []
         const out = []
+        for (const qc of root.quickSearchControls) {
+            if (qc.key === "hz60" || qc.key === "autohz") {
+                if (!PowerSaverService.canLowerRefresh)
+                    continue
+            }
+            if (qc.title.toLowerCase().includes(term)
+                    || qc.subtitle.toLowerCase().includes(term)
+                    || qc.keywords.includes(term)) {
+                out.push({
+                    icon: qc.icon,
+                    title: qc.title,
+                    subtitle: qc.subtitle,
+                    breadcrumb: qc.breadcrumb,
+                    section: qc.section,
+                    tab: qc.tab,
+                    action: "",
+                    badge: "",
+                    controlKey: qc.key
+                })
+            }
+        }
         if (root.switcherSearch.keywords.includes(term)) {
             out.push({
                 icon: "languages",
@@ -637,7 +754,8 @@ Item {
                 subtitle: Tr.t("Automatic layout switcher, AI model, dictionary and exclusions."),
                 breadcrumb: Tr.t("Input & Shortcuts"),
                 section: "", tab: "", action: "switcher",
-                badge: SwitcherService.statusLabel
+                badge: SwitcherService.statusLabel,
+                controlKey: ""
             })
         }
         for (const entry of root.shown) {
@@ -654,7 +772,7 @@ Item {
                         title: part.label,
                         subtitle: entry.blurb,
                         breadcrumb: tabNav ? `${tabNav.label} › ${entry.label}` : entry.label,
-                        section: entry.id, tab: part.id, action: "", badge: ""
+                        section: entry.id, tab: part.id, action: "", badge: "", controlKey: ""
                     })
                 }
             } else {
@@ -663,7 +781,7 @@ Item {
                     title: entry.label,
                     subtitle: entry.blurb,
                     breadcrumb: parentLabel,
-                    section: entry.id, tab: root.firstTab(entry.id), action: "", badge: ""
+                    section: entry.id, tab: root.firstTab(entry.id), action: "", badge: "", controlKey: ""
                 })
             }
         }
@@ -947,6 +1065,25 @@ Item {
                             }
                         }
 
+                        Rectangle {
+                            visible: search.text === "" && !search.activeFocus
+                            implicitWidth: hintKey.implicitWidth + 10
+                            implicitHeight: 20
+                            radius: 4
+                            color: Theme.surfaceNested
+                            border.color: Theme.cardBorder
+                            border.width: 1
+
+                            Text {
+                                id: hintKey
+                                anchors.centerIn: parent
+                                text: "Ctrl+K"
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                color: Theme.panelDim
+                            }
+                        }
+
                         LucideIcon {
                             name: "search"
                             size: 15
@@ -1226,6 +1363,7 @@ Item {
                                 subtitle: modelData.subtitle
                                 breadcrumb: modelData.breadcrumb
                                 badge: modelData.badge ?? ""
+                                inlineControl: modelData.controlKey ? root.inlineControlFor(modelData.controlKey) : null
                                 onTriggered: root.triggerCard(modelData)
                             }
                         }
@@ -1385,6 +1523,27 @@ Item {
                             title: Tr.t("Quick controls")
 
                             SettingRow {
+                                icon: "zap"
+                                label: Tr.t("Quiet night")
+                                reading: Tr.t("Night light, Do Not Disturb and power saver in one click")
+                                ToggleSwitch {
+                                    checked: PowerSaverService.quietNightActive
+                                    onToggled: () => PowerSaverService.toggleQuietNight()
+                                }
+                            }
+
+                            SettingRow {
+                                visible: PowerSaverService.canLowerRefresh
+                                icon: "power"
+                                label: Tr.t("60 Hz saver")
+                                reading: Tr.t("Current display refresh rate: %1").arg(PowerSaverService.currentHzLabel)
+                                ToggleSwitch {
+                                    checked: SettingsService.battery60HzActive
+                                    onToggled: () => PowerSaverService.toggle60Hz()
+                                }
+                            }
+
+                            SettingRow {
                                 icon: "shield"
                                 label: Tr.t("Focus mode")
                                 reading: Tr.t("Hide widgets and the dock. Silence non-critical notifications.")
@@ -1478,6 +1637,7 @@ Item {
                                             visible: source !== "" && status === Image.Ready
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
+                                            cache: false
                                             sourceSize.width: 380
                                             sourceSize.height: 240
                                         }
@@ -1677,6 +1837,19 @@ Item {
     Component { id: sessionPage;     SessionSection {} }
     Component { id: datetimePage;    DateTimeSection { onOpenInput: root.go("input", "keyboard") } }
     Component { id: systemPage;      SystemSection {} }
+    Component { id: powerPage;       PowerSection {} }
+    Component { id: qcFocus;         ToggleSwitch { checked: SettingsService.focusMode; onToggled: v => SettingsService.set("focusMode", v) } }
+    Component { id: qcDnd;           ToggleSwitch { checked: NotificationService.doNotDisturb; onToggled: () => NotificationService.toggleDoNotDisturb() } }
+    Component { id: qcNightLight;    ToggleSwitch { checked: SunsetService.on; enabled: SunsetService.available; onToggled: () => SunsetService.toggle() } }
+    Component { id: qcQuietNight;    ToggleSwitch { checked: PowerSaverService.quietNightActive; onToggled: () => PowerSaverService.toggleQuietNight() } }
+    Component { id: qcLowRam;        ToggleSwitch { checked: SettingsService.lowRamMode; onToggled: v => SettingsService.set("lowRamMode", v) } }
+    Component { id: qcHz60;          ToggleSwitch { checked: SettingsService.battery60HzActive; onToggled: () => PowerSaverService.toggle60Hz() } }
+    Component { id: qcAutoHz;        ToggleSwitch { checked: SettingsService.autoBatteryRefreshRate; onToggled: v => { SettingsService.set("autoBatteryRefreshRate", v); PowerSaverService.syncRefreshRate() } } }
+    Component { id: qcGameMode;      ToggleSwitch { checked: SettingsService.gameMode; onToggled: v => SettingsService.set("gameMode", v) } }
+    Component { id: qcGroupNotif;    ToggleSwitch { checked: SettingsService.groupNotifications; onToggled: v => SettingsService.set("groupNotifications", v) } }
+    Component { id: qcDock;          ToggleSwitch { checked: SettingsService.dockEnabled; onToggled: v => SettingsService.set("dockEnabled", v) } }
+    Component { id: qcDensity;       SegmentedControl { options: [{ id: "compact", label: Tr.t("Compact") }, { id: "default", label: Tr.t("Default") }, { id: "comfortable", label: Tr.t("Comfortable") }]; current: SettingsService.density; onSelected: id => SettingsService.set("density", id) } }
+    Component { id: qcPalette;       SegmentedControl { options: [{ id: "adaptive", label: Tr.t("Adaptive") }, { id: "graphite", label: Tr.t("Graphite") }, { id: "light", label: Tr.t("Light") }, { id: "oled", label: "OLED" }]; current: SettingsService.panelFinish; onSelected: id => SettingsService.set("panelFinish", id) } }
     Component {
         id: aboutPage
         SettingsSection {

@@ -31,9 +31,7 @@ Singleton {
     // `{ name, minutes, used, resets }`, the shorter window first.
     property var limits: []
 
-    // Query once on construction, as `ClaudeService` does: the module is
-    // offered only once `available` is true.
-    Component.onCompleted: root.refresh()
+    // Stay idle until a bar/desktop/panel consumer subscribes.
 
     readonly property SystemClock clock: SystemClock {
         precision: SystemClock.Minutes

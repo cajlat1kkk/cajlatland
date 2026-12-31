@@ -33,7 +33,10 @@ Singleton {
     // `available` before the module exists to subscribe, and a query before
     // the place is known is a reading for wherever the IP says.
     Component.onCompleted: {
-        if (SettingsService.arrived)
+        // Defer weather fetching until a widget/module actually subscribes
+        // or low-RAM mode is off and the user has explicitly set a place.
+        if (SettingsService.arrived && !SettingsService.lowRamMode
+                && SettingsService.weatherPlace.trim() !== "" && root.watchers > 0)
             root.refresh()
     }
 
@@ -136,11 +139,13 @@ Singleton {
         target: SettingsService
 
         function onWeatherPlaceChanged(): void {
-            root.refresh()
+            if (root.watchers > 0 || root.available)
+                root.refresh()
         }
 
         function onArrivedChanged(): void {
-            root.refresh()
+            if (root.watchers > 0)
+                root.refresh()
         }
     }
 

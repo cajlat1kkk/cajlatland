@@ -81,6 +81,9 @@ FloatingWindow {
                 Layout.preferredHeight: 44
                 source: Qt.resolvedUrl("../theme/cajlatland_logo.png")
                 sourceClipRect: Qt.rect(240, 240, 560, 560)
+                sourceSize.width: 96
+                sourceSize.height: 96
+                cache: false
                 mipmap: true
             }
 

@@ -384,4 +384,13 @@ ColumnLayout {
             onClicked: root.showUnnamed = !root.showUnnamed
         }
     }
+
+    PillButton {
+        Layout.alignment: Qt.AlignHCenter
+        visible: HeadphoneManagerService.hasDevice
+        lucideIcon: "sliders"
+        text: Tr.t("ANC & Equalizer")
+        active: HeadphoneManagerService.open
+        onClicked: HeadphoneManagerService.openPanel()
+    }
 }

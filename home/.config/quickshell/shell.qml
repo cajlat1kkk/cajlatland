@@ -182,7 +182,9 @@ ShellRoot {
     // Widgets under the windows, on every screen: a row carries the screen it
     // is on, and every board has a grid of its own.
     Variants {
-        model: Quickshell.screens
+        model: (!SettingsService.lowRamMode
+            || (!SettingsService.desktopHidden && (SettingsService.desktopWidgets ?? []).length > 0))
+            ? Quickshell.screens : []
 
         Desktop {
             required property var modelData
@@ -194,7 +196,10 @@ ShellRoot {
     // A dock on every screen, each drawn or not by `dockEverywhere` and
     // which screen is live.
     Variants {
-        model: Quickshell.screens
+        model: !SettingsService.dockEnabled ? []
+            : ((SettingsService.dockEverywhere || !SettingsService.lowRamMode)
+                ? Quickshell.screens
+                : Quickshell.screens.filter(s => s.name === root.liveScreenName))
 
         Dock {
             required property var modelData
@@ -222,7 +227,9 @@ ShellRoot {
     // Notes docked on the screen edges, on every screen, for the desktop's
     // reason. A deck is a row like a widget and carries its screen too.
     Variants {
-        model: Quickshell.screens
+        model: (!SettingsService.lowRamMode
+            || (SettingsService.desktopWidgets ?? []).some(w => !!w.edge))
+            ? Quickshell.screens : []
 
         Deck {
             required property var modelData
@@ -231,7 +238,24 @@ ShellRoot {
         }
     }
 
-    Osk {}
+    Loader {
+        active: SettingsService.osk
+        source: Qt.resolvedUrl("./osk/Osk.qml")
+    }
+
+    // Keep PowerSaverService instantiated so auto-60Hz battery switching stays active.
+    readonly property bool _powerSaverBound: PowerSaverService.lowRefreshWanted
+
+    // Lazy-loaded Bluetooth headphone popup & ANC/EQ control drawer (compiled only on demand).
+    Loader {
+        active: HeadphonePopupService.shown
+        source: Qt.resolvedUrl("./components/HeadphonePopup.qml")
+    }
+
+    Loader {
+        active: HeadphoneManagerService.open
+        source: Qt.resolvedUrl("./components/HeadphoneControlPanel.qml")
+    }
 
     // A normal window rather than an island panel, so the island stays
     // visible while its settings change.

@@ -270,6 +270,19 @@ Singleton {
             action: () => SystemService.togglePower()
         },
         Toggle {
+            key: "hz60"; icon: "󰍹"; label: Tr.t("60 Hz saver")
+            detail: PowerSaverService.currentHzLabel
+            active: PowerSaverService.lowRefreshWanted
+            listed: PowerSaverService.canLowerRefresh
+            action: () => PowerSaverService.toggle60Hz()
+        },
+        Toggle {
+            key: "quietnight"; icon: "󰖔"; label: Tr.t("Quiet night")
+            detail: PowerSaverService.quietNightActive ? Tr.t("On") : Tr.t("Off")
+            active: PowerSaverService.quietNightActive
+            action: () => PowerSaverService.toggleQuietNight()
+        },
+        Toggle {
             key: "focus"; icon: NotificationService.doNotDisturb ? "󰂛" : "󰂚"; label: Tr.t("Focus")
             detail: NotificationService.doNotDisturb ? Tr.t("Silenced") : Tr.t("Notifying")
             active: NotificationService.doNotDisturb

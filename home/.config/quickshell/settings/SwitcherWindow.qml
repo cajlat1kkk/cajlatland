@@ -49,8 +49,11 @@ FloatingWindow {
     visible: root.shown
 
     onVisibleChanged: {
-        if (!root.visible && root.shown)
-            root.shown = false
+        if (!root.visible) {
+            if (root.shown)
+                root.shown = false
+            Qt.callLater(() => gc())
+        }
     }
 
     readonly property var navItems: [
@@ -112,12 +115,22 @@ FloatingWindow {
         return `${top[0]} (${Math.round(top[1] * 100)}%)`
     }
 
-    Rectangle {
+    Loader {
+        id: switcherLoader
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.alpha(Theme.bgDeep, Theme.settingsAlpha) }
-            GradientStop { position: 1.0; color: Qt.alpha(Theme.bgElevated, Theme.settingsAlpha) }
-        }
+        active: root.visible
+        sourceComponent: switcherBody
+    }
+
+    Component {
+        id: switcherBody
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha(Theme.bgDeep, Theme.settingsAlpha) }
+                GradientStop { position: 1.0; color: Qt.alpha(Theme.bgElevated, Theme.settingsAlpha) }
+            }
         border.color: Theme.borderSubtle
         border.width: 1
 
@@ -1038,6 +1051,7 @@ FloatingWindow {
                     }
                 }
             }
+        }
         }
     }
 }

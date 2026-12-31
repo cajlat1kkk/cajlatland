@@ -88,6 +88,7 @@ Rectangle {
                 visible: source !== "" && status === Image.Ready
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                cache: false
                 sourceSize.width: 320
                 sourceSize.height: 200
             }

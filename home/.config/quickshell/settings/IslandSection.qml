@@ -252,6 +252,16 @@ SettingsSection {
         }
 
         SettingRow {
+            label: Tr.t("Group notifications by application")
+            reading: Tr.t("Collapse repeated alerts from the same app")
+
+            ToggleSwitch {
+                checked: SettingsService.groupNotifications
+                onToggled: on => SettingsService.set("groupNotifications", on)
+            }
+        }
+
+        SettingRow {
             label: Tr.t("Kept")
             reading: NotificationService.history.length > 0
                 ? `${NotificationService.history.length} ${Tr.t("in this session")}`

@@ -49,8 +49,11 @@ FloatingWindow {
     visible: root.shown
 
     onVisibleChanged: {
-        if (!root.visible && root.shown)
-            root.shown = false
+        if (!root.visible) {
+            if (root.shown)
+                root.shown = false
+            Qt.callLater(() => gc())
+        }
     }
 
     Rectangle {
@@ -64,19 +67,16 @@ FloatingWindow {
 
         Loader {
             id: content
-            onLoaded: root.showRequestedPage()
             anchors.fill: parent
             active: root.visible
-            sourceComponent: panel
-        }
-    }
-
-    Component {
-        id: panel
-
-        SettingsPanel {
-            onClosed: root.close()
-            onPanelRequested: name => root.panelRequested(name)
+            source: Qt.resolvedUrl("./SettingsPanel.qml")
+            onLoaded: {
+                if (content.item) {
+                    content.item.closed.connect(root.close)
+                    content.item.panelRequested.connect(root.panelRequested)
+                }
+                root.showRequestedPage()
+            }
         }
     }
 }

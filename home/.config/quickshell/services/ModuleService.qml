@@ -43,6 +43,7 @@ Singleton {
         { id: "timer",         name: "Timer",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(AmbientService.available ? 3 : 2, 0) },
         { id: "claude",        name: "Claude",        bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(3, 0) },
         { id: "codex",         name: "Codex",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
+        { id: "antigravity",   name: "Antigravity",   bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
         { id: "battery",       name: "Battery",       bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(3, 0) },
         { id: "volume",        name: "Volume",        bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
         { id: "brightness",    name: "Brightness",    bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(1, 0) },
@@ -275,6 +276,8 @@ Singleton {
             return ClaudeService.blockTokens > 0 ? ClaudeService.compact(ClaudeService.blockTokens) : "0%"
         case "codex":
             return CodexService.measured ? `${Math.round(CodexService.gauge * 100)}%` : "—"
+        case "antigravity":
+            return AntigravityService.measured ? AntigravityService.figure : "—"
         case "stats":
             return `${StatsService.cpu.toFixed(0)}%`
         case "pet":

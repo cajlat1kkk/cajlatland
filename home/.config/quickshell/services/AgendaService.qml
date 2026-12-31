@@ -132,7 +132,7 @@ Singleton {
     readonly property Timer poll: Timer {
         interval: 5 * 60 * 1000
         repeat: true
-        running: root.subscribers > 0
+        running: root.subscribers > 0 && (SettingsService.calendarLinks ?? []).length > 0
         onTriggered: root.refresh()
     }
 }

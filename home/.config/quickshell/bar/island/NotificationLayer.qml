@@ -34,16 +34,16 @@ Item {
         visible: progress >= 0
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        width: parent.width * 0.82
-        height: 3
-        radius: 1.5
-        color: Theme.islandSurfaceHover
+        width: parent.width * 0.90
+        height: 4
+        radius: 2
+        color: Theme.controlBg
         Rectangle {
-            width: parent.width * Math.max(0, parent.progress)
+            width: parent.width * Math.max(0, Math.min(1, parent.progress))
             height: parent.height
             radius: parent.radius
             color: Theme.accent
-            Behavior on width { NumberAnimation { duration: Theme.durationMedium } }
+            Behavior on width { NumberAnimation { duration: Theme.durationMedium; easing.type: Theme.easing } }
         }
     }
     readonly property bool critical: NotificationService.critical
@@ -189,8 +189,14 @@ Item {
                     anchors.right: parent.right
                     anchors.baseline: title.baseline
                     visible: !actions.visible
-                    text: [root.notification ? root.notification.appName : "", Tr.t("now")]
-                        .filter(part => part !== "").join("  ·  ")
+                    text: {
+                        const p = NotificationService.progressOf(root.notification)
+                        const parts = [root.notification ? root.notification.appName : "", Tr.t("now")]
+                            .filter(part => part !== "")
+                        if (p >= 0)
+                            parts.push(`${Math.round(p * 100)}%`)
+                        return parts.join("  ·  ")
+                    }
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }

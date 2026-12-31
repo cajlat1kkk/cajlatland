@@ -164,8 +164,62 @@ Singleton {
             icon: root.keepPicture(notification.appIcon || notification.desktopEntry || "", `${time}-icon`),
             image: root.keepPicture(notification.image, `${time}-image`),
             urgency: notification.urgency,
+            progress: root.progressOf(notification),
             lock: pixels ? root.retainer.createObject(root, { object: notification }) : null
         }
+    }
+
+    function groupKeyOf(entry: var): string {
+        return (entry?.appName || entry?.desktopEntry || Tr.t("System")).trim()
+    }
+
+    readonly property var groupedHistory: {
+        const groups = []
+        const byKey = Object.create(null)
+        for (const entry of root.history) {
+            const key = root.groupKeyOf(entry)
+            let g = byKey[key]
+            if (!g) {
+                g = {
+                    key: key,
+                    appName: key,
+                    icon: entry.icon ?? "",
+                    critical: entry.urgency === NotificationUrgency.Critical,
+                    latestTime: entry.time ?? 0,
+                    items: []
+                }
+                byKey[key] = g
+                groups.push(g)
+            }
+            if (entry.urgency === NotificationUrgency.Critical)
+                g.critical = true
+            if ((entry.time ?? 0) > g.latestTime)
+                g.latestTime = entry.time ?? 0
+            if (!g.icon && entry.icon)
+                g.icon = entry.icon
+            g.items.push(entry)
+        }
+        return groups.map(g => Object.assign({}, g, { count: g.items.length }))
+    }
+
+    function clearGroup(key: string): void {
+        root.keep(root.history.filter(entry => root.groupKeyOf(entry) !== key), true)
+    }
+
+    function syncProgress(notification: var): void {
+        if (!notification)
+            return
+        const idx = root.history.findIndex(entry => entry.live && entry.id === notification.id)
+        if (idx < 0)
+            return
+        const next = root.history.slice()
+        next[idx] = Object.assign({}, next[idx], {
+            summary: notification.summary,
+            body: notification.body,
+            progress: root.progressOf(notification),
+            time: Date.now()
+        })
+        root.history = next
     }
 
     // ── PICTURES ────────────────────────────────────────────────────────────
@@ -419,10 +473,25 @@ Singleton {
 
         // A transient notification asks not to be kept.
         if (!notification.transient && rule !== "popup") {
-            root.keep([root.record(notification)]
-                .concat(root.history)
-                .slice(0, root.historyLimit), false)
+            const existingIdx = root.history.findIndex(entry => entry.live && entry.id === notification.id)
+            if (existingIdx >= 0) {
+                const updated = root.history.slice()
+                updated[existingIdx] = Object.assign({}, updated[existingIdx], {
+                    time: Date.now(),
+                    summary: notification.summary,
+                    body: notification.body,
+                    urgency: notification.urgency,
+                    progress: root.progressOf(notification)
+                })
+                root.keep(updated, false)
+            } else {
+                root.keep([root.record(notification)]
+                    .concat(root.history)
+                    .slice(0, root.historyLimit), false)
+            }
         }
+        notification.summaryChanged.connect(() => root.syncProgress(notification))
+        notification.bodyChanged.connect(() => root.syncProgress(notification))
         root.expireLater(notification)
 
         // Critical notifications ignore do-not-disturb.

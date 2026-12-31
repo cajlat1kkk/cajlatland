@@ -1,7 +1,7 @@
 // ╭──────────────────────────────────────────────────────────────────────────╮
 // │                                                                          │
 // │   S E T T I N G S   A C T I O N   C A R D                                │
-// │   Windows 11 Fluent hub, search and related-setting card                 │
+// │   Windows 11 Fluent hub, search and inline-control card                  │
 // │                                                                          │
 // │   github.com/cajlat1kkk/cajlatland                                       │
 // │                                                                          │
@@ -23,6 +23,7 @@ Rectangle {
     property string badge: ""
     property bool compact: false
     property bool richTitle: false
+    property Component inlineControl: null
 
     signal triggered()
 
@@ -34,11 +35,22 @@ Rectangle {
         : Theme.cardBg
     border.color: cardMouse.containsMouse ? Theme.borderStrong : Theme.cardBorder
     border.width: 1
-    scale: cardMouse.pressed && Theme.motion > 0 ? 0.994 : 1
+    scale: cardMouse.pressed && card.inlineControl === null && Theme.motion > 0 ? 0.994 : 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
     Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing } }
+
+    MouseArea {
+        id: cardMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: card.inlineControl === null ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: {
+            if (card.inlineControl === null)
+                card.triggered()
+        }
+    }
 
     RowLayout {
         id: cardRow
@@ -129,19 +141,19 @@ Rectangle {
             }
         }
 
+        Loader {
+            Layout.alignment: Qt.AlignVCenter
+            active: card.inlineControl !== null
+            visible: card.inlineControl !== null
+            sourceComponent: card.inlineControl
+        }
+
         LucideIcon {
+            visible: card.inlineControl === null
             Layout.alignment: Qt.AlignVCenter
             name: "chevron-right"
             size: 16
             color: cardMouse.containsMouse ? Theme.panelText : Theme.panelDim
         }
-    }
-
-    MouseArea {
-        id: cardMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: card.triggered()
     }
 }

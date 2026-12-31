@@ -65,6 +65,8 @@ SettingGroup {
                         anchors.margins: 6
                         source: root.visible && tile.path ? DesktopService.urlOf(tile.path) : ""
                         sourceSize.width: 440
+                        sourceSize.height: 280
+                        cache: false
                         asynchronous: true
                         clip: true
                         fillMode: Image.PreserveAspectCrop

@@ -32,9 +32,7 @@ Singleton {
     property int watchers: 0
     property bool available: false
 
-    // Query once on construction: the bar only builds the module once
-    // `available` is true, so nothing would subscribe otherwise.
-    Component.onCompleted: root.refresh()
+    // Stay idle until a bar/desktop/panel consumer subscribes.
 
     property real blockStart: 0
     property real blockEnd: 0

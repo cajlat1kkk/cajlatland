@@ -190,6 +190,12 @@ Singleton {
     readonly property alias nightWallpaper: config.nightWallpaper
     readonly property alias dayStartHour: config.dayStartHour
     readonly property alias nightStartHour: config.nightStartHour
+    readonly property alias lowRamMode: config.lowRamMode
+    readonly property alias autoBatteryRefreshRate: config.autoBatteryRefreshRate
+    readonly property alias battery60HzActive: config.battery60HzActive
+    readonly property alias quietNightMode: config.quietNightMode
+    readonly property alias quietNightRestore: config.quietNightRestore
+    readonly property alias groupNotifications: config.groupNotifications
 
     // ── LAUNCHER PREFIXES ───────────────────────────────────────────────────
     //
@@ -1095,5 +1101,13 @@ Singleton {
         property string nightWallpaper: ""
         property int dayStartHour: 7
         property int nightStartHour: 20
+
+        // Memory, battery refresh rate and notification grouping preferences.
+        property bool lowRamMode: false
+        property bool autoBatteryRefreshRate: false
+        property bool battery60HzActive: false
+        property bool quietNightMode: false
+        property string quietNightRestore: ""
+        property bool groupNotifications: true
     }
 }

@@ -28,9 +28,8 @@ Singleton {
     property int watchers: 0
     property bool available: false
 
-    // First read happens when anything touches the singleton. With no
-    // username the backend returns immediately.
-    Component.onCompleted: root.refresh()
+    // Stay idle until a widget/panel actually subscribes to avoid spawning
+    // background Python/network calls when unused.
 
     property string user: ""
     property int total: 0

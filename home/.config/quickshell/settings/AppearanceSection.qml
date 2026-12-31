@@ -457,6 +457,9 @@ SettingsSection {
                             Layout.preferredHeight: 46
                             fillMode: Image.PreserveAspectFit
                             source: customRow.fileUrl
+                            sourceSize.width: 96
+                            sourceSize.height: 92
+                            cache: false
                             playing: visible && customRow.selected
                         }
 

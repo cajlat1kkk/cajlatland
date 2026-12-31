@@ -63,6 +63,9 @@ Item {
             source: root.wallpaper !== "" ? `file://${root.wallpaper}` : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            cache: false
+            sourceSize.width: 480
+            sourceSize.height: 300
         }
 
         // Shadow, built like the bar's: grown silhouettes, blurred, behind
@@ -130,6 +133,9 @@ Item {
                     source: paper.source
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    cache: false
+                    sourceSize.width: 480
+                    sourceSize.height: 300
                 }
             }
 

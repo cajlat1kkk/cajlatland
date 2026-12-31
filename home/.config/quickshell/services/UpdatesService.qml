@@ -40,9 +40,7 @@ Singleton {
     property string tool: ""
     property real checkedAt: 0
 
-    // Query on construction: the bar only builds the module once `available`
-    // is known, and reading it is what constructs the singleton.
-    Component.onCompleted: root.refresh()
+    // Stay idle until a bar/desktop/panel consumer subscribes.
 
     // Wall-clock, so "checked … ago" moves between polls rather than jumping.
     readonly property SystemClock clock: SystemClock {
@@ -65,6 +63,8 @@ Singleton {
 
     function subscribe(): void {
         root.watchers += 1
+        if (root.checkedAt <= 0 || Date.now() - root.checkedAt > root.pollInterval)
+            root.refresh()
     }
 
     function release(): void {

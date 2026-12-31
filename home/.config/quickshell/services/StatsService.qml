@@ -23,10 +23,16 @@ import "../theme"
 Singleton {
     id: root
 
-    // 100 samples at 3 s: five minutes. One rate for every series keeps the
-    // time axis uniform.
-    readonly property int pollInterval: 3000
+    // 100 samples at 3 s (or 10 s in Low-RAM mode): uniform time axis.
+    readonly property int pollInterval: SettingsService.lowRamMode ? 10000 : 3000
     readonly property int historyLength: 100
+
+    onPollIntervalChanged: {
+        if (sampler.running) {
+            sampler.running = false
+            revive.restart()
+        }
+    }
 
     property bool ready: false
 

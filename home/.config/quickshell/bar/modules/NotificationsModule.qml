@@ -43,7 +43,13 @@ Item {
 
             title: Tr.t("Notifications")
             subtitle: {
-                const parts = [card.kept === 0 ? Tr.t("Nothing new") : Tr.t("%1 kept").arg(card.kept)]
+                const groups = NotificationService.groupedHistory.length
+                const parts = [
+                    card.kept === 0 ? Tr.t("Nothing new")
+                        : (SettingsService.groupNotifications && groups < card.kept
+                            ? Tr.t("%1 kept · %2 apps").arg(card.kept).arg(groups)
+                            : Tr.t("%1 kept").arg(card.kept))
+                ]
                 if (NotificationService.doNotDisturb)
                     parts.push(Tr.t("Do Not Disturb"))
                 return parts.join(" · ")

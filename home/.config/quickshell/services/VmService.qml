@@ -85,7 +85,7 @@ Singleton {
         onTriggered: root.refresh()
     }
 
-    Component.onCompleted: root.refresh()
+    // Stay idle until the VM panel subscribes or a running VM is tracked.
 
     // How long a machine has run, from the start `vms.py` reports. The list
     // is read every few seconds while one runs, which keeps this current.
